@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="183.0mm" height="158.9mm" viewBox="0 0 720 625">
+<defs><marker id="ah555555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker></defs>
+<rect x="0" y="0" width="720" height="625" fill="#FFFFFF"/>
+<text x="12" y="22" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">a</text>
+<text x="28" y="22" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">Single-cell: split by barcode before markdup</text>
+<rect x="20" y="62" width="104" height="72" rx="5" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<circle cx="34" cy="76" r="4.5" fill="#E69F00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="49" cy="76" r="4.5" fill="#0072B2" stroke="#333333" stroke-width="0.6"/>
+<circle cx="64" cy="76" r="4.5" fill="#56B4E9" stroke="#333333" stroke-width="0.6"/>
+<circle cx="79" cy="76" r="4.5" fill="#D55E00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="94" cy="76" r="4.5" fill="#009E73" stroke="#333333" stroke-width="0.6"/>
+<circle cx="109" cy="76" r="4.5" fill="#CC79A7" stroke="#333333" stroke-width="0.6"/>
+<circle cx="34" cy="91" r="4.5" fill="#0072B2" stroke="#333333" stroke-width="0.6"/>
+<circle cx="49" cy="91" r="4.5" fill="#E69F00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="64" cy="91" r="4.5" fill="#CC79A7" stroke="#333333" stroke-width="0.6"/>
+<circle cx="79" cy="91" r="4.5" fill="#56B4E9" stroke="#333333" stroke-width="0.6"/>
+<circle cx="94" cy="91" r="4.5" fill="#D55E00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="109" cy="91" r="4.5" fill="#009E73" stroke="#333333" stroke-width="0.6"/>
+<circle cx="34" cy="106" r="4.5" fill="#56B4E9" stroke="#333333" stroke-width="0.6"/>
+<circle cx="49" cy="106" r="4.5" fill="#CC79A7" stroke="#333333" stroke-width="0.6"/>
+<circle cx="64" cy="106" r="4.5" fill="#E69F00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="79" cy="106" r="4.5" fill="#009E73" stroke="#333333" stroke-width="0.6"/>
+<circle cx="94" cy="106" r="4.5" fill="#D55E00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="109" cy="106" r="4.5" fill="#0072B2" stroke="#333333" stroke-width="0.6"/>
+<text x="72" y="150" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">merged group</text>
+<polyline points="124,98 150,98" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="150" y="76" width="130" height="44" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="215" y="95.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">tag + split</text>
+<text x="215" y="108.475" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1A1A1A">crc32(barcode) mod N</text>
+<polyline points="280,98 300,98 300,57 318,57" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="318" y="40" width="78" height="34" rx="5" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<circle cx="330" cy="51" r="4" fill="#E69F00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="343" cy="51" r="4" fill="#0072B2" stroke="#333333" stroke-width="0.6"/>
+<circle cx="356" cy="51" r="4" fill="#E69F00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="369" cy="51" r="4" fill="#0072B2" stroke="#333333" stroke-width="0.6"/>
+<circle cx="382" cy="51" r="4" fill="#E69F00" stroke="#333333" stroke-width="0.6"/>
+<text x="357" y="37" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">shard 0</text>
+<polyline points="396,57 414,57" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="414" y="40" width="110" height="34" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="469" y="54.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">samtools markdup</text>
+<text x="469" y="66.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">per barcode</text>
+<polyline points="524,57 542,57" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="542" y="40" width="160" height="34" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="622" y="54.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">parse  ·  overlap  ·  query</text>
+<text x="622" y="66.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">→ pairs_0, hits_0</text>
+<polyline points="280,98 300,98 300,107 318,107" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="318" y="90" width="78" height="34" rx="5" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<circle cx="330" cy="101" r="4" fill="#56B4E9" stroke="#333333" stroke-width="0.6"/>
+<circle cx="343" cy="101" r="4" fill="#D55E00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="356" cy="101" r="4" fill="#56B4E9" stroke="#333333" stroke-width="0.6"/>
+<circle cx="369" cy="101" r="4" fill="#D55E00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="382" cy="101" r="4" fill="#56B4E9" stroke="#333333" stroke-width="0.6"/>
+<text x="357" y="87" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">shard 1</text>
+<polyline points="396,107 414,107" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="414" y="90" width="110" height="34" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="469" y="104.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">samtools markdup</text>
+<text x="469" y="116.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">per barcode</text>
+<polyline points="524,107 542,107" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="542" y="90" width="160" height="34" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="622" y="104.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">parse  ·  overlap  ·  query</text>
+<text x="622" y="116.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">→ pairs_1, hits_1</text>
+<polyline points="280,98 300,98 300,177 318,177" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="318" y="160" width="78" height="34" rx="5" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<circle cx="330" cy="171" r="4" fill="#009E73" stroke="#333333" stroke-width="0.6"/>
+<circle cx="343" cy="171" r="4" fill="#CC79A7" stroke="#333333" stroke-width="0.6"/>
+<circle cx="356" cy="171" r="4" fill="#009E73" stroke="#333333" stroke-width="0.6"/>
+<circle cx="369" cy="171" r="4" fill="#CC79A7" stroke="#333333" stroke-width="0.6"/>
+<circle cx="382" cy="171" r="4" fill="#009E73" stroke="#333333" stroke-width="0.6"/>
+<text x="357" y="157" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">shard N−1</text>
+<polyline points="396,177 414,177" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="414" y="160" width="110" height="34" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="469" y="174.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">samtools markdup</text>
+<text x="469" y="186.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">per barcode</text>
+<polyline points="524,177 542,177" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="542" y="160" width="160" height="34" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="622" y="174.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">parse  ·  overlap  ·  query</text>
+<text x="622" y="186.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">→ pairs_N−1, hits_N−1</text>
+<text x="357" y="143" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#555555">⋮</text>
+<text x="20" y="214" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">Every barcode lands in exactly one shard, so duplicate marking, which only compares reads within a barcode, is exact</text>
+<text x="20" y="226.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">inside a shard, and so is every step after it. Shard k of the BAM becomes shard k of both the pairs and the hits store.</text>
+<text x="12" y="258" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">b</text>
+<text x="28" y="258" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">Bulk: one markdup stream, then split by read name</text>
+<rect x="20" y="286" width="104" height="72" rx="5" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<circle cx="34" cy="300" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="49" cy="300" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="64" cy="300" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="79" cy="300" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="94" cy="300" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="109" cy="300" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="34" cy="315" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="49" cy="315" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="64" cy="315" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="79" cy="315" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="94" cy="315" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="109" cy="315" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="34" cy="330" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="49" cy="330" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="64" cy="330" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="79" cy="330" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="94" cy="330" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="109" cy="330" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<text x="72" y="374" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">merged group</text>
+<polyline points="124,322 150,322" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="150" y="300" width="110" height="44" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="205" y="319.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">samtools markdup</text>
+<text x="205" y="331.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">one stream</text>
+<polyline points="260,322 282,322" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="282" y="286" width="104" height="72" rx="5" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<circle cx="296" cy="300" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="311" cy="300" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="326" cy="300" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="341" cy="300" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="356" cy="300" r="4.5" fill="#FFFFFF" stroke="#8C8C8C" stroke-width="1.4"/>
+<circle cx="371" cy="300" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="296" cy="315" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="311" cy="315" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="326" cy="315" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="341" cy="315" r="4.5" fill="#FFFFFF" stroke="#8C8C8C" stroke-width="1.4"/>
+<circle cx="356" cy="315" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="371" cy="315" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="296" cy="330" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="311" cy="330" r="4.5" fill="#FFFFFF" stroke="#8C8C8C" stroke-width="1.4"/>
+<circle cx="326" cy="330" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="341" cy="330" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="356" cy="330" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<circle cx="371" cy="330" r="4.5" fill="#8C8C8C" stroke="#333333" stroke-width="0.6"/>
+<text x="334" y="374" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">duplicates flagged, not removed</text>
+<polyline points="386,322 406,322" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="406" y="300" width="130" height="44" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="471" y="319.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">ZD + split</text>
+<text x="471" y="332.475" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1A1A1A">crc32(qname) mod N</text>
+<polyline points="536,322 550,322 550,284 560,284" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="560" y="270" width="142" height="28" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="631" y="282.125" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">parse · overlap · query</text>
+<text x="631" y="292.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">→ pairs_0, hits_0</text>
+<polyline points="536,322 550,322 550,319 560,319" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="560" y="305" width="142" height="28" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="631" y="317.125" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">parse · overlap · query</text>
+<text x="631" y="327.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">→ pairs_1, hits_1</text>
+<polyline points="536,322 550,322 550,354 560,354" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="560" y="340" width="142" height="28" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="631" y="352.125" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">parse · overlap · query</text>
+<text x="631" y="362.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">→ pairs_N−1, hits_N−1</text>
+<text x="20" y="398" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">Duplicates carry different read names, so the stream can only be split after markdup has seen all of it. Parsing and</text>
+<text x="20" y="410.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">calling look at one read group at a time, so a read-name split after markdup is exact.</text>
+<text x="12" y="452" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">c</text>
+<text x="28" y="452" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">Two splits that give wrong answers</text>
+<text x="20" y="476" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">Read-name split before markdup</text>
+<rect x="20" y="496" width="150" height="24" rx="4" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="95" y="512" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1A1A1A">read A</text>
+<polyline points="170,508 220,508" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="220" y="496" width="80" height="24" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="260" y="511.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">shard 0</text>
+<rect x="20" y="536" width="150" height="24" rx="4" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="95" y="552" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1A1A1A">read A′ (duplicate of A)</text>
+<polyline points="170,548 220,548" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="220" y="536" width="80" height="24" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="260" y="551.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">shard 1</text>
+<text x="318" y="532" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="20" font-weight="bold" font-style="normal" text-anchor="middle" fill="#A8447A">✗</text>
+<text x="20" y="582" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">A and A′ land in different shards, so markdup never</text>
+<text x="20" y="594.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">compares them and neither is marked.</text>
+<text x="380" y="476" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">Byte-offset split (previous engine)</text>
+<rect x="380" y="502" width="41" height="30" rx="3" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="400.5" y="514.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">A</text>
+<text x="400.5" y="526.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">R1</text>
+<rect x="424" y="502" width="41" height="30" rx="3" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="444.5" y="514.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">A</text>
+<text x="444.5" y="526.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">R2</text>
+<rect x="468" y="502" width="41" height="30" rx="3" fill="#F8E1EE" stroke="#A8447A" stroke-width="1.2"/>
+<text x="488.5" y="514.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">B</text>
+<text x="488.5" y="526.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">R1</text>
+<rect x="512" y="502" width="41" height="30" rx="3" fill="#F8E1EE" stroke="#A8447A" stroke-width="1.2"/>
+<text x="532.5" y="514.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">B</text>
+<text x="532.5" y="526.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">R2</text>
+<rect x="556" y="502" width="41" height="30" rx="3" fill="#F8E1EE" stroke="#A8447A" stroke-width="1.2"/>
+<text x="576.5" y="514.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">B</text>
+<text x="576.5" y="526.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">sup</text>
+<rect x="600" y="502" width="41" height="30" rx="3" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="620.5" y="514.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">C</text>
+<text x="620.5" y="526.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">R1</text>
+<rect x="644" y="502" width="41" height="30" rx="3" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="664.5" y="514.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">C</text>
+<text x="664.5" y="526.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">R2</text>
+<polyline points="554.5,490 554.5,544" fill="none" stroke="#A8447A" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="4 2"/>
+<text x="548.5" y="556" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="end" fill="#555555">batch 0</text>
+<text x="560.5" y="556" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">batch 1</text>
+<text x="380" y="582" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">Read group B is cut in two and each half is parsed alone.</text>
+<text x="380" y="594.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">The engine then dropped the first and last row of every</text>
+<text x="380" y="607.65" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">batch.</text>
+</svg>

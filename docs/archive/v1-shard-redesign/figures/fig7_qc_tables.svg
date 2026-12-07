@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="183.0mm" height="101.7mm" viewBox="0 0 720 400">
+<defs><marker id="ah555555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker></defs>
+<rect x="0" y="0" width="720" height="400" fill="#FFFFFF"/>
+<text x="20" y="24" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">Sources</text>
+<rect x="20" y="40" width="134" height="44" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="87" y="59.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">markdup statistics</text>
+<text x="87" y="71.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">samtools markdup -f</text>
+<polyline points="154,62 166,62 166,210" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="20" y="104" width="134" height="44" rx="5" fill="#FCE6D8" stroke="#C0510A" stroke-width="1.2"/>
+<text x="87" y="123.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">overlap statistics</text>
+<text x="87" y="135.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">alnbase overlap --stats</text>
+<polyline points="154,126 166,126 166,210" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="20" y="168" width="134" height="44" rx="5" fill="#FFF3D1" stroke="#9C6B00" stroke-width="1.2"/>
+<text x="87" y="187.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Pairs parquet</text>
+<text x="87" y="199.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">all pairs, flagged</text>
+<polyline points="154,190 166,190 166,210" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="20" y="232" width="134" height="44" rx="5" fill="#FFF3D1" stroke="#9C6B00" stroke-width="1.2"/>
+<text x="87" y="251.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Hits parquet</text>
+<text x="87" y="263.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">one row per call</text>
+<polyline points="154,254 166,254 166,210" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="166,210 178,210" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="178" y="178" width="96" height="64" rx="5" fill="#DDF2EA" stroke="#00785A" stroke-width="1.2"/>
+<text x="226" y="201.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">DuckDB</text>
+<text x="226" y="214.3" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">counts per shard,</text>
+<text x="226" y="226.65" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">then summed</text>
+<polyline points="274,210 296,210" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="296,14 296,386" fill="none" stroke="#00785A" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="306" y="14" width="196" height="146" rx="5" fill="#FFFFFF" stroke="#00785A" stroke-width="1.2"/>
+<rect x="306" y="14" width="196" height="22" rx="5" fill="#DDF2EA" stroke="#00785A" stroke-width="1.2"/>
+<text x="314" y="29" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">barcodes.tsv</text>
+<text x="314" y="49" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">one row per barcode</text>
+<text x="314" y="63" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">group, barcode</text>
+<text x="314" y="75" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">read_pairs, duplicates,</text>
+<text x="314" y="87" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">est_library_size, valid_pairs,</text>
+<text x="314" y="99" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">cis, trans, cis_1kb, cis_10kb,</text>
+<text x="314" y="111" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">cis_20kb, chrM_frac, CG_calls,</text>
+<text x="314" y="123" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">CG_level, CH_calls, CH_level,</text>
+<text x="314" y="135" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">CG_sites, conv_failed,</text>
+<text x="314" y="147" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">overlap_frac, frag_ct</text>
+<rect x="306" y="170" width="196" height="74" rx="5" fill="#FFFFFF" stroke="#00785A" stroke-width="1.2"/>
+<rect x="306" y="170" width="196" height="22" rx="5" fill="#DDF2EA" stroke="#00785A" stroke-width="1.2"/>
+<text x="314" y="185" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">chrom_counts.tsv</text>
+<text x="314" y="205" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">long: one row per barcode and chromosome</text>
+<text x="314" y="219" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">group, barcode, chrom</text>
+<text x="314" y="231" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">contacts, CG_calls</text>
+<rect x="306" y="254" width="196" height="74" rx="5" fill="#FFFFFF" stroke="#00785A" stroke-width="1.2"/>
+<rect x="306" y="254" width="196" height="22" rx="5" fill="#DDF2EA" stroke="#00785A" stroke-width="1.2"/>
+<text x="314" y="269" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">fragment_length.tsv</text>
+<text x="314" y="289" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">per group; from the overlap XL tag</text>
+<text x="314" y="303" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">group, length</text>
+<text x="314" y="315" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">n</text>
+<rect x="512" y="14" width="196" height="74" rx="5" fill="#FFFFFF" stroke="#00785A" stroke-width="1.2"/>
+<rect x="512" y="14" width="196" height="22" rx="5" fill="#DDF2EA" stroke="#00785A" stroke-width="1.2"/>
+<text x="520" y="29" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">funnel.tsv</text>
+<text x="520" y="49" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">long: one row per filter step</text>
+<text x="520" y="63" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">group, barcode, step</text>
+<text x="520" y="75" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">unit, n (rows in step order)</text>
+<rect x="512" y="98" width="196" height="86" rx="5" fill="#FFFFFF" stroke="#00785A" stroke-width="1.2"/>
+<rect x="512" y="98" width="196" height="22" rx="5" fill="#DDF2EA" stroke="#00785A" stroke-width="1.2"/>
+<text x="520" y="113" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">contact_distance.tsv</text>
+<text x="520" y="133" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">long: P(s) and orientation</text>
+<text x="520" y="147" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">group, barcode, orientation,</text>
+<text x="520" y="159" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">log2_dist_bin</text>
+<text x="520" y="171" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">n</text>
+<rect x="512" y="194" width="196" height="74" rx="5" fill="#FFFFFF" stroke="#00785A" stroke-width="1.2"/>
+<rect x="512" y="194" width="196" height="22" rx="5" fill="#DDF2EA" stroke="#00785A" stroke-width="1.2"/>
+<text x="520" y="209" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">mbias.tsv</text>
+<text x="520" y="229" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">per group</text>
+<text x="520" y="243" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">group, read, offset_5p, context</text>
+<text x="520" y="255" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">m, u</text>
+<text x="512" y="286" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">Bulk: barcode = the group name, so</text>
+<text x="512" y="298.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">every table keeps the same schema with</text>
+<text x="512" y="311.65" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">one barcode.</text>
+<text x="512" y="330.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">Anything else is a SQL query over the</text>
+<text x="512" y="343.3" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">documented pairs and hits parquet</text>
+<text x="512" y="356.125" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">schemas.</text>
+<text x="512" y="376.95" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">column names are proposals</text>
+</svg>

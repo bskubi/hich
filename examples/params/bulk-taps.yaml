@@ -1,0 +1,13 @@
+# Bulk TAPS: methylated C reads as T.
+input: samples.tsv                 # library, fastq1, fastq2
+assay: methylation
+mode: bulk
+reference_fasta: ref/genome.fa     # every index is found beside it or built
+conversion_chemistry: mCtoT
+
+# hich detects which read is CT from TG versus CA counts, with a margin set on simulated
+# data; real TAPS data may come out unclear, which stops the run. Declaring the conversion
+# avoids that (directional TAPS: r1 CT, r2 GA). A declared mCtoT conversion is not checked.
+# conversion_r1: CT
+
+methylation_contexts: [CG]

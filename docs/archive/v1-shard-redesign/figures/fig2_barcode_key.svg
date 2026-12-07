@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="183.0mm" height="109.3mm" viewBox="0 0 720 430">
+<defs><marker id="ah555555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker></defs>
+<rect x="0" y="0" width="720" height="430" fill="#FFFFFF"/>
+<text x="12" y="22" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">a</text>
+<text x="28" y="22" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">Sample sheet: one row per input file, merged by group</text>
+<rect x="20" y="38" width="320" height="88" rx="3" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<rect x="20" y="38" width="320" height="22" rx="3" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="28" y="53" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">group</text>
+<text x="98" y="53" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">input</text>
+<polyline points="90,38 90,126" fill="none" stroke="#4D4D4D" stroke-width="0.8" stroke-linejoin="round"/>
+<polyline points="20,60 340,60" fill="none" stroke="#BBBBBB" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="28" y="75" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">E14</text>
+<text x="98" y="75" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">run1_R1.fq.gz  run1_R2.fq.gz</text>
+<polyline points="20,82 340,82" fill="none" stroke="#BBBBBB" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="28" y="97" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">E14</text>
+<text x="98" y="97" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">run2_R1.fq.gz  run2_R2.fq.gz</text>
+<polyline points="20,104 340,104" fill="none" stroke="#BBBBBB" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="28" y="119" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">E14</text>
+<text x="98" y="119" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="10" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">run3.cram</text>
+<polyline points="348,82 420,82" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="420" y="56" width="280" height="52" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="560" y="73.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">One stream per group (E14)</text>
+<text x="560" y="86.3" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">runs aligned separately, then concatenated</text>
+<text x="560" y="98.65" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">one pipeline run = one condition</text>
+<text x="12" y="160" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">b</text>
+<text x="28" y="160" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">Barcode key: where each record's barcode comes from</text>
+<rect x="20" y="174" width="160" height="168" rx="6" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="100" y="192" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Read tags</text>
+<text x="100" y="205" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">e.g. sciMETv3</text>
+<rect x="28" y="212" width="144" height="32" rx="3" fill="#F4F4F4" stroke="#CCCCCC" stroke-width="0.6"/>
+<text x="33" y="225" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">key = [&quot;tag:ba&quot;,</text>
+<text x="33" y="237" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">  &quot;tag:bb&quot;, &quot;tag:RG&quot;]</text>
+<text x="100" y="258" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">ba:Z:GGAATTCCAA</text>
+<text x="100" y="269" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">bb:Z:GCTTGTCA</text>
+<text x="100" y="280" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">RG:Z:Z0071</text>
+<polyline points="100,294 100,310" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="28" y="312" width="144" height="22" rx="3" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="100" y="325.8" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="8" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">GGAATTCCAA_GCTTGTCA_Z0071</text>
+<polyline points="100,342 100,372" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="193.3" y="174" width="160" height="168" rx="6" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="273.3" y="192" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Read name</text>
+<text x="273.3" y="205" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">barcode inside QNAME</text>
+<rect x="201.3" y="212" width="144" height="32" rx="3" fill="#F4F4F4" stroke="#CCCCCC" stroke-width="0.6"/>
+<text x="206.3" y="225" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">key = [&quot;qname:</text>
+<text x="206.3" y="237" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">  :([ACGT]+)$&quot;]</text>
+<text x="273.3" y="258" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">...:1101:2000:ACGTACGT</text>
+<polyline points="273.3,294 273.3,310" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="201.3" y="312" width="144" height="22" rx="3" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="273.3" y="325.8" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="8" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">ACGTACGT</text>
+<polyline points="273.3,342 273.3,372" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="366.6" y="174" width="160" height="168" rx="6" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="446.6" y="192" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Sample-sheet column</text>
+<text x="446.6" y="205" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">one cell per file, e.g. snm3C-seq</text>
+<rect x="374.6" y="212" width="144" height="20" rx="3" fill="#F4F4F4" stroke="#CCCCCC" stroke-width="0.6"/>
+<text x="379.6" y="225" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">key = [&quot;sheet:cell&quot;]</text>
+<text x="446.6" y="246" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">row: cell = P1-1-B11-O13</text>
+<polyline points="446.6,294 446.6,310" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="374.6" y="312" width="144" height="22" rx="3" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="446.6" y="325.8" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="8" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">P1-1-B11-O13</text>
+<polyline points="446.6,342 446.6,372" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="539.9" y="174" width="160" height="168" rx="6" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="619.9" y="192" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">No key</text>
+<text x="619.9" y="205" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">bulk</text>
+<rect x="547.9" y="212" width="144" height="20" rx="3" fill="#F4F4F4" stroke="#CCCCCC" stroke-width="0.6"/>
+<text x="552.9" y="225" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">key = []</text>
+<text x="619.9" y="246" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="8.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">any record in group E14</text>
+<polyline points="619.9,294 619.9,310" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="547.9" y="312" width="144" height="22" rx="3" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="619.9" y="325.8" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="8" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">E14</text>
+<polyline points="619.9,342 619.9,372" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<text x="700" y="160" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="end" fill="#555555">key syntax is illustrative</text>
+<rect x="20" y="372" width="680" height="48" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="360" y="387.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Barcode tag on every record</text>
+<text x="360" y="400.3" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">→ samtools markdup --barcode-tag (duplicates are called within a barcode)</text>
+<text x="360" y="412.65" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">→ single-cell: split into N BAM shards by crc32(barcode) mod N; bulk has one barcode</text>
+</svg>

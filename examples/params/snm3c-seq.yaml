@@ -1,0 +1,19 @@
+# Single-cell Hi-C and methylation (snm3C-seq-like), plate-based: one FASTQ pair per cell.
+input: samples.tsv                 # library, fastq1, fastq2: one row per cell
+assay: hic+methylation
+mode: single_cell
+reference_fasta: ref/genome.fa     # every index is found beside it or built
+conversion_chemistry: CtoT
+# PBAT-like (read 1 GA, read 2 CT); detected from the reads unless declared.
+
+# Each input file is one cell, named after the file. For barcodes in the read names, use
+# `hook: read_name`; for your own layout, a Python file (see hooks/, the built-in ones).
+hook: file
+
+# A cell has at least this many non-duplicate read pairs. Check it against qc/summary.tsv
+# after a first run (or stop there with stop_after_qc: true), then resume.
+cells_min_reads: 10000
+
+# The digest's enzymes, if it has restriction sites; check your protocol.
+# contacts_enzymes: [DpnII]
+methylation_contexts: [CG, CH]

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="183.0mm" height="238.9mm" viewBox="0 0 720 940">
+<defs><marker id="ah555555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker><marker id="ah00785A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00785A"/></marker></defs>
+<rect x="0" y="0" width="720" height="940" fill="#FFFFFF"/>
+<text x="100" y="31.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="end" fill="#555555">Inputs</text>
+<rect x="110" y="10" width="180" height="36" rx="5" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="200" y="25.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Run 1</text>
+<text x="200" y="38.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">FASTQ (R1, R2)</text>
+<rect x="320" y="10" width="180" height="36" rx="5" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="410" y="25.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Run 2</text>
+<text x="410" y="38.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">FASTQ (R1, R2)</text>
+<rect x="530" y="10" width="180" height="36" rx="5" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="620" y="25.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Run 3</text>
+<text x="620" y="38.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">BAM / CRAM, already aligned</text>
+<text x="100" y="99.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="end" fill="#555555">Align</text>
+<rect x="110" y="76" width="180" height="40" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="200" y="93.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">bwa-mem2 mem -SP5M</text>
+<text x="200" y="106.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">bwameth for methylation</text>
+<polyline points="200,46 200,76" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="320" y="76" width="180" height="40" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="410" y="93.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">bwa-mem2 mem -SP5M</text>
+<text x="410" y="106.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">bwameth for methylation</text>
+<polyline points="410,46 410,76" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="620,46 620,146" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<text x="628" y="100" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">no alignment</text>
+<text x="100" y="167.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="end" fill="#555555">Merge</text>
+<rect x="110" y="146" width="600" height="36" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="410" y="161.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Merge a group's sequencing runs  ·  samtools cat</text>
+<text x="410" y="174.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">one pipeline run per condition; a group may span several runs</text>
+<polyline points="200,116 200,146" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="410,116 410,146" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<text x="100" y="239.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="end" fill="#555555">Barcode</text>
+<rect x="110" y="212" width="600" height="48" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="410" y="227.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Barcode key (declarative)  →  barcode tag on every record</text>
+<text x="410" y="240.3" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">from read tags, the read name, or a sample-sheet column; no key = the group name (bulk)</text>
+<text x="410" y="252.65" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">single-cell: split into N BAM shards by crc32(barcode) mod N</text>
+<polyline points="410,182 410,212" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<text x="100" y="337.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="end" fill="#555555">Dedup</text>
+<rect x="110" y="290" width="600" height="88" rx="6" fill="#FAFAFA" stroke="#4D4D4D" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="120" y="306" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">Shared duplicate marking</text>
+<text x="270" y="306" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">one duplicate call, used by both the Hi-C and the methylation branch</text>
+<rect x="122" y="320" width="132" height="44" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="188" y="339.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">samtools fixmate</text>
+<text x="188" y="352.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">-m: mate score, MC</text>
+<rect x="272" y="320" width="132" height="44" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="338" y="339.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">samtools sort</text>
+<text x="338" y="352.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">by coordinate</text>
+<polyline points="254,342 272,342" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="422" y="320" width="132" height="44" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="488" y="339.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">samtools markdup</text>
+<text x="488" y="352.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">--barcode-tag</text>
+<polyline points="404,342 422,342" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="572" y="320" width="132" height="44" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="638" y="339.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">samtools collate</text>
+<text x="638" y="352.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">regroup by read name</text>
+<polyline points="554,342 572,342" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="410,260 410,290" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<text x="100" y="431.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="end" fill="#555555">Shard</text>
+<rect x="110" y="408" width="600" height="40" rx="5" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="410" y="425.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Post-markdup pass (pysam)</text>
+<text x="410" y="438.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">copy flag 0x400 into the ZD tag  ·  bulk: split into N BAM shards by crc32(qname) mod N</text>
+<polyline points="410,378 410,408" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="410,448 410,460" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round"/>
+<polyline points="410,460 252.5,460 252.5,490" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="410,460 567.5,460 567.5,490" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<text x="110" y="480" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="start" fill="#0072B2">Hi-C contacts</text>
+<text x="710" y="480" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="end" fill="#C0510A">DNA methylation</text>
+<text x="410" y="479" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">co-assay: both branches read the same shard</text>
+<rect x="110" y="490" width="285" height="44" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="252.5" y="509.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">pairtools parse2</text>
+<text x="252.5" y="522.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">--flip  ·  --add-columns mapq,ZD</text>
+<rect x="110" y="554" width="285" height="44" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="252.5" y="573.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">hich pairs to-parquet</text>
+<text x="252.5" y="586.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">pairtools output → parquet, flags kept</text>
+<rect x="110" y="690" width="285" height="50" rx="5" fill="#FFF3D1" stroke="#9C6B00" stroke-width="1.2"/>
+<text x="252.5" y="706.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Pairs parquet</text>
+<text x="252.5" y="719.3" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">one file per BAM shard  ·  manifest</text>
+<text x="252.5" y="731.65" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">duplicates and failing pairs kept, flagged</text>
+<rect x="110" y="770" width="285" height="44" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="252.5" y="789.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">hich pairs matrix</text>
+<text x="252.5" y="802.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">pixels per shard, then summed across shards</text>
+<rect x="110" y="834" width="65.25" height="40" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="142.625" y="851.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">.cool</text>
+<text x="142.625" y="863.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">cooler</text>
+<rect x="183.25" y="834" width="65.25" height="40" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="215.875" y="851.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">.mcool</text>
+<text x="215.875" y="863.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">zoomify</text>
+<rect x="256.5" y="834" width="65.25" height="40" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="289.125" y="851.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">.scool</text>
+<text x="289.125" y="863.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">cooler</text>
+<rect x="329.75" y="834" width="65.25" height="40" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="362.375" y="851.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">.hic</text>
+<text x="362.375" y="863.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">hictk</text>
+<polyline points="252.5,534 252.5,554" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="252.5,598 252.5,690" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<text x="260.5" y="640" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">shard files, then the manifest</text>
+<text x="260.5" y="652" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">(written last)</text>
+<polyline points="252.5,740 252.5,770" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="252.5,814 252.5,834" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="425" y="490" width="285" height="44" rx="5" fill="#FCE6D8" stroke="#C0510A" stroke-width="1.2"/>
+<text x="567.5" y="509.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">alnbase overlap</text>
+<text x="567.5" y="522.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">keep one copy of the mate overlap</text>
+<rect x="425" y="554" width="285" height="44" rx="5" fill="#FCE6D8" stroke="#C0510A" stroke-width="1.2"/>
+<text x="567.5" y="573.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">samtools view</text>
+<text x="567.5" y="586.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">drop unmapped, secondary, QC-fail, dup, MAPQ</text>
+<rect x="425" y="618" width="285" height="44" rx="5" fill="#FCE6D8" stroke="#C0510A" stroke-width="1.2"/>
+<text x="567.5" y="637.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">alnbase query --parquet</text>
+<text x="567.5" y="650.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">calls against the .aref reference</text>
+<rect x="425" y="690" width="285" height="50" rx="5" fill="#FFF3D1" stroke="#9C6B00" stroke-width="1.2"/>
+<text x="567.5" y="706.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Hits parquet</text>
+<text x="567.5" y="719.3" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">one file set per BAM shard  ·  manifest</text>
+<text x="567.5" y="731.65" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">one row per call, 0-based</text>
+<rect x="425" y="770" width="285" height="44" rx="5" fill="#FCE6D8" stroke="#C0510A" stroke-width="1.2"/>
+<text x="567.5" y="789.675" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">alnbase-agg</text>
+<text x="567.5" y="802.475" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">recipe: contexts, tiered read filters</text>
+<rect x="425" y="834" width="138.5" height="40" rx="5" fill="#FCE6D8" stroke="#C0510A" stroke-width="1.2"/>
+<text x="494.25" y="851.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Amethyst H5</text>
+<text x="494.25" y="863.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">per barcode</text>
+<rect x="571.5" y="834" width="138.5" height="40" rx="5" fill="#FCE6D8" stroke="#C0510A" stroke-width="1.2"/>
+<text x="640.75" y="851.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">cellInfo</text>
+<text x="640.75" y="863.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">per-barcode summary</text>
+<polyline points="567.5,534 567.5,554" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="567.5,598 567.5,618" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="567.5,662 567.5,690" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="567.5,740 567.5,770" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="567.5,814 567.5,834" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="104,490 104,740" fill="none" stroke="#8A8A8A" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="100" y="618.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="end" fill="#555555">Per shard</text>
+<polyline points="104,770 104,874" fill="none" stroke="#8A8A8A" stroke-width="1.2" stroke-linejoin="round"/>
+<text x="100" y="825.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10" font-weight="bold" font-style="normal" text-anchor="end" fill="#555555">Combine</text>
+<text x="100" y="628" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="end" fill="#555555">× N, in parallel</text>
+<polyline points="395,715 404,715 404,884" fill="none" stroke="#00785A" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ah00785A)"/>
+<polyline points="425,715 416,715 416,884" fill="none" stroke="#00785A" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ah00785A)"/>
+<rect x="110" y="884" width="600" height="48" rx="5" fill="#DDF2EA" stroke="#00785A" stroke-width="1.2"/>
+<text x="410" y="899.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">QC  ·  counts per shard, summed across shards; ratios computed last</text>
+<text x="410" y="912.3" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">reads the pairs and hits parquet, plus markdup and overlap statistics</text>
+<text x="410" y="924.65" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1A1A1A">barcodes · funnel · contact_distance · mbias · chrom_counts · fragment_length  (.tsv)</text>
+</svg>

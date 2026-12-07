@@ -1,0 +1,15 @@
+# Simulated test data and test runs (tests/run.py rebuilds them)
+tests/work/
+
+# Nextflow runs
+work
+results
+.nextflow*
+
+# Python and editor clutter
+__pycache__
+*egg-info
+build
+dist
+.*
+!.gitignore

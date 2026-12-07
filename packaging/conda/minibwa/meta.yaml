@@ -1,0 +1,43 @@
+{% set name = "minibwa" %}
+{% set version = "0.7" %}
+{% set commit = "18bd00aaa868529c9dc5357a59d767d17d5da44a" %}  # r429, 8 commits after v0.7
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  - url: https://github.com/lh3/{{ name }}/archive/{{ commit }}.tar.gz
+    sha256: 1862f72c910bf6a5ac8b2940fde9d58832adaa16f0f8cadfaacdce9c580672f3
+
+build:
+  number: 0
+  string: r429_h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - make
+    - {{ compiler('c') }}
+    - {{ stdlib("c") }}
+  host:
+    - zlib
+    - llvm-openmp  # [osx]
+  run:
+    - llvm-openmp  # [osx]
+
+test:
+  commands:
+    - minibwa version | grep r429
+    - minibwa 2>&1 | grep 'Usage'
+    - test -e $PREFIX/lib/libminibwa.a
+    - test -e $PREFIX/include/minibwa.h
+
+about:
+  home: "https://github.com/lh3/minibwa"
+  license: GPL-2.0-or-later
+  license_family: GPL2
+  license_file: "LICENSE.txt"
+  summary: 'minibwa r429 (v0.7 and the fixes after it, as hich uses it); otherwise bioconda''s build'
+  dev_url: "https://github.com/lh3/minibwa"

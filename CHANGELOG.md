@@ -1,0 +1,229 @@
+# Changelog
+
+## Unreleased
+
+### Added (2026-11-30)
+
+- `packaging/conda/hictk/`: a conda recipe for hich's hictk, bioconda's hictk 2.2.0 recipe
+  plus the `.hic` I/O patch (`hictk convert` 16 s against 245 s on a 1M-pair `.mcool`,
+  same matrices) and without telemetry; HDF5 held below 2.0, and built to conda-forge's
+  pinning so that it installs beside pyarrow. Published as `omictools::hictk=2.2.0=*hich*`;
+  `docs/development.md` installs it from there.
+
+### Added (2026-12-07)
+
+- `packaging/conda/minibwa/`: bioconda's minibwa recipe at r429 (`18bd00a`, v0.7 and the
+  fixes after it), published as `omictools::minibwa=0.7=*r429*`.
+- `hich run`: runs the pipeline installed with hich (`share/hich`), or the checkout in a
+  development install; nextflow run's options follow it.
+- `packaging/conda/hich/`: hich's conda package, the `hich` command and the pipeline,
+  depending on every tool a run calls (hictk, minibwa, alnbase and alnbase-agg from
+  `omictools`): `mamba create -n hich -c omictools -c conda-forge -c bioconda hich`.
+
+### Changed (2026-12-07)
+
+- `docs/development.md` installs alnbase, alnbase-agg and minibwa from the `omictools`
+  channel (alnbase's recipes are in the alnbase repository, `packaging/conda/`) rather than
+  building them from source: the environment is one `micromamba create` and hich's
+  `pip install -e .`.
+
+### Fixed (2026-12-07)
+
+- DuckDB 2.0 (conda-forge's current) removed the `x -> ...` lambda syntax; the two lambdas
+  in `sql/contacts_selected.sql` and `sql/qc_sum.sql` now use `lambda x: ...` (DuckDB
+  1.3 and later).
+
+### Changed (2026-11-18 cleanup)
+
+- Settings removed: `barcode_tag` (it only ever worked as `CB`, which the SQL reads by name;
+  remapping a tag is a hook's job), `overlap_keep` (always `r1`), `reference_aref` and
+  `reference_chrom_sizes` (found beside the FASTA or in the reference cache, or built).
+  `stop_after: qc` is now `stop_after_qc: true`.
+- Contig sizes are no longer a reference file: hictk and `cooler digest` take them from the
+  FASTA index.
+- The built-in hooks moved from `examples/hooks/` to `hooks/`.
+- The reference lookup moved out of `main.nf` into `workflows/reference.nf`; the declared
+  conversion and the startup summary into `workflows/inputs.nf`; the modules share one
+  `aggRun` (`modules/local/common.nf`); `hich edit` and `hich tag` share one grouping check
+  (`src/hich/grouping.py`).
+- Tests: a quick tier (`tests/run.py --quick`); the real-data assets and the bwa and bwameth
+  indexes left the repository (`~/hich_test_data/`); `.gitignore` no longer drops
+  `tests/assets/mask.bed` and `barcodes.txt`.
+- Docs: `features.md` lists only what is still to do (what is built is below); the headway
+  diagram (`docs/headway/`) was removed; `CITATIONS.md` filled in.
+- Second pass: `hich edit` and `hich tag` lose `--barcode-tag` (always CB) and share their
+  header and counts code (`src/hich/output.py`); ALNBASE_QUERY and QC_COMBINE take plain
+  inputs instead of settings records that carried constants; the SQL views `pair_kept` and
+  `call_kept` are now `pairs_judged` and `calls_judged`; stale comments fixed.
+
+## The rebuild (2026-10 to 2026-11)
+
+What was built in rebuilding hich, by part of the pipeline, moved here from
+`docs/features.md` (which now lists what is still to do). The decisions behind it are in
+`docs/decisions/`.
+
+### 0. Code principles
+
+- [x] [py] Package skeleton: one file per tool, `argparse` from the standard library; dependency `pysam` only (and `cooler` for tests only)
+- [x] [nf] Every tool command and its flags written out in a module's `script:` block; no wrapper scripts
+- [x] [sql] Each SQL file readable on its own: a header comment listing its variables and inputs; parameters as DuckDB variables, never built by string assembly
+
+### 1. Configuration and inputs
+
+- [x] [py] Tags hich adds: `CB` (barcode, by the hook), uppercase
+- [x] [py] Read names made unique across a run's files: `hich edit` appends `:f<row>` after the hook (`hich tag` without a hook)
+- [x] [py] `hich tag`: bulk runs without a hook skip `hich edit` and its hook machinery; one loop writes the library as `CB`, the suffix, the grouping check and the counts (11 s per 1M pairs against 20 s); `hich edit` now requires `--hook`
+- [x] [nf] Built-in hooks by name (`read_name`, `tag`, `file`); a single-cell run without a hook stops
+- [x] [nf] `layout` from the sample sheet when unset (a mix stops the run; BAM-only sheets need it set)
+- [x] [nf] Sample-sheet column hints: `fastq_1`, `sample`, `R1`, … stop the run naming the column hich expects
+- [x] [test] No hook in single-cell mode, a misspelled column, layout left to the sheet (single- and paired-end)
+- [x] [nf] Typed `params` block in `main.nf` (replaces nf-schema for the params file): names, types, defaults and required settings checked at launch; no default for `conversion_chemistry` (methylation assays must state it); `conversion_r1`/`conversion_r2` detected when not declared
+
+### 2. Stage 1: per input file
+
+- [x] [nf] Base counts over the first 100,000 reads of each FASTQ, or of `samtools fastq` output for pre-aligned files, with a short command visible in the module
+- [x] [nf] `CtoT`: the declared `CT` read is C-depleted relative to G, the `GA` read G-depleted relative to C; stop on mismatch unless `--force`
+- [x] [nf] Write `qc/conversion_check.tsv` (measured and expected composition) for every run
+- [x] [nf] Detect `conversion_r1`/`conversion_r2` when not declared: each read must show one clearly (paired, one of each), every file the same; alignment waits for all checks; declaring either declares both
+- [x] [nf] `mCtoT` detection from `TG` versus `CA` (margin 1.1, from simulated data)
+- [x] [test] Detection: PBAT-like CtoT and mCtoT co-assays, single-end GA, an unconverted library declared CtoT (stops), single-end GA Hi-C detected (stops)
+- [x] [nf] minibwa, the only aligner: one `minibwa map` command, `--meth` for `CtoT`, `--hic -s 20 -m 20` with paired-end Hi-C (`--hic` single-end), `-5` otherwise; the declared `CT` read is passed first; interleaved pairs detected by minibwa
+- [x] [nf] `MINIBWA_INDEX`: `<fasta>.l2b` + `.mbw`, and `.meth.mbw` (`--meth`) for CtoT; libsais when the task's memory holds 20 bytes per base (40 with `--meth`), else the low-memory `-l`
+- [x] [nf] Strand for `CtoT` from `directional.toml` (minibwa writes no strand tag)
+- [x] [test] All datasets realigned with minibwa (bwa, bwa-mem2 and bwameth removed; the bwa-mem2 dataset dropped)
+- [x] [nf] Single-end `GA` reads (methylation only): reverse-complement before alignment (`seqtk seq -r`)
+- [x] [nf] Read group per input file set by minibwa's `-R`: file name, path, sample-sheet row
+- [x] [nf] Pre-aligned BAM/CRAM used as they are (for example Ultima sciMET, directional), with `samtools addreplacerg`
+- [x] [nf] samtools sort's memory in PREP_FILE from the task's: what minibwa's index (its files' size) and a 3 GB reserve leave, 256 MB to 2 GB per sort thread (no fixed 768 MB)
+- [x] [nf] hictk threads clamped to what hictk accepts (1-20; `load` and `convert` 2-20), and none passed to `balance vc`: a 1-CPU or >20-CPU HICTK task, or VC normalization, used to fail (found by `tests/scaling.py` at 1 CPU)
+- [x] [test] `tests/scaling.py`: a whole run at several CPU levels, one task at a time, per-step speedup, Amdahl serial fraction, knee (efficiency >= 0.7) and peak memory
+- [x] [nf] `samtools collate -O -u` for pre-aligned BAM/CRAM only (never `-f`); minibwa's output is already grouped, and `hich edit` stops if a read name comes back (last 100,000 names; `tests/test_edit.py`)
+- [x] [nf] `alnbase overlap --contained flag --split-secondary --keep r1 --stats`: paired-end only; optional for Hi-C-only runs; `--stale-tags` at alnbase's default; overlap rule in decision 0003
+- [x] [nf] `prepped_i.bam` stays in the work directory, never published
+- [x] [py] Hook API: `edit(records, ctx)` generator over one input file's record stream; optional `header(header, ctx)`; `ctx.path`, `ctx.filename`, `ctx.row`, `ctx.count()`
+- [x] [py] Without a hook: `CB` set to the library name (bulk)
+- [x] [py] `hich.hook.templates()` helper that groups a stream by read name
+- [x] [py] Hook loader: import the user file, report errors with the input file and the record count
+- [x] [py] Example hooks in `examples/hooks/` (no built-in barcode options): remap a tag into `CB`, barcode from a read-name regex, barcode from the file name or sample-sheet row; default form `<library>:<cell barcode>`, or `<library>` for bulk
+- [x] [py] Output checks: barcode tag present, and identical across a template
+- [x] [py] Uncompressed BAM in and out, for pipes
+- [x] [py] Hook statistics written directly as tidy `hook.tsv`
+
+### 3. Stage 2: merge and mark duplicates
+
+- [x] [nf] `samtools merge -u prepped_*.bam | samtools markdup -c -S --barcode-tag CB -s -f markdup.txt --write-index` → `run.bam`, published and indexed
+
+### 4. Split alignments and duplicates
+
+- [x] [agg] Primary record = neither secondary nor supplementary (covers bwa `-M` output and pre-aligned supplementary output)
+- [x] [agg] Duplicate status: methylation filters each hit on its record's flag (`meth_common.sql`), since `markdup -S` marks every record of a duplicate read; contacts take it from the read's primary record (`contacts.sql`)
+
+### 5. Stage 3: extraction
+
+- [x] [nf] Reference files the params file does not give are found beside the FASTA (`<fasta>.fai`, `.chrom.sizes`, `.aref`, minibwa's index) or built (`modules/local/reference`) and published to `reference/`; only what the run needs
+- [x] [test] Runs from the FASTA alone: Hi-C, and a CtoT co-assay (minibwa's methylation index built)
+- [x] [agg] Methylation query files: `CtoT` (read C = methylated) and `mCtoT` (read T = methylated, from the asTair validation `taps.toml`), each with CG, CHG and CHH queries
+- [x] [nf] Strand file by data: `directional.toml` (`CtoT` and `mCtoT`; pre-aligned directional input such as Ultima sciMET), `unconverted.toml` (Hi-C only)
+- [x] [nf] CH queries always run when the conversion filter is on; `methylation_contexts` (default CG) only selects what is written
+- [x] [nf] `alnbase query --parquet --partition-by CB:Z` (single-cell; bulk keeps the default `qname`) on the coordinate-sorted `run.bam`: methylation query files + `query/extract/pairs.toml` + the strand file (`directional.toml`, or `unconverted.toml` for Hi-C only); fields `qname,is_first_in_template,mapq,is_reverse,is_secondary,is_supplementary,is_duplicate,is_qc_fail,CB:Z,XL:i`
+- [x] [sql] Paired-end primary-only contacts, done in `contacts.sql` by giving `lib/hic_pairs.sql` only primary records (no new alnbase-agg file needed): each mate's primary record (not secondary or supplementary), 5′-end position, strand, MAPQ; `M` below `min_mapq`, `N` if unmapped; `dup` from the records' duplicate flag; includes records flagged QC-fail by `--contained flag`
+- [x] [sql] `contacts.sql`: paired-end → primary records only; single-end → `lib/hic_pairs.sql` with `single_end = true`; flip and sort as `formats/pairs.sql` does; write one pairs parquet per partition (1-based, like every position hich writes) with `readID`, both sides' chrom/pos/strand/MAPQ, `pair_type`, `dup`, `barcode`, and for single-end the walk index and `gap_bp`
+- [x] [nf] Read layout set once per run; input checks refuse runs mixing single-end and paired-end libraries (decided: no mixing)
+- [x] [sql] In `contacts.sql`, not alnbase-agg: every alignment of a read judged by the read's primary MAPQ (primary = neither secondary nor supplementary, which covers bwa `-M` output); `contacts.sql` sets it for single-end Hi-C
+
+### 6. Per-modality filters
+
+- [x] [sql] Drop duplicates: `dup` per pair; each record's `is_duplicate` per call
+- [x] [sql] Minimum MAPQ: `least(mapq1, mapq2)` per pair (single-end: the read's primary MAPQ); each record's own `mapq` per call
+- [x] [sql] Region mask (`mask`, one BED): either side of a pair; the call's position (`mask.sql`, intervals binned by 1 Mb)
+- [x] [sql] Chromosome include list (`chromosomes`; unset keeps all): either side of a pair; the call's contig
+- [x] [sql] Barcode allow-list (`cells_barcodes`, a file), applied with the cell thresholds
+- [x] [sql] Pair type `UU` (fixed: only pairs with both sides placed can go into a matrix)
+- [x] [sql] Short pieces: a side aligned over fewer than `contacts_short_piece_length` read bases (50) needs MAPQ `contacts_short_piece_min_mapq` (60). The spans come from alnbase-agg's `span1`/`span2`. In simulated pairs every wrong MAPQ ≥ 30 contact had a 5' piece of 50 bp or less, mostly in interspersed repeats; MAPQ 60 for those removed 63% (bwa) and 81% (minibwa) of them for 5–7% of correct ones (`hich_planning/minibwa/README.md`). To do: recheck on observed spans and real data
+- [x] [sql] Minimum cis distance per orientation (`+-`, `-+`, `++`, `--`)
+- [x] [sql] Same restriction fragment (`contacts_enzymes`; restriction digests only): `cooler digest` per enzyme, fragment starts binned by 1 kb
+- [x] [sql] QC-fail (a mate inside the other)
+- [x] [sql] Minimum base quality
+- [x] [sql] Read-end trimming (`methylation_trim_*`), per mate, from `read_5p` / `read_3p`
+- [x] [sql] Conversion filter: fail a read with at least `min_ch_calls` CH calls and a methylated fraction above `max_ch_fraction` (under-conversion for `CtoT`, over-conversion for `mCtoT`); fixed defaults
+- [x] [sql] A cell reaches `cells_min_reads` non-duplicate mapped read pairs and each of `min_contacts`, `min_cg_calls`, `max_ch_level` that is set; `qc/cells.tsv`; `is_cell` in `qc/summary.tsv`
+- [x] [nf] `.scool`, Amethyst H5 and cellInfo hold only cells; `filtered.tsv` counts the rest as not kept
+
+### 7. Aggregation
+
+- [x] [nf] Bulk `.pairs`: alnbase-agg `formats/pairs.sql` over all partitions, with `hic_selected` from `contacts_selected.sql`
+- [x] [nf] Bulk `.cool`: `hictk load` from that `.pairs` file
+- [x] [nf] Bulk `.mcool`: `hictk zoomify`
+- [x] [nf] `hictk balance --mode cis` for each method in `normalization` (default SCALE) on `.mcool`; `hictk convert` carries the weights into `.hic`; raw counts unchanged
+- [x] [nf] Bulk `.hic`: `hictk convert` from the balanced `.mcool`
+- [x] [nf] Single-cell `.scool`: alnbase-agg `formats/scool.sql` + `formats/scool.py` per partition (with `hic_selected` from `contacts_selected.sql`, cells only), then `alnbase-agg merge-scool`; one `.scool` per resolution
+- [x] [sql] `meth_bedgraph.sql` bulk output: alnbase-agg `formats/bedgraph.sql` (CG strands merged; CH optional)
+- [x] [sql] `meth_amethyst.sql` and `meth_cellinfo.sql` single-cell output: alnbase-agg `formats/amethyst_h5.sql`, `formats/cellinfo.sql`
+- [x] [nf] Amethyst H5: one alnbase-agg run over all partition files (glob), streaming cells into one file
+- [x] [nf] Resolutions on the 1–2–5 series: `.mcool`/`.hic` 1 kb–5 Mb; `.scool` 50 kb–1 Mb, one file per resolution
+- [x] [nf] Stored the hit and pairs tables kept in the output directory; documented as safe for the user to delete after the run
+
+### 8. QC metrics (tidy TSV)
+
+- [x] [sql] `reads.tsv`: library × barcode × mapped × duplicate, read pairs counted at the first mate's primary record (alnbase writes a row for every record, unmapped ones too)
+- [x] [sql] `mapq.tsv`: library × MAPQ of mapped primary records
+- [x] [sql] `contact_types.tsv`: library × barcode × pair type × duplicate
+- [x] [sql] `contact_cis.tsv`: library × barcode × duplicate × class (trans; cis <1, 1-10, 10-20, >=20 kb), UU
+- [x] [sql] `contact_distance.tsv`: library × orientation × 0.1-log10 distance bin × duplicate, UU cis
+- [x] [sql] `contact_chroms.tsv`: library × chrom1 × chrom2 × duplicate, UU
+- [x] [sql] `meth_calls.tsv`: library × barcode × context × methylated
+- [x] [sql] `mbias.tsv`: library × mate × 5′ offset × context × methylated
+- [x] [sql] `conversion.tsv`: library × CH calls × CH methylated, per read (capped at 30)
+- [x] [sql] `filtered.tsv`: library × barcode × modality × context × kept (a barcode that is not a cell keeps nothing)
+- [x] [sql] Sum per-partition tables
+- [x] [sql] `summary.tsv`: one row per barcode: read pairs, mapped, duplicates, non-duplicate mapped; contacts, cis and >=20 kb cis fractions; CG and CH calls and levels; `is_cell`
+- [x] [test] Read pairs per barcode equal the truth; summary counts, cells and kept counts recounted independently from the hits and pairs; kept counts equal the outputs
+- [x] [py] `*.hook.tsv`, written by `hich edit`; `*.overlap.tsv`, alnbase overlap `--stats`; `*.conversion_check.tsv`; `markdup.txt`
+
+### 9. Nextflow orchestration
+
+- [x] [nf] Static typing throughout: typed processes with per-module settings records, typed entry workflow, `output` block in place of `publishDir`
+- [x] [nf] Assay switches: Hi-C only, methylation only, co-assay
+- [x] [nf] Mode switches: bulk (`.mcool`/`.hic`/bedGraph) vs single-cell (`.scool`/Amethyst H5)
+- [x] [nf] `--stop_after qc`: every QC table, no final file
+- [x] [nf] `cells_min_reads` defaults to 10,000
+- [x] [nf] Every process receives only the setting values it uses (never the whole params file), so `-resume` after changing a later setting reruns only later steps
+- [x] [nf] DuckDB threads, memory limit and spill directory per task (`alnbase-agg run --threads --memory-limit --temp-dir`, from the task's cpus and memory)
+- [x] [nf] CPUs and memory in `nextflow.config` by process (not params); `-profile small` caps tasks at 2 CPUs and 4 GB; no `MemoryUnit` in settings or records, which `nextflow run`'s type check rejects (Nextflow 26.10.2 to 26.10.6)
+- [x] [nf] Default resources from measured scaling (2026-11-17): DuckDB per-partition steps at 4 CPUs and 8 GB, whole-run DuckDB steps at 8 CPUs and 12 GB, `HICTK` at 4 CPUs (`convert` is slower at 8, `balance` is single-threaded)
+- [x] [doc] Resources guide in `config.md` (how work is divided, one machine without a scheduler, SLURM, checking a run's use), and a "set CPUs and memory" section in the README
+- [x] [nf] The restriction digest is a reference file, `<fasta>.<enzymes>.fragments.parquet`: `DIGEST` (`cooler digest` per enzyme, then `sql/fragment_bins.sql`) runs once per reference and set of enzymes and is cached; the contact filters only read the binned table (they used to rebuild it, about 5 s per task); `bulk_pe_ctot_co_mask_cached` checks that a second run (enzymes listed in another order) finds it in the cache
+- [x] [nf] Launch summary (assay, layout, files and libraries, conversion, reference building, barcodes, cell threshold) and `qc/run_settings.json` (every setting plus what the run resolved)
+- [x] [doc] `examples/params/`: starting params files for bulk Hi-C, Micro-C, WGBS/EM-seq, TAPS and snm3C-seq
+- [x] [doc] `examples/quickstart/run.sh`: a single-cell co-assay from a simulated FASTA and reads, with every reference file built, the conversion detected and the default cell threshold
+
+### 10. Removal of the old implementation
+
+- [x] Delete `src/hich/core/` (engine, TileDB, namespace, statistics), `sam_engine.py`, `pysam_utils.py`
+- [x] Delete `src/hich/extract/`, `src/hich/export/`
+- [x] Delete `bin/dedup.py`, `bin/edit_sam.py`, and modules `mergeDedup`, `extract3DPairs`, `extractDNAMethylation`
+- [x] Remove `tiledb`, `loky` and `polars` dependencies
+- [x] Remove `old/`, the stray result TSVs at the repository root, and `__pycache__` directories
+
+### Known issues from the test datasets
+
+- [x] Junction tails aligned through under bwameth's `-B 2 -L 10`: overridden with `-B4 -L5`
+  (decision 0001).
+- [x] Bases called by both mates where the old alnbase overlap left an overlap unresolved
+  (1–3 base overlaps, or a junction inside the overlap with a clipped tail): none left
+  with the overlap rule of decision 0003. Its known limit appears once in the test data:
+  a walk that reads a locus twice lost 11 read-2 calls (the checker allows this).
+- [x] Split pieces labelled secondary by `-M` were ignored by alnbase overlap: alnbase
+  overlap's `--split-secondary` (decision 0001, section 8).
+- [x] Duplicate flags already present in an input BAM were kept: `samtools markdup -c`.
+- [x] minibwa (decision 0007) places a few ~20 bp pieces wrongly at MAPQ 4–16 in the CtoT
+  co-assays (16–42 calls, and one stored contact whose mate is from outside the reference).
+  The stored hits and pairs are unfiltered by design; these fall below `methylation_min_mapq`
+  and `contacts_min_mapq`, so no output has them. The checker reports them ("below the MAPQ
+  filter") and fails only wrong records at or above the filters.
+- [x] TAPS residues, explained: junction pieces of 40–60 bp can fail to align under TAPS,
+  because converted bases are mismatches to a standard aligner (the checker now allows
+  this); the one differing bedGraph site was the checker leaving out an over-converted
+  molecule that did partly map.
+- [x] Most "overlap kept on read 2" calls were not double counts: read 1's copy of those
+  bases was soft-clipped past a junction, so read 2's is the only call.

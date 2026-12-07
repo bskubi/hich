@@ -1,0 +1,14 @@
+# Bulk WGBS or EM-seq: unmethylated C reads as T.
+input: samples.tsv                 # library, fastq1, fastq2 (or fastq1 only, single-end)
+assay: methylation
+mode: bulk
+reference_fasta: ref/genome.fa     # every index is found beside it or built
+conversion_chemistry: CtoT
+# conversion_r1 and conversion_r2 are detected from the reads; declare them to have them
+# checked instead (directional libraries: r1 CT, r2 GA; PBAT-like: r1 GA, r2 CT).
+
+methylation_contexts: [CG]         # add CH, CHG or CHH for non-CG methylation
+
+# Read-end bias: choose from qc/mbias.tsv after a first run, then resume.
+# methylation_trim_r1_5p: 0
+# methylation_trim_r2_5p: 0

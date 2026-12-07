@@ -1,0 +1,161 @@
+diff --git a/src/libhictk/hic/include/hictk/hic/file_reader.hpp b/src/libhictk/hic/include/hictk/hic/file_reader.hpp
+index f8ed34b2..ed38ab5a 100644
+--- a/src/libhictk/hic/include/hictk/hic/file_reader.hpp
++++ b/src/libhictk/hic/include/hictk/hic/file_reader.hpp
+@@ -13,6 +13,7 @@
+ #include <memory>
+ #include <string>
+ #include <string_view>
++#include <unordered_map>
+ #include <vector>
+ 
+ #include "hictk/balancing/methods.hpp"
+@@ -33,6 +34,10 @@ class HiCFileReader {
+   std::shared_ptr<const HiCHeader> _header{};
+   std::string _strbuff{};
+   Decompressor _decompressor{init_decompressor()};
++  // The master index (matrix key -> offset of its metadata), read once: scanning it on every
++  // lookup makes reading every matrix quadratic in the number of matrices.
++  std::unordered_map<std::string, std::int64_t> _master_index{};
++  std::int64_t _master_index_end{-1};
+ 
+  public:
+   HiCFileReader() = default;
+diff --git a/src/libhictk/hic/include/hictk/hic/file_writer.hpp b/src/libhictk/hic/include/hictk/hic/file_writer.hpp
+index 0c3ed925..cc8b3a56 100644
+--- a/src/libhictk/hic/include/hictk/hic/file_writer.hpp
++++ b/src/libhictk/hic/include/hictk/hic/file_writer.hpp
+@@ -145,6 +145,8 @@ class HiCFileWriter {
+   std::unique_ptr<BS::light_thread_pool> _tpool{};
+ 
+   bool _skip_all_vs_all_matrix{};
++  // true when matrices were written since the body metadata and footers were last written
++  bool _index_stale{};
+ 
+   static constexpr std::uint32_t DEFAULT_CHROM_ALL_SCALE_FACTOR{1000};
+ 
+@@ -237,6 +239,9 @@ class HiCFileWriter {
+ 
+   // Write footer
+   void write_footers();
++  // writes the body metadata, footers and trailing sections if they are stale, so that the file
++  // can be read back
++  void write_index_if_stale();
+   void add_footer(const Chromosome& chrom1, const Chromosome& chrom2);
+   void write_footer_size();
+ 
+diff --git a/src/libhictk/hic/include/hictk/hic/impl/file_reader_impl.hpp b/src/libhictk/hic/include/hictk/hic/impl/file_reader_impl.hpp
+index a18b769a..9ebe4371 100644
+--- a/src/libhictk/hic/include/hictk/hic/impl/file_reader_impl.hpp
++++ b/src/libhictk/hic/include/hictk/hic/impl/file_reader_impl.hpp
+@@ -304,20 +304,26 @@ inline bool HiCFileReader::checkMagicString(std::string url) noexcept {
+ }
+ 
+ inline std::int64_t HiCFileReader::read_footer_file_offset(std::string_view key) {
+-  std::ignore = readNValues();  // nBytes
+-
+-  std::int64_t pos = -1;
+-  auto nEntries = _fs->read<std::int32_t>();
+-  for (int i = 0; i < nEntries; i++) {
+-    const auto strbuff = _fs->getline('\0');
+-    assert(!strbuff.empty());
+-    const auto fpos = _fs->read<std::int64_t>();
+-    std::ignore = _fs->read<std::int32_t>();  // sizeInBytes
+-    if (strbuff == key) {
+-      pos = fpos;
++  // Expects the stream at the master index; leaves it just past the master index.
++  if (_master_index_end < 0) {
++    std::ignore = readNValues();  // nBytes
++
++    auto nEntries = _fs->read<std::int32_t>();
++    _master_index.reserve(static_cast<std::size_t>(std::max(nEntries, 0)));
++    for (int i = 0; i < nEntries; i++) {
++      auto strbuff = _fs->getline('\0');
++      assert(!strbuff.empty());
++      const auto fpos = _fs->read<std::int64_t>();
++      std::ignore = _fs->read<std::int32_t>();  // sizeInBytes
++      _master_index.insert_or_assign(std::move(strbuff), fpos);
+     }
++    _master_index_end = static_cast<std::int64_t>(_fs->tellg());
++  } else {
++    _fs->seekg(_master_index_end);
+   }
+-  return pos;
++
++  const auto it = _master_index.find(std::string{key});
++  return it == _master_index.end() ? -1 : it->second;
+ }
+ 
+ inline std::vector<double> HiCFileReader::read_footer_expected_values(
+diff --git a/src/libhictk/hic/include/hictk/hic/impl/file_writer_impl.hpp b/src/libhictk/hic/include/hictk/hic/impl/file_writer_impl.hpp
+index b15d744e..fd61c40a 100644
+--- a/src/libhictk/hic/include/hictk/hic/impl/file_writer_impl.hpp
++++ b/src/libhictk/hic/include/hictk/hic/impl/file_writer_impl.hpp
+@@ -362,6 +362,7 @@ inline void HiCFileWriter::write_pixels(bool skip_all_vs_all_matrix) {
+   if (!skip_all_vs_all_matrix) {
+     write_all_matrix();
+   }
++  write_index_if_stale();
+ }
+ 
+ inline void HiCFileWriter::write_all_matrix(std::uint32_t target_num_bins) {
+@@ -410,6 +411,7 @@ inline void HiCFileWriter::write_all_matrix(std::uint32_t target_num_bins) {
+     phmap::btree_map<std::uint64_t, MatrixInteractionBlock<float>> blocks{};
+ 
+     if (!_block_index.empty()) {
++      write_index_if_stale();
+       const File f(std::string{path()}, base_resolution);
+       auto sel = f.fetch();
+ 
+@@ -464,11 +466,10 @@ inline auto HiCFileWriter::write_pixels(const Chromosome &chrom1, const Chromoso
+   try {
+     write_pixels(chrom1, chrom2, resolutions().front());
+     add_body_metadata(resolutions().front(), chrom1, chrom2);
+-    write_body_metadata();
+     add_footer(chrom1, chrom2);
+-    write_footers();
+-
+-    finalize();
++    // Rewriting the body metadata and footers after every matrix makes writing quadratic in the
++    // number of matrices: they are written once all matrices are written, or before reading back.
++    _index_stale = true;
+   } catch (const std::exception &e) {
+     throw std::runtime_error(fmt::format(
+         FMT_STRING(
+@@ -488,6 +489,7 @@ inline auto HiCFileWriter::write_pixels(const Chromosome &chrom1, const Chromoso
+             base_resolution = resolutions()[j];
+           }
+         }
++        write_index_if_stale();
+         const File f(std::string{path()}, base_resolution);
+         const auto sel = f.fetch(chrom1.name(), chrom2.name());
+         if (!sel.empty()) {
+@@ -523,10 +525,8 @@ inline auto HiCFileWriter::write_pixels(const Chromosome &chrom1, const Chromoso
+       for (std::size_t j = 0; j <= i; ++j) {
+         add_body_metadata(resolutions()[j], chrom1, chrom2);
+       }
+-      write_body_metadata();
+       add_footer(chrom1, chrom2);
+-      write_footers();
+-      finalize();
++      _index_stale = true;
+     } catch (const std::exception &e) {
+       throw std::runtime_error(fmt::format(FMT_STRING("an error occurred while writing the {}:{} "
+                                                       "matrix at {} resolution to file \"{}\": {}"),
+@@ -622,6 +622,16 @@ inline void HiCFileWriter::add_body_metadata(std::uint32_t resolution, const Chr
+   }
+ }
+ 
++inline void HiCFileWriter::write_index_if_stale() {
++  if (!_index_stale) {
++    return;
++  }
++  write_body_metadata();
++  write_footers();
++  finalize();
++  _index_stale = false;
++}
++
+ inline void HiCFileWriter::write_footers() {
+   const auto section_start = _body_metadata_section.end();
+   auto offset = section_start;

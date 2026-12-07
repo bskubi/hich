@@ -1,0 +1,14 @@
+# Bulk in situ Hi-C with a restriction digest.
+input: samples.tsv                 # library, fastq1, fastq2
+assay: hic
+mode: bulk
+reference_fasta: ref/genome.fa     # every index is found beside it or built
+
+# The digest's enzymes, as `cooler digest` names them: removes cis pairs with both sides on
+# one restriction fragment. Check your kit, e.g. [DpnII] or [DpnII, HinfI] (Arima).
+contacts_enzymes: [DpnII]
+
+# Optional:
+# mask: blacklist.bed              # regions removed from the outputs
+# chromosomes: [chr1, chr2, ...]   # contigs kept; unset keeps every contig
+# mcool_resolutions: [5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000]

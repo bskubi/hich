@@ -1,0 +1,11 @@
+# Bulk Micro-C: MNase digestion, so no restriction fragments (contacts_enzymes stays empty).
+input: samples.tsv                 # library, fastq1, fastq2
+assay: hic
+mode: bulk
+reference_fasta: ref/genome.fa     # every index is found beside it or built
+
+# Micro-C reaches nucleosome resolution; short-range pairs are informative, so the default
+# minimum cis distances (1000 bp inward and outward) may be lower for your analysis. Choose
+# from qc/contact_distance.tsv.
+# contacts_cis_min_distance_inward: 1000
+# contacts_cis_min_distance_outward: 1000

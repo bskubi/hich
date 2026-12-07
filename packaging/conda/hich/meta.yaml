@@ -1,0 +1,48 @@
+{% set version = "0.2.0.dev0" %}  # keep equal to src/hich/__init__.py
+
+package:
+  name: hich
+  version: {{ version }}
+
+# This repository at the release tag: what is committed there, not the working tree.
+source:
+  git_url: ../../..
+  git_rev: v{{ version }}
+
+build:
+  number: 0
+  noarch: python
+  entry_points:
+    - hich = hich.main:main
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools
+  # Every tool a run calls, at the versions hich is tested with.
+  run:
+    - python >=3.10
+    - pysam
+    - parse
+    - nextflow >=26.10
+    - samtools >=1.21
+    - seqtk
+    - cooler
+    - hictk 2.2.0 hich_*
+    - minibwa 0.7 r429_*
+    - alnbase 0.1.35
+    - alnbase-agg 0.8.2
+
+test:
+  commands:
+    - hich --version | grep {{ version }}
+    - hich run -h
+    - test -f $PREFIX/share/hich/main.nf
+    - test -f $PREFIX/share/hich/examples/quickstart/run.sh
+
+about:
+  home: https://github.com/bskubi/hich
+  license: MIT
+  license_file: LICENSE
+  summary: Hi-C, DNA methylation and co-assay processing, bulk and single-cell

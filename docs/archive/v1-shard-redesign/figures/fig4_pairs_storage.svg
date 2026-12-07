@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="183.0mm" height="152.5mm" viewBox="0 0 720 600">
+<defs><marker id="ah0072B2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0072B2"/></marker><marker id="ahC0510A" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0510A"/></marker><marker id="ah555555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker></defs>
+<rect x="0" y="0" width="720" height="600" fill="#FFFFFF"/>
+<text x="12" y="22" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">a</text>
+<text x="28" y="22" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">One BAM shard becomes one pairs file and one hits file</text>
+<path d="M20,38 H135 L145,48 V78 H20 Z" fill="#FFF3D1" stroke="#9C6B00" stroke-width="1.2"/>
+<path d="M135,38 V48 H145" fill="none" stroke="#9C6B00" stroke-width="1"/>
+<text x="28" y="54" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">pairs_0.parquet</text>
+<polyline points="205,58 145,58" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah0072B2)"/>
+<text x="175" y="53" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">pairtools</text>
+<path d="M205,38 H285 L295,48 V78 H205 Z" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<path d="M285,38 V48 H295" fill="none" stroke="#4D4D4D" stroke-width="1"/>
+<text x="213" y="54" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">shard_0.bam</text>
+<polyline points="295,58 355,58" fill="none" stroke="#C0510A" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ahC0510A)"/>
+<text x="325" y="53" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">alnbase</text>
+<path d="M355,38 H470 L480,48 V78 H355 Z" fill="#FFF3D1" stroke="#9C6B00" stroke-width="1.2"/>
+<path d="M470,38 V48 H480" fill="none" stroke="#9C6B00" stroke-width="1"/>
+<text x="363" y="54" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">hits_0.parquet</text>
+<circle cx="33" cy="67" r="4" fill="#E69F00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="46" cy="67" r="4" fill="#0072B2" stroke="#333333" stroke-width="0.6"/>
+<circle cx="218" cy="67" r="4" fill="#E69F00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="231" cy="67" r="4" fill="#0072B2" stroke="#333333" stroke-width="0.6"/>
+<circle cx="244" cy="67" r="4" fill="#E69F00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="257" cy="67" r="4" fill="#0072B2" stroke="#333333" stroke-width="0.6"/>
+<circle cx="368" cy="67" r="4" fill="#E69F00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="381" cy="67" r="4" fill="#0072B2" stroke="#333333" stroke-width="0.6"/>
+<path d="M20,88 H135 L145,98 V128 H20 Z" fill="#FFF3D1" stroke="#9C6B00" stroke-width="1.2"/>
+<path d="M135,88 V98 H145" fill="none" stroke="#9C6B00" stroke-width="1"/>
+<text x="28" y="104" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">pairs_1.parquet</text>
+<polyline points="205,108 145,108" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah0072B2)"/>
+<text x="175" y="103" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">pairtools</text>
+<path d="M205,88 H285 L295,98 V128 H205 Z" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<path d="M285,88 V98 H295" fill="none" stroke="#4D4D4D" stroke-width="1"/>
+<text x="213" y="104" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">shard_1.bam</text>
+<polyline points="295,108 355,108" fill="none" stroke="#C0510A" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ahC0510A)"/>
+<text x="325" y="103" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">alnbase</text>
+<path d="M355,88 H470 L480,98 V128 H355 Z" fill="#FFF3D1" stroke="#9C6B00" stroke-width="1.2"/>
+<path d="M470,88 V98 H480" fill="none" stroke="#9C6B00" stroke-width="1"/>
+<text x="363" y="104" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">hits_1.parquet</text>
+<circle cx="33" cy="117" r="4" fill="#56B4E9" stroke="#333333" stroke-width="0.6"/>
+<circle cx="46" cy="117" r="4" fill="#CC79A7" stroke="#333333" stroke-width="0.6"/>
+<circle cx="218" cy="117" r="4" fill="#56B4E9" stroke="#333333" stroke-width="0.6"/>
+<circle cx="231" cy="117" r="4" fill="#CC79A7" stroke="#333333" stroke-width="0.6"/>
+<circle cx="244" cy="117" r="4" fill="#56B4E9" stroke="#333333" stroke-width="0.6"/>
+<circle cx="257" cy="117" r="4" fill="#CC79A7" stroke="#333333" stroke-width="0.6"/>
+<circle cx="368" cy="117" r="4" fill="#56B4E9" stroke="#333333" stroke-width="0.6"/>
+<circle cx="381" cy="117" r="4" fill="#CC79A7" stroke="#333333" stroke-width="0.6"/>
+<path d="M20,138 H135 L145,148 V178 H20 Z" fill="#FFF3D1" stroke="#9C6B00" stroke-width="1.2"/>
+<path d="M135,138 V148 H145" fill="none" stroke="#9C6B00" stroke-width="1"/>
+<text x="28" y="154" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">pairs_N−1.parquet</text>
+<polyline points="205,158 145,158" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah0072B2)"/>
+<text x="175" y="153" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">pairtools</text>
+<path d="M205,138 H285 L295,148 V178 H205 Z" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<path d="M285,138 V148 H295" fill="none" stroke="#4D4D4D" stroke-width="1"/>
+<text x="213" y="154" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">shard_N−1.bam</text>
+<polyline points="295,158 355,158" fill="none" stroke="#C0510A" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ahC0510A)"/>
+<text x="325" y="153" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="middle" fill="#555555">alnbase</text>
+<path d="M355,138 H470 L480,148 V178 H355 Z" fill="#FFF3D1" stroke="#9C6B00" stroke-width="1.2"/>
+<path d="M470,138 V148 H480" fill="none" stroke="#9C6B00" stroke-width="1"/>
+<text x="363" y="154" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">hits_N−1.parquet</text>
+<circle cx="33" cy="167" r="4" fill="#009E73" stroke="#333333" stroke-width="0.6"/>
+<circle cx="46" cy="167" r="4" fill="#D55E00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="218" cy="167" r="4" fill="#009E73" stroke="#333333" stroke-width="0.6"/>
+<circle cx="231" cy="167" r="4" fill="#D55E00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="244" cy="167" r="4" fill="#009E73" stroke="#333333" stroke-width="0.6"/>
+<circle cx="257" cy="167" r="4" fill="#D55E00" stroke="#333333" stroke-width="0.6"/>
+<circle cx="368" cy="167" r="4" fill="#009E73" stroke="#333333" stroke-width="0.6"/>
+<circle cx="381" cy="167" r="4" fill="#D55E00" stroke="#333333" stroke-width="0.6"/>
+<text x="20" y="196" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">Colours are barcodes. A shard holds the same barcodes in all three files, because the split happens</text>
+<text x="20" y="208.15" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">once, on the BAM.</text>
+<path d="M498,38 H692 L702,48 V178 H498 Z" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<path d="M692,38 V48 H702" fill="none" stroke="#4D4D4D" stroke-width="1"/>
+<text x="508" y="55" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">shards.manifest.json</text>
+<text x="508" y="74" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">run_id; shard key: barcode or qname</text>
+<text x="508" y="88" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">crc32(key) mod N, and N</text>
+<text x="508" y="102" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">per shard: BAM, pairs, hits files</text>
+<text x="508" y="116" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">assembly, chromsizes, coordinate base</text>
+<text x="508" y="130" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">parse settings, barcode key</text>
+<text x="508" y="144" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">written last: its presence means</text>
+<text x="508" y="158" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">every shard is complete</text>
+<polyline points="480,58 498,58" fill="none" stroke="#8A8A8A" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 2"/>
+<text x="12" y="222" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">b</text>
+<text x="28" y="222" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">Pairs schema</text>
+<rect x="20" y="236" width="380" height="198" rx="3" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<rect x="20" y="236" width="380" height="22" rx="3" fill="#FFF3D1" stroke="#9C6B00" stroke-width="1.2"/>
+<text x="26" y="251" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">column</text>
+<text x="130" y="251" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">type</text>
+<text x="236" y="251" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">note</text>
+<polyline points="20,258 400,258" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="26" y="273" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">barcode</text>
+<text x="130" y="273" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">string</text>
+<text x="236" y="273" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">cell; group name for bulk</text>
+<polyline points="20,280 400,280" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="26" y="295" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">readID</text>
+<text x="130" y="295" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">string</text>
+<text x="236" y="295" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">links walk rows, debugging</text>
+<polyline points="20,302 400,302" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="26" y="317" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">chrom1, pos1</text>
+<text x="130" y="317" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">string, int</text>
+<text x="236" y="317" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">after --flip</text>
+<polyline points="20,324 400,324" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="26" y="339" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">chrom2, pos2</text>
+<text x="130" y="339" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">string, int</text>
+<text x="236" y="339" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">base recorded in footer</text>
+<polyline points="20,346 400,346" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="26" y="361" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">strand1, strand2</text>
+<text x="130" y="361" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">+ / −</text>
+<text x="236" y="361" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">orientation = strand1 strand2</text>
+<polyline points="20,368 400,368" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="26" y="383" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">pair_type</text>
+<text x="130" y="383" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">UU, UR, RU, UN, …</text>
+<text x="236" y="383" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">pairtools classification</text>
+<polyline points="20,390 400,390" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="26" y="405" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">mapq1, mapq2</text>
+<text x="130" y="405" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">int</text>
+<text x="236" y="405" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">per end</text>
+<polyline points="20,412 400,412" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="26" y="427" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">dup</text>
+<text x="130" y="427" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">bool</text>
+<text x="236" y="427" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">from ZD, set by samtools markdup</text>
+<text x="20" y="452" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">Duplicates and pairs that fail a filter stay as rows. A filter is a query,</text>
+<text x="20" y="464.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">so it can change without re-parsing.</text>
+<text x="412" y="222" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">c</text>
+<text x="428" y="222" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">hich pairs matrix: per shard, then combined</text>
+<rect x="420" y="236" width="282" height="98" rx="5" fill="#FFFFFF" stroke="#0072B2" stroke-width="1.2"/>
+<text x="430" y="252" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">named filter set</text>
+<text x="430" y="268" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">pair_type in (UU, UR, RU)</text>
+<text x="430" y="281" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">not dup</text>
+<text x="430" y="294" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">mapq1, mapq2 ≥ threshold</text>
+<text x="430" y="307" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">cis distance ≥ cutoff[orientation]</text>
+<text x="430" y="320" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">chrom1, chrom2 in chromsizes</text>
+<polyline points="561,334 561,352" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="420" y="352" width="282" height="40" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="561" y="369.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">DuckDB, one job per shard, in parallel</text>
+<text x="561" y="381.975" font-family="'Courier New', Courier, 'Liberation Mono', monospace" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1A1A1A">WHERE filters  GROUP BY barcode, bin1, bin2</text>
+<polyline points="490,392 490,414" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<polyline points="632,392 632,414" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="420" y="414" width="140" height="40" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="490" y="431.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">.cool</text>
+<text x="490" y="443.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">pixels summed over shards</text>
+<rect x="562" y="414" width="140" height="40" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="632" y="431.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">.scool</text>
+<text x="632" y="443.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">a barcode is in one shard</text>
+<polyline points="490,454 490,476" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="420" y="476" width="140" height="40" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="490" y="493.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">.mcool</text>
+<text x="490" y="505.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">cooler zoomify --balance</text>
+<polyline points="490,516 490,538" fill="none" stroke="#555555" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#ah555555)"/>
+<rect x="420" y="538" width="140" height="40" rx="5" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="490" y="555.825" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">.hic</text>
+<text x="490" y="567.975" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555555">hictk convert</text>
+<text x="570" y="484" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">The filter set's name and</text>
+<text x="570" y="496.15" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">definition are written</text>
+<text x="570" y="508.3" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">into each matrix's</text>
+<text x="570" y="520.45" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">metadata.</text>
+<text x="570" y="546" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">cooler builds .cool and</text>
+<text x="570" y="558.15" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">.scool from pixel tables</text>
+<text x="570" y="570.3" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="normal" text-anchor="start" fill="#555555">directly.</text>
+</svg>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="183.0mm" height="119.5mm" viewBox="0 0 720 470">
+<defs></defs>
+<rect x="0" y="0" width="720" height="470" fill="#FFFFFF"/>
+<rect x="20" y="12" width="165" height="290" rx="6" fill="#FFFFFF" stroke="#4D4D4D" stroke-width="1.2"/>
+<rect x="20" y="12" width="165" height="30" rx="6" fill="#EFEFEF" stroke="#4D4D4D" stroke-width="1.2"/>
+<text x="102.5" y="32" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Shared</text>
+<rect x="30" y="55" width="5" height="5" rx="0" fill="#4D4D4D" stroke="#4D4D4D" stroke-width="0.1"/>
+<text x="41" y="62" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Duplicates: samtools</text>
+<text x="41" y="74.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">markdup, within each</text>
+<text x="41" y="87" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">barcode</text>
+<rect x="30" y="99.5" width="5" height="5" rx="0" fill="#4D4D4D" stroke="#4D4D4D" stroke-width="0.1"/>
+<text x="41" y="106.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Marked, never removed</text>
+<rect x="30" y="119" width="5" height="5" rx="0" fill="#4D4D4D" stroke="#4D4D4D" stroke-width="0.1"/>
+<text x="41" y="126" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">The same call is used by</text>
+<text x="41" y="138.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Hi-C and by methylation</text>
+<polyline points="30,240 175,240" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="30" y="256" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#555555">applied</text>
+<text x="30" y="270" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">flag 0x400 in the BAM; ZD in</text>
+<text x="30" y="281.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">pairs</text>
+<rect x="195" y="12" width="165" height="290" rx="6" fill="#FFFFFF" stroke="#0072B2" stroke-width="1.2"/>
+<rect x="195" y="12" width="165" height="30" rx="6" fill="#DEEBF7" stroke="#0072B2" stroke-width="1.2"/>
+<text x="277.5" y="32" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Hi-C pairs</text>
+<rect x="205" y="55" width="5" height="5" rx="0" fill="#0072B2" stroke="#0072B2" stroke-width="0.1"/>
+<text x="216" y="62" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Pair type in UU, UR, RU</text>
+<rect x="205" y="74.5" width="5" height="5" rx="0" fill="#0072B2" stroke="#0072B2" stroke-width="0.1"/>
+<text x="216" y="81.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Not a duplicate (ZD)</text>
+<rect x="205" y="94" width="5" height="5" rx="0" fill="#0072B2" stroke="#0072B2" stroke-width="0.1"/>
+<text x="216" y="101" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">MAPQ of each end</text>
+<rect x="205" y="113.5" width="5" height="5" rx="0" fill="#0072B2" stroke="#0072B2" stroke-width="0.1"/>
+<text x="216" y="120.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Minimum cis distance, set</text>
+<text x="216" y="133" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">per orientation</text>
+<rect x="205" y="145.5" width="5" height="5" rx="0" fill="#0072B2" stroke="#0072B2" stroke-width="0.1"/>
+<text x="216" y="152.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Same restriction fragment</text>
+<text x="216" y="165" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">(optional; one or more</text>
+<text x="216" y="177.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">enzymes)</text>
+<rect x="205" y="190" width="5" height="5" rx="0" fill="#0072B2" stroke="#0072B2" stroke-width="0.1"/>
+<text x="216" y="197" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Chromosome list</text>
+<text x="216" y="209.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">(chromsizes)</text>
+<polyline points="205,240 350,240" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="205" y="256" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#555555">applied</text>
+<text x="205" y="270" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">at matrix build, as a query;</text>
+<text x="205" y="281.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">every pair is kept in storage</text>
+<rect x="370" y="12" width="165" height="290" rx="6" fill="#FFFFFF" stroke="#C0510A" stroke-width="1.2"/>
+<rect x="370" y="12" width="165" height="30" rx="6" fill="#FCE6D8" stroke="#C0510A" stroke-width="1.2"/>
+<text x="452.5" y="32" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Methylation</text>
+<rect x="380" y="55" width="5" height="5" rx="0" fill="#C0510A" stroke="#C0510A" stroke-width="0.1"/>
+<text x="391" y="62" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Mate overlap resolved</text>
+<text x="391" y="74.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">(alnbase overlap)</text>
+<rect x="380" y="87" width="5" height="5" rx="0" fill="#C0510A" stroke="#C0510A" stroke-width="0.1"/>
+<text x="391" y="94" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Flags, duplicates, MAPQ</text>
+<text x="391" y="106.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">(samtools view)</text>
+<rect x="380" y="119" width="5" height="5" rx="0" fill="#C0510A" stroke="#C0510A" stroke-width="0.1"/>
+<text x="391" y="126" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Minimum base quality</text>
+<rect x="380" y="138.5" width="5" height="5" rx="0" fill="#C0510A" stroke="#C0510A" stroke-width="0.1"/>
+<text x="391" y="145.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">M-bias trim by read offset</text>
+<rect x="380" y="158" width="5" height="5" rx="0" fill="#C0510A" stroke="#C0510A" stroke-width="0.1"/>
+<text x="391" y="165" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Per-read conversion ladder</text>
+<text x="391" y="177.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">(CH)</text>
+<rect x="380" y="190" width="5" height="5" rx="0" fill="#C0510A" stroke="#C0510A" stroke-width="0.1"/>
+<text x="391" y="197" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Calls near ligation</text>
+<text x="391" y="209.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">junctions (optional)</text>
+<polyline points="380,240 525,240" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="380" y="256" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#555555">applied</text>
+<text x="380" y="270" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">samtools upstream of alnbase;</text>
+<text x="380" y="281.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">hit and read filters in the</text>
+<text x="380" y="293" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">alnbase-agg recipe</text>
+<rect x="545" y="12" width="165" height="290" rx="6" fill="#FFFFFF" stroke="#00785A" stroke-width="1.2"/>
+<rect x="545" y="12" width="165" height="30" rx="6" fill="#DDF2EA" stroke="#00785A" stroke-width="1.2"/>
+<text x="627.5" y="32" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1A1A1A">Barcode</text>
+<rect x="555" y="55" width="5" height="5" rx="0" fill="#00785A" stroke="#00785A" stroke-width="0.1"/>
+<text x="566" y="62" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Minimum contacts</text>
+<rect x="555" y="74.5" width="5" height="5" rx="0" fill="#00785A" stroke="#00785A" stroke-width="0.1"/>
+<text x="566" y="81.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Minimum fragments</text>
+<rect x="555" y="94" width="5" height="5" rx="0" fill="#00785A" stroke="#00785A" stroke-width="0.1"/>
+<text x="566" y="101" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Minimum CG coverage</text>
+<rect x="555" y="113.5" width="5" height="5" rx="0" fill="#00785A" stroke="#00785A" stroke-width="0.1"/>
+<text x="566" y="120.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">Not applied to bulk, which</text>
+<text x="566" y="133" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1A1A1A">has one barcode</text>
+<polyline points="555,240 700,240" fill="none" stroke="#CCCCCC" stroke-width="0.6" stroke-linejoin="round"/>
+<text x="555" y="256" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#555555">applied</text>
+<text x="555" y="270" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">decides which barcodes enter</text>
+<text x="555" y="281.5" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">.scool and H5; QC tables list</text>
+<text x="555" y="293" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9" font-weight="normal" font-style="italic" text-anchor="start" fill="#555555">every barcode</text>
+<text x="20" y="330" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="11" font-weight="bold" font-style="normal" text-anchor="start" fill="#1A1A1A">funnel.tsv: the count after every step, per barcode (Hi-C example)</text>
+<text x="160" y="353" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#1A1A1A">read pairs</text>
+<rect x="168" y="342" width="520" height="13" rx="2" fill="#DEEBF7" stroke="#0072B2" stroke-width="0.8"/>
+<text x="160" y="370" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#1A1A1A">mapped</text>
+<rect x="168" y="359" width="478.4" height="13" rx="2" fill="#DEEBF7" stroke="#0072B2" stroke-width="0.8"/>
+<text x="160" y="387" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#1A1A1A">not duplicate</text>
+<rect x="168" y="376" width="369.2" height="13" rx="2" fill="#DEEBF7" stroke="#0072B2" stroke-width="0.8"/>
+<text x="160" y="404" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#1A1A1A">pair type UU, UR, RU</text>
+<rect x="168" y="393" width="286" height="13" rx="2" fill="#DEEBF7" stroke="#0072B2" stroke-width="0.8"/>
+<text x="160" y="421" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#1A1A1A">MAPQ</text>
+<rect x="168" y="410" width="254.8" height="13" rx="2" fill="#DEEBF7" stroke="#0072B2" stroke-width="0.8"/>
+<text x="160" y="438" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#1A1A1A">cis distance</text>
+<rect x="168" y="427" width="223.6" height="13" rx="2" fill="#DEEBF7" stroke="#0072B2" stroke-width="0.8"/>
+<text x="160" y="455" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="9.5" font-weight="normal" font-style="normal" text-anchor="end" fill="#1A1A1A">chromosomes</text>
+<rect x="168" y="444" width="218.4" height="13" rx="2" fill="#DEEBF7" stroke="#0072B2" stroke-width="0.8"/>
+<text x="688" y="465" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-size="8.5" font-weight="normal" font-style="italic" text-anchor="end" fill="#555555">schematic, not data</text>
+</svg>
