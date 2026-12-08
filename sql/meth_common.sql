@@ -18,6 +18,11 @@
 --   its base quality reaches min_base_quality
 --   it is outside the trimmed bases at either end of its read
 --   it is on a selected contig and outside the mask
+--   it is not on a base a fill-in synthesized: within [cut, cut + fill) of a restriction cut
+--   site (fragment_bins.sql), on either strand. The fill-in copies the enzyme's 5' overhang
+--   from unmethylated (or methylated) nucleotides at every junction and dangling end, so
+--   those calls report the nucleotides, not the genome. A site that was not cut loses its
+--   calls there too.
 --   its read passes the conversion filter (`failed_reads`), judged on the read's calls
 --   that pass the filters above
 --
@@ -34,6 +39,10 @@
 --   hits              every partition's hit table (a glob).
 --   fai               the reference index; read by lib/load_contigs.sql.
 --   mask              a BED of regions to remove; read by mask.sql.
+--   fragments         the binned restriction digest (fragment_bins.sql), whose cut sites
+--                     give the fill-in bases; assets/NO_FRAGMENTS without a digest.
+--   fill_in           the bases dropped from each cut site; unset uses each enzyme's fill-in
+--                     length (its 5' overhang), 0 keeps them all.
 --   chromosomes       comma-separated contigs to keep; unset keeps every contig.
 --   trim_r1_5p, trim_r1_3p, trim_r2_5p, trim_r2_3p
 --                     bases to ignore at each end of each mate. Default 0.
@@ -50,8 +59,14 @@
 
 .read mask.sql
 
+CREATE OR REPLACE TABLE fragment_bins AS SELECT chrom, bin, cuts FROM read_parquet(getvariable('fragments'));
+
+-- Whether a 0-based position lies on the fill-in bases of one of `cuts`.
+CREATE OR REPLACE MACRO filled_in(cuts, pos0) AS coalesce(list_bool_or(list_transform(cuts,
+  lambda c: c.cut <= pos0 AND pos0 < c.cut + coalesce(getvariable('fill_in'), c.fill))), false);
+
 CREATE OR REPLACE VIEW calls_judged AS
-SELECT *, ref_name AS contig, CB AS block,
+SELECT h.*, ref_name AS contig, CB AS block,
        {'qname': qname, 'mate': is_first_in_template} AS read,
        NOT is_duplicate
        AND NOT is_qc_fail
@@ -64,8 +79,10 @@ SELECT *, ref_name AS contig, CB AS block,
                 ELSE read_5p >= coalesce(getvariable('trim_r2_5p'), 0)
                      AND read_3p >= coalesce(getvariable('trim_r2_3p'), 0) END
        AND chrom_selected(ref_name)
-       AND NOT masked(ref_name, refr_pos) AS kept
-FROM read_parquet(getvariable('hits'))
+       AND NOT masked(ref_name, refr_pos)
+       AND NOT filled_in(b.cuts, refr_pos) AS kept
+FROM read_parquet(getvariable('hits')) h
+LEFT JOIN fragment_bins b ON b.chrom = h.ref_name AND b.bin = h.refr_pos // 1000
 WHERE name IN ('CpG_methylated', 'CpG_unmethylated', 'CHG_methylated',
                'CHG_unmethylated', 'CHH_methylated', 'CHH_unmethylated');
 

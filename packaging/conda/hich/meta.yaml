@@ -1,4 +1,4 @@
-{% set version = "0.2.0.dev0" %}  # keep equal to src/hich/__init__.py
+{% set version = "0.2.0.dev1" %}  # keep equal to src/hich/__init__.py
 
 package:
   name: hich
@@ -29,6 +29,7 @@ requirements:
     - samtools >=1.21
     - seqtk
     - cooler
+    - biopython                 # cooler digest needs it; bioconda's cooler does not install it
     - hictk 2.2.0 hich_*
     - minibwa 0.7 r429_*
     - alnbase 0.1.35

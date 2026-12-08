@@ -1,0 +1,429 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/bskubi/hich/main/nextflow_schema.json",
+  "title": "hich parameters",
+  "description": "Hi-C, methylation and co-assays, bulk and single-cell. The typed params block in main.nf is the source; this file adds allowed values and ranges for --help and launch forms.",
+  "type": "object",
+  "$defs": {
+    "run": {
+      "title": "The run",
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "string",
+          "format": "file-path",
+          "exists": true,
+          "description": "The sample sheet (TSV): one row per input file. See docs/config.md (Sample sheet).",
+          "mimetype": "text/tab-separated-values"
+        },
+        "assay": {
+          "type": "string",
+          "description": "What the libraries measure: hic, methylation or hic+methylation.",
+          "enum": [
+            "hic",
+            "methylation",
+            "hic+methylation"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "description": "bulk or single_cell.",
+          "enum": [
+            "bulk",
+            "single_cell"
+          ]
+        },
+        "layout": {
+          "type": "string",
+          "description": "paired or single; one layout per run, never mixed. Unset: what the sample sheet's FASTQ rows show.",
+          "enum": [
+            "paired",
+            "single"
+          ]
+        }
+      },
+      "required": [
+        "input",
+        "assay",
+        "mode"
+      ]
+    },
+    "reference": {
+      "title": "Reference: the FASTA; hich finds or builds the rest",
+      "type": "object",
+      "properties": {
+        "reference_fasta": {
+          "type": "string",
+          "format": "file-path",
+          "exists": true,
+          "description": "The reference FASTA. Every other reference file is taken from beside it (<fasta>.fai, <fasta>.aref, minibwa's index <fasta>.l2b and <fasta>.mbw, or <fasta>.meth.mbw for CtoT, and the restriction fragments), else from the reference cache, else built and kept in the cache. See workflows/reference.nf and docs/config.md (Reference)."
+        },
+        "reference_cache": {
+          "type": "string",
+          "description": "Where hich keeps the reference files it builds, one folder per FASTA (named after its content), and finds them in later runs. Unset: ~/.hich/references. none: keep nothing, and publish what is built under reference/ in the output directory instead."
+        },
+        "reference_minibwa_index": {
+          "type": "string",
+          "description": "The minibwa index prefix (minibwa index): <prefix>.l2b and <prefix>.mbw, or for CtoT <prefix>.meth.mbw (minibwa index --meth). Unset: the FASTA's own, found or built."
+        }
+      },
+      "required": [
+        "reference_fasta"
+      ]
+    },
+    "conversion": {
+      "title": "Conversion: methylation assays only",
+      "type": "object",
+      "properties": {
+        "conversion_chemistry": {
+          "type": "string",
+          "description": "CtoT (unmodified C reads as T: bisulfite, EM-seq) or mCtoT (modified C reads as T: TAPS).",
+          "enum": [
+            "CtoT",
+            "mCtoT"
+          ]
+        },
+        "conversion_r1": {
+          "type": "string",
+          "description": "Which conversion read 1 shows: CT (C-depleted) or GA (G-depleted). Unset: detected from the reads.",
+          "enum": [
+            "CT",
+            "GA"
+          ]
+        },
+        "conversion_r2": {
+          "type": "string",
+          "description": "Which conversion read 2 shows: CT or GA; paired-end only, never the same as r1. Unset: the opposite of r1.",
+          "enum": [
+            "CT",
+            "GA"
+          ]
+        }
+      }
+    },
+    "reads": {
+      "title": "Reads",
+      "type": "object",
+      "properties": {
+        "hook": {
+          "type": "string",
+          "description": "Where each read's cell barcode comes from; required for single_cell. A built-in hook (read_name: the read name's prefix before the first ':'; tag: a CB tag already on aligned input; file: one cell per input file) or a Python file of your own (hooks/, docs/architecture.md). Bulk runs need none: the barcode is the library."
+        }
+      }
+    },
+    "methylation_filters_and_outputs": {
+      "title": "Methylation filters and outputs",
+      "type": "object",
+      "properties": {
+        "methylation_contexts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "CG",
+              "CHG",
+              "CHH",
+              "CH"
+            ]
+          },
+          "description": "Contexts written to the outputs; any of CG, CHG, CHH, CH.",
+          "default": [
+            "CG"
+          ],
+          "minItems": 1
+        },
+        "methylation_min_base_quality": {
+          "type": "integer",
+          "description": "Minimum base quality of a call.",
+          "default": 20,
+          "minimum": 0
+        },
+        "methylation_min_mapq": {
+          "type": "integer",
+          "description": "Minimum MAPQ of the record a call is on.",
+          "default": 30,
+          "minimum": 0
+        },
+        "methylation_trim_r1_5p": {
+          "type": "integer",
+          "description": "Bases ignored at the 5' end of read 1 (single-end reads use r1); choose from qc/mbias.tsv.",
+          "minimum": 0
+        },
+        "methylation_trim_r1_3p": {
+          "type": "integer",
+          "description": "Bases ignored at the 3' end of read 1.",
+          "minimum": 0
+        },
+        "methylation_trim_r2_5p": {
+          "type": "integer",
+          "description": "Bases ignored at the 5' end of read 2.",
+          "minimum": 0
+        },
+        "methylation_trim_r2_3p": {
+          "type": "integer",
+          "description": "Bases ignored at the 3' end of read 2.",
+          "minimum": 0
+        },
+        "methylation_max_ch_fraction": {
+          "type": "number",
+          "description": "Conversion filter: a read fails if more than this fraction of its CH calls are methylated. Choose from qc/conversion.tsv.",
+          "default": 0.5,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "methylation_min_ch_calls": {
+          "type": "integer",
+          "description": "Conversion filter: a read with fewer CH calls than this is not judged.",
+          "default": 3,
+          "minimum": 0
+        },
+        "methylation_fill_in": {
+          "type": "integer",
+          "description": "Bases dropped at each restriction cut site (contacts_enzymes), where the fill-in before ligation synthesizes the 5' overhang, so its calls report the nucleotides used, not the genome. Unset: each enzyme's 5' overhang (DpnII 4, HinfI 3; blunt and 3' overhangs 0). 0 for a protocol without fill-in. Check against qc/meth_cut_distance.tsv.",
+          "minimum": 0
+        }
+      }
+    },
+    "contact_filters": {
+      "title": "Contact filters",
+      "type": "object",
+      "properties": {
+        "contacts_min_mapq": {
+          "type": "integer",
+          "description": "Minimum MAPQ of a pair: least(mapq1, mapq2).",
+          "default": 30,
+          "minimum": 0
+        },
+        "contacts_short_piece_length": {
+          "type": "integer",
+          "description": "A side whose alignment covers fewer read bases than this is a short piece, such as a 20-50 bp 5' piece before a ligation junction. Short pieces need contacts_short_piece_min_mapq. 0 turns the rule off.",
+          "default": 50,
+          "minimum": 0
+        },
+        "contacts_short_piece_min_mapq": {
+          "type": "integer",
+          "description": "Minimum MAPQ of a short piece (see contacts_short_piece_length).",
+          "default": 60,
+          "minimum": 0
+        },
+        "contacts_cis_min_distance_inward": {
+          "type": "integer",
+          "description": "Minimum cis distance (bp) of inward (+-) pairs; choose from qc/contact_distance.tsv.",
+          "default": 1000,
+          "minimum": 0
+        },
+        "contacts_cis_min_distance_outward": {
+          "type": "integer",
+          "description": "Minimum cis distance (bp) of outward (-+) pairs.",
+          "default": 1000,
+          "minimum": 0
+        },
+        "contacts_cis_min_distance_same_strand": {
+          "type": "integer",
+          "description": "Minimum cis distance (bp) of same-strand (++ and --) pairs.",
+          "default": 0,
+          "minimum": 0
+        },
+        "contacts_enzymes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Restriction enzymes of the digest, e.g. [DpnII] or [DpnII, HinfI] (Arima), as cooler digest names them. Removes cis pairs with both sides on one restriction fragment. Leave empty for digests without restriction sites, such as Micro-C.",
+          "default": []
+        },
+        "contacts_filter": {
+          "type": "string",
+          "format": "file-path",
+          "exists": true,
+          "description": "An SQL file of your own, read after hich's contact filters, that redefines pairs_judged to add a rule or replace them; assets/contacts_filter.sql shows how."
+        }
+      }
+    },
+    "both_modalities": {
+      "title": "Both modalities",
+      "type": "object",
+      "properties": {
+        "mask": {
+          "type": "string",
+          "format": "file-path",
+          "exists": true,
+          "description": "A BED of regions removed from both modalities (e.g. a blacklist)."
+        },
+        "regions": {
+          "type": "string",
+          "format": "file-path",
+          "exists": true,
+          "description": "A BED of the only regions kept in both modalities: everything else is removed, as the mask removes. Unset keeps the whole reference."
+        },
+        "chromosomes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Contigs kept in both modalities' final files, e.g. [chr1, chr2]; unset keeps every contig."
+        }
+      }
+    },
+    "cells": {
+      "title": "Cells: single_cell mode only, all measured before any filter",
+      "type": "object",
+      "properties": {
+        "cells_min_reads": {
+          "type": "integer",
+          "description": "Minimum non-duplicate mapped read pairs (reads, if single-end) of a cell. Check it against qc/summary.tsv (see docs/config.md, Stopping and resuming).",
+          "default": 10000,
+          "minimum": 0
+        },
+        "cells_min_contacts": {
+          "type": "integer",
+          "description": "Minimum UU contacts that are not duplicates.",
+          "minimum": 0
+        },
+        "cells_min_cg_calls": {
+          "type": "integer",
+          "description": "Minimum CG calls.",
+          "minimum": 0
+        },
+        "cells_max_ch_level": {
+          "type": "number",
+          "description": "Maximum fraction of CH calls methylated (conversion).",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cells_barcodes": {
+          "type": "string",
+          "format": "file-path",
+          "exists": true,
+          "description": "A file of allowed barcodes, one per line."
+        },
+        "pseudobulk": {
+          "type": "boolean",
+          "description": "Also write the bulk outputs over all the run's cells together (a pseudobulk): .mcool and .hic, and a bedGraph per context, from the bulk settings (mcool_resolutions, normalization, methylation_contexts). false: only the per-cell outputs.",
+          "default": true
+        }
+      }
+    },
+    "matrices": {
+      "title": "Matrices",
+      "type": "object",
+      "properties": {
+        "mcool_resolutions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Bulk .mcool and .hic resolutions (bp).",
+          "default": [
+            1000,
+            2000,
+            5000,
+            10000,
+            20000,
+            50000,
+            100000,
+            200000,
+            500000,
+            1000000,
+            2000000,
+            5000000
+          ]
+        },
+        "scool_resolutions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Single-cell .scool resolutions (bp); one file per resolution.",
+          "default": [
+            50000,
+            100000,
+            200000,
+            500000,
+            1000000
+          ]
+        },
+        "normalization": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "SCALE",
+              "ICE",
+              "VC"
+            ]
+          },
+          "description": "hictk balance methods stored in .mcool and .hic: SCALE, ICE, VC; [] for none.",
+          "default": [
+            "SCALE"
+          ]
+        }
+      }
+    },
+    "tuning": {
+      "title": "Tuning",
+      "type": "object",
+      "properties": {
+        "alnbase_shards_per_worker": {
+          "type": "integer",
+          "description": "alnbase query --shards-per-worker.",
+          "default": 2,
+          "minimum": 1
+        }
+      }
+    },
+    "run_control": {
+      "title": "Run control",
+      "type": "object",
+      "properties": {
+        "stop_after_qc": {
+          "type": "boolean",
+          "description": "Write every QC table, then stop before any final file (to choose cell thresholds).",
+          "default": false
+        },
+        "force": {
+          "type": "boolean",
+          "description": "Run even though the input reads do not match the declared conversion.",
+          "default": false
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/$defs/run"
+    },
+    {
+      "$ref": "#/$defs/reference"
+    },
+    {
+      "$ref": "#/$defs/conversion"
+    },
+    {
+      "$ref": "#/$defs/reads"
+    },
+    {
+      "$ref": "#/$defs/methylation_filters_and_outputs"
+    },
+    {
+      "$ref": "#/$defs/contact_filters"
+    },
+    {
+      "$ref": "#/$defs/both_modalities"
+    },
+    {
+      "$ref": "#/$defs/cells"
+    },
+    {
+      "$ref": "#/$defs/matrices"
+    },
+    {
+      "$ref": "#/$defs/tuning"
+    },
+    {
+      "$ref": "#/$defs/run_control"
+    }
+  ]
+}

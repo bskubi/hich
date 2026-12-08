@@ -12,6 +12,12 @@
 --                                                          offset from the read's 5' end
 --   conversion  library, ch_calls, ch_methylated           reads (each mate on its own) by
 --                                                          their CH calls; capped at 30
+--   meth_cut_distance  library, context, distance, methylated
+--                                                          methylation calls within 50 bp of a
+--                                                          restriction cut site, by their
+--                                                          distance from the nearest: 0 is the
+--                                                          first base after the cut, negative
+--                                                          before it; empty without a digest
 --
 -- A read pair is counted once, at its first mate's primary record (single-end: the read's
 -- primary record), and `mapped` and `duplicate` are that record's. alnbase writes a row for
@@ -22,6 +28,7 @@
 -- VARIABLES
 --   hits     one partition's hit table.
 --   layout   'paired' or 'single'.
+--   fragments  the binned restriction digest (fragment_bins.sql), or assets/NO_FRAGMENTS.
 --   out      the prefix of the files written.
 
 CREATE OR REPLACE VIEW hits AS
@@ -70,3 +77,22 @@ COPY (
         FROM calls WHERE context <> 'CG' GROUP BY ALL)
   GROUP BY ALL
 ) TO (getvariable('out') || '.conversion.parquet') (FORMAT parquet);
+
+-- The cut sites near each call: fragment_bins.sql lists those within 50 bp of each 1 kb bin.
+COPY (
+  WITH near AS (
+    SELECT library, context, methylated,
+           refr_pos - list_max(list_filter(cuts, lambda x: x <= refr_pos)) AS after,
+           list_min(list_filter(cuts, lambda x: x > refr_pos)) - refr_pos AS before
+    FROM calls c
+    JOIN (SELECT chrom, bin, list_transform(cuts, lambda x: x.cut) AS cuts
+          FROM read_parquet(getvariable('fragments'))) b
+      ON b.chrom = c.ref_name AND b.bin = c.refr_pos // 1000
+  )
+  SELECT library, context,
+         CASE WHEN after IS NOT NULL AND (before IS NULL OR after <= before) THEN after ELSE -before END AS distance,
+         methylated, count(*) AS count
+  FROM near
+  WHERE abs(distance) <= 50
+  GROUP BY ALL
+) TO (getvariable('out') || '.meth_cut_distance.parquet') (FORMAT parquet);

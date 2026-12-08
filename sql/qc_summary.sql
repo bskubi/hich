@@ -10,11 +10,17 @@
 --   summary.tsv        one row per barcode: read pairs, mapped, duplicates, non-duplicate
 --                      mapped pairs; UU contacts that are not duplicates, the fraction cis
 --                      and the fraction cis at 20 kb or more; CG and CH calls and the
---                      fraction methylated; and is_cell
+--                      fraction methylated; the library's complexity (below); and is_cell
 --   cells.tsv          library, barcode of every cell; read by the per-cell outputs
 --   filtered.tsv       library, barcode, modality, context, kept, count: the contacts and
 --                      calls the outputs hold (kept) and the rest; a barcode that is not a
 --                      cell keeps nothing
+--
+-- Complexity: library_size estimates the distinct molecules among the mapped read pairs,
+-- by the Lander-Waterman model Picard and samtools markdup use: unique = C (1 - e^(-mapped/C)),
+-- solved for C by Newton's method. unique_2x and unique_10x are the non-duplicate mapped read
+-- pairs expected at 2 and 10 times the depth. The model assumes every molecule is equally
+-- likely to be read, so with PCR bias it overestimates the gain. Empty without duplicates.
 --
 -- A barcode is a cell if its non-duplicate mapped read pairs reach `min_reads`, it passes
 -- each other threshold that is set, and, with an allow-list, the list names it. Without `min_reads` no barcode is called a cell
@@ -74,6 +80,20 @@ SELECT r.library, r.barcode, r.read_pairs, coalesce(r.mapped, 0) AS mapped,
        coalesce(m.ch_calls, 0) AS ch_calls,
        round(m.ch_methylated / m.ch_calls, 4) AS ch_level
 FROM r LEFT JOIN c USING (barcode) LEFT JOIN m USING (barcode);
+
+-- x = mapped / C solves (1 - e^(-x)) / x = nondup_mapped / mapped; Newton from x = 1 / ratio,
+-- above the root, converges without overshooting.
+CREATE OR REPLACE TABLE summary AS
+SELECT * EXCLUDE (x), round(mapped / x)::BIGINT AS library_size,
+       round(mapped / x * (1 - exp(-2 * x)))::BIGINT AS unique_2x,
+       round(mapped / x * (1 - exp(-10 * x)))::BIGINT AS unique_10x
+FROM (
+  SELECT *, CASE WHEN duplicates > 0 AND nondup_mapped > 0 THEN
+    list_reduce(range(40), lambda x, i: x - (1 - exp(-x) - x * nondup_mapped / mapped)
+                                           / (exp(-x) - nondup_mapped / mapped),
+                mapped / nondup_mapped) END AS x
+  FROM summary
+);
 
 CREATE OR REPLACE TABLE summary AS
 SELECT *, CASE

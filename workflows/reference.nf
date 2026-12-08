@@ -6,7 +6,7 @@
 //   <fasta>.fai                              the FASTA index
 //   <fasta>.aref                             the alnbase index
 //   <fasta>.l2b + .mbw (CtoT: + .meth.mbw)   minibwa's index (reference_minibwa_index names another prefix)
-//   <fasta>.<enzymes>.fragments.parquet      the binned restriction fragments (Hi-C with contacts_enzymes)
+//   <fasta>.<enzymes>.digest.parquet         the binned restriction fragments (Hi-C with contacts_enzymes)
 
 nextflow.enable.types = true
 
@@ -71,7 +71,7 @@ def locateReference(fasta: Path, cache: String?, aligning: Boolean, ctot: Boolea
 
 /** The binned restriction fragments' suffix: the enzymes, sorted and joined by `+`. */
 def fragmentsSuffix(enzymes: List<String>) -> String {
-    return ".${enzymes.toSorted().join('+')}.fragments.parquet"
+    return ".${enzymes.toSorted().join('+')}.digest.parquet"
 }
 
 /**

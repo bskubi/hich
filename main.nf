@@ -14,6 +14,7 @@ include { declaredConversion ; runSummary            } from './workflows/inputs'
 include { opposite                                   } from './workflows/inputs'
 include { byName                                     } from './modules/local/common'
 include { locateReference ; indexFiles               } from './workflows/reference'
+include { fragmentsSuffix                            } from './workflows/reference'
 include { FAIDX ; MINIBWA_INDEX ; AREF               } from './modules/local/reference'
 include { CACHE_REFERENCE                            } from './modules/local/reference'
 include { CONVERSION_CHECK ; ConversionCheckSettings } from './modules/local/conversion_check'
@@ -32,6 +33,7 @@ include { QC ; QcSettings                            } from './modules/local/qc'
 include { FILTERED ; FilteredSettings                } from './modules/local/filtered'
 include { QC_COMBINE                                 } from './modules/local/qc_combine'
 include { RUN_SETTINGS                               } from './modules/local/run_settings'
+include { REGIONS_MASK                               } from './modules/local/regions_mask'
 
 params {
     // ---- the run ------------------------------------------------------------------------
@@ -121,6 +123,14 @@ params {
     /** Conversion filter: a read with fewer CH calls than this is not judged. */
     methylation_min_ch_calls: Integer = 3
 
+    /**
+     * Bases dropped at each restriction cut site (contacts_enzymes), where the fill-in before
+     * ligation synthesizes the 5' overhang, so its calls report the nucleotides used, not the
+     * genome. Unset: each enzyme's 5' overhang (DpnII 4, HinfI 3; blunt and 3' overhangs 0).
+     * 0 for a protocol without fill-in. Check against qc/meth_cut_distance.tsv.
+     */
+    methylation_fill_in: Integer?
+
     // ---- contact filters -----------------------------------------------------------------
 
     /** Minimum MAPQ of a pair: least(mapq1, mapq2). */
@@ -152,10 +162,19 @@ params {
      */
     contacts_enzymes: List<String> = []
 
+    /**
+     * An SQL file of your own, read after hich's contact filters, that redefines
+     * `pairs_judged` to add a rule or replace them; assets/contacts_filter.sql shows how.
+     */
+    contacts_filter: Path?
+
     // ---- both modalities -----------------------------------------------------------------
 
     /** A BED of regions removed from both modalities (e.g. a blacklist). */
     mask: Path?
+
+    /** A BED of the only regions kept in both modalities: everything else is removed, as the mask removes. Unset keeps the whole reference. */
+    regions: Path?
 
     /** Contigs kept in both modalities' final files, e.g. [chr1, chr2]; unset keeps every contig. */
     chromosomes: List<String>?
@@ -179,6 +198,13 @@ params {
 
     /** A file of allowed barcodes, one per line. */
     cells_barcodes: Path?
+
+    /**
+     * Also write the bulk outputs over all the run's cells together (a pseudobulk): .mcool
+     * and .hic, and a bedGraph per context, from the bulk settings (mcool_resolutions,
+     * normalization, methylation_contexts). false: only the per-cell outputs.
+     */
+    pseudobulk: Boolean = true
 
     // ---- matrices --------------------------------------------------------------------------
 
@@ -269,8 +295,20 @@ workflow {
         built = built.mix(fragments)
     }
     def caching = params.reference_cache != 'none'
-    if (ref.building && caching)
-        CACHE_REFERENCE(built.collect().map { fs -> byName(fs) }, ref.cache_dir)
+    if (ref.building && caching) {
+        // Later tasks read the cached copies, not the ones just built: the next run finds the
+        // same copies in the cache, so those tasks see the same inputs and -resume reuses them.
+        def cached = CACHE_REFERENCE(built.collect().map { fs -> byName(fs) }, ref.cache_dir)
+        def prefix = "${ref.cache_dir}/${fasta.name}"
+        if (!ref.fai)
+            fai = cached.map { _c -> file("${prefix}.fai") }
+        if (!ref.aref)
+            aref = cached.map { _c -> file("${prefix}.aref") }
+        if (aligning && !ref.index_prefix)
+            index_files = cached.map { _c -> indexFiles(prefix, ctot) }
+        if (enzymes && !ref.fragments)
+            fragments = cached.map { _c -> file("${prefix}${fragmentsSuffix(enzymes)}") }
+    }
 
     log.info runSummary(assay, mode, layout, params.layout != null, samples, conversion, fasta,
         ref.from_cache, ref.building, ref.cache_dir, caching, params.hook, params.cells_min_reads,
@@ -310,7 +348,8 @@ workflow {
     // Every setting, and what the run made of them, for qc/run_settings.json.
     def libraries = samples.collect { s -> s.library }.toSet().toSorted()
     def settings_file = RUN_SETTINGS(r1.map { found -> RunSettings.json([
-        run: [name: workflow.runName, command: workflow.commandLine, launch_dir: workflow.launchDir,
+        run: [hich: workflow.manifest.version,
+              name: workflow.runName, command: workflow.commandLine, launch_dir: workflow.launchDir,
               output_dir: workflow.outputDir, nextflow: "${nextflow.version}"],
         settings: params,
         resolved: [
@@ -343,8 +382,11 @@ workflow {
     def partitions = query.flatMap { q -> q.partitions }
 
     // ---- stage 4: QC, then the final files ------------------------------------------
-    // The SQL reads an empty file where there is no mask or barcode list.
-    def mask = params.mask ?: file("${projectDir}/assets/NO_MASK")
+    // The SQL reads an empty file where there is no mask or barcode list. With regions, the
+    // mask also covers everything outside them.
+    def mask = channel.value(params.mask ?: file("${projectDir}/assets/NO_MASK"))
+    if (params.regions)
+        mask = REGIONS_MASK(mask, params.regions, fai, sql)
     def contact_args = sqlArgs([
         min_mapq: params.contacts_min_mapq,
         short_piece_length: params.contacts_short_piece_length,
@@ -361,7 +403,9 @@ workflow {
         trim_r1_5p: params.methylation_trim_r1_5p, trim_r1_3p: params.methylation_trim_r1_3p,
         trim_r2_5p: params.methylation_trim_r2_5p, trim_r2_3p: params.methylation_trim_r2_3p,
         single_end: layout == 'single' ? true : null,
+        fill_in: params.methylation_fill_in,
         chromosomes: params.chromosomes])
+    def contacts_filter = params.contacts_filter ?: file("${projectDir}/assets/contacts_filter.sql")
     def barcodes = params.cells_barcodes ?: file("${projectDir}/assets/NO_BARCODES")
     // The cell thresholds; an unset one is left out, so the SQL does not apply it.
     def cell_args = sqlArgs([
@@ -371,11 +415,24 @@ workflow {
         max_ch_level: params.cells_max_ch_level,
         use_barcodes: params.cells_barcodes ? true : null])
 
+    // What each final file records about how it was made: the hich version and the settings
+    // that shape that file, so a change to another setting does not rerun its task.
+    def version = workflow.manifest.version
+    def shared = ['assay', 'mode', 'layout', 'reference_fasta', 'conversion_', 'hook', 'mask', 'regions', 'chromosomes']
+    def cell_keys = single_cell ? ['cells_', 'pseudobulk'] : []
+    def mcool_record = RunSettings.provenance(version, params, shared + cell_keys + ['contacts_', 'mcool_resolutions', 'normalization'])
+    def scool_record = RunSettings.provenance(version, params, shared + ['contacts_', 'cells_', 'scool_resolutions'])
+    // The enzymes place the fill-in bases the methylation filter drops.
+    def bedgraph_record = RunSettings.provenance(version, params, shared + cell_keys + ['methylation_', 'contacts_enzymes'])
+    def h5_record = RunSettings.provenance(version, params, shared + ['methylation_', 'cells_', 'contacts_enzymes'])
+
     // stop_after_qc: every QC table, then stop before any final file.
     def finals = !params.stop_after_qc
     if (!finals)
         log.info "hich: stopping after QC (stop_after_qc); no final files are written."
     def per_cell = finals && single_cell
+    // The bulk outputs: a bulk run's, over every library, or a single-cell run's pseudobulk.
+    def bulk_outputs = finals && (!single_cell || params.pseudobulk)
 
     def pairs: Channel<Path> = channel.empty()
     if (hic)
@@ -387,8 +444,8 @@ workflow {
             .join(pairs.map { p -> record(id: p.baseName.replaceFirst('pairs_', ''), pairs: p) }, by: 'id')
             .map { r -> record(id: r.id, hits: r.hits, pairs: r.pairs) as Partition }
         : hits_by_id.map { r -> record(id: r.id, hits: r.hits, pairs: null) as Partition }
-    def qc_tables = QC(parts, sql, record(hic: hic, layout: layout))
-    def filtered_tables = FILTERED(parts, fai, mask, fragments, sql, record(
+    def qc_tables = QC(parts, fragments, sql, record(hic: hic, layout: layout))
+    def filtered_tables = FILTERED(parts, fai, mask, fragments, sql, contacts_filter, record(
         hic: hic, meth: meth, contact_args: contact_args, methylation_args: methylation_args))
     def all_tables = qc_tables.mix(filtered_tables)
         .flatMap { fs -> fs }
@@ -404,35 +461,39 @@ workflow {
         def found = c.cells.readLines().size() > 1
         if (single_cell && !found)
             log.warn "hich: no barcode passed the cell thresholds (cells_min_reads = ${params.cells_min_reads}), " +
-                "so no per-cell file is written. Compare the thresholds with " +
+                "so no per-cell file or pseudobulk is written. Compare the thresholds with " +
                 "${workflow.outputDir}/qc/summary.tsv, change them in the params file and run again with -resume."
         found ? [true] : []
     }
+    // The bulk outputs read cells.tsv too: every library in a bulk run, the cells otherwise.
+    def cells_found = with_cells.combine(cells).map { _found, c -> c }
 
     def matrices: Channel<Path> = channel.empty()
     if (hic) {
-        if (!single_cell && finals) {
+        if (bulk_outputs) {
             def pairs_file = PAIRS_FILE(pairs.collect().map { ps -> byName(ps) },
-                fai, mask, fragments, sql, contact_args)
-            def hictk = HICTK(pairs_file, fai, params.mcool_resolutions, params.normalization)
+                fai, mask, fragments, cells_found, sql, contacts_filter, contact_args)
+            def hictk = HICTK(pairs_file, fai, params.mcool_resolutions, params.normalization, mcool_record)
             matrices = matrices.mix(hictk.flatMap { h -> [h.mcool, h.hic] })
-        } else if (per_cell) {
+        }
+        if (per_cell) {
             def per_resolution = pairs.combine(channel.fromList(params.scool_resolutions))
                 .combine(with_cells).map { p, r, _found -> tuple(p, r) }
             def scools = SCOOL(per_resolution,
-                fai, mask, fragments, cells, sql, contact_args)
-            matrices = matrices.mix(MERGE_SCOOL(scools.groupBy()))
+                fai, mask, fragments, cells, sql, contacts_filter, contact_args)
+            matrices = matrices.mix(MERGE_SCOOL(scools.groupBy(), scool_record))
         }
     }
 
     def methylation: Channel<Path> = channel.empty()
     if (meth) {
         def all_hits = query.map { q -> byName(q.partitions) }
-        if (!single_cell && finals) {
+        if (bulk_outputs) {
             methylation = methylation.mix(
-                METH_BULK(all_hits, fai, mask, sql, params.methylation_contexts, methylation_args).flatMap { fs -> fs })
-        } else if (per_cell) {
-            def sc = METH_SC(with_cells.combine(all_hits).map { _found, hits -> hits }, fai, mask, cells, sql, params.methylation_contexts, methylation_args)
+                METH_BULK(all_hits, fai, mask, fragments, cells_found, sql, params.methylation_contexts, methylation_args, bedgraph_record).flatMap { fs -> fs })
+        }
+        if (per_cell) {
+            def sc = METH_SC(with_cells.combine(all_hits).map { _found, hits -> hits }, fai, mask, fragments, cells, sql, params.methylation_contexts, methylation_args, h5_record)
             methylation = methylation.mix(sc.flatMap { m -> [m.h5, m.cellinfo] })
         }
     }
@@ -467,11 +528,11 @@ output {
     pairs: Channel<Path> {
         path 'pairs'
     }
-    /** .mcool and .hic (bulk), or one .scool per resolution (single-cell). */
+    /** .mcool and .hic (bulk, and a single-cell run's pseudobulk), and one .scool per resolution (single-cell). */
     matrices: Channel<Path> {
         path 'matrices'
     }
-    /** bedGraph per context (bulk), or Amethyst H5 and cellInfo (single-cell). */
+    /** bedGraph per context (bulk, and a single-cell run's pseudobulk), and Amethyst H5 and cellInfo (single-cell). */
     methylation: Channel<Path> {
         path 'methylation'
     }

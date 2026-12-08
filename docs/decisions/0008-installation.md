@@ -10,20 +10,23 @@ on bioconda or conda-forge. Five are not, or not in the form hich needs:
 
 - minibwa: bioconda has 0.7; hich needs the fixes after it (tested at r429). Settled
   2026-12-07: bioconda's recipe at commit `18bd00a` (r429), published as
-  `omictools::minibwa=0.7=*r429*` (`packaging/conda/minibwa/`).
+  `bskubi::minibwa=0.7=*r429*` (`packaging/conda/minibwa/`).
 - hictk: bioconda has stock 2.2.0; hich uses a build with two `.hic` I/O fixes (stock
   `convert` is about 17-30x slower; `hich_planning/hictk/`). Settled 2026-11-30: built
   from bioconda's recipe plus the patch, without telemetry, and published as
-  `omictools::hictk=2.2.0=*hich*` (`packaging/conda/hictk/`). It prints `hictk-v2.2.0-hich`,
+  `bskubi::hictk=2.2.0=*hich*` (`packaging/conda/hictk/`). It prints `hictk-v2.2.0-hich`,
   which the tool check can look for.
 - alnbase (Rust) and alnbase-agg (Python): settled 2026-12-07, published as
-  `omictools::alnbase` and `omictools::alnbase-agg` (0.1.35 and 0.8.2), built from release
+  `bskubi::alnbase` and `bskubi::alnbase-agg` (0.1.35 and 0.8.2), built from release
   tags (`v<version>`, `agg-v<version>`) by the recipes in the alnbase repository
   (`packaging/conda/`). Bioconda later, once their versions settle.
-- hich itself: settled 2026-12-07, `omictools::hich` (`packaging/conda/hich/`) holds the
+- hich itself: settled 2026-12-07, `bskubi::hich` (`packaging/conda/hich/`) holds the
   `hich` command and the pipeline (`share/hich`, run by `hich run`), and depends on every
-  tool above, pinned, so `mamba create -n hich -c omictools -c conda-forge -c bioconda hich`
+  tool above, pinned, so `mamba create -n hich -c bskubi -c conda-forge -c bioconda hich`
   installs a whole run.
+- Channel: since 2026-12-08 all five are on the `bskubi` channel (the user's own
+  anaconda.org account). They were first published to an `omictools` organization, which
+  was easily confused with an unrelated, defunct one of the same name.
 
 Today a missing or wrong tool shows only as a failure deep in a run.
 

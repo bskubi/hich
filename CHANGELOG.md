@@ -7,27 +7,76 @@
 - `packaging/conda/hictk/`: a conda recipe for hich's hictk, bioconda's hictk 2.2.0 recipe
   plus the `.hic` I/O patch (`hictk convert` 16 s against 245 s on a 1M-pair `.mcool`,
   same matrices) and without telemetry; HDF5 held below 2.0, and built to conda-forge's
-  pinning so that it installs beside pyarrow. Published as `omictools::hictk=2.2.0=*hich*`;
+  pinning so that it installs beside pyarrow. Published as `bskubi::hictk=2.2.0=*hich*`;
   `docs/development.md` installs it from there.
 
 ### Added (2026-12-07)
 
 - `packaging/conda/minibwa/`: bioconda's minibwa recipe at r429 (`18bd00a`, v0.7 and the
-  fixes after it), published as `omictools::minibwa=0.7=*r429*`.
+  fixes after it), published as `bskubi::minibwa=0.7=*r429*`.
+- Each final file records the hich version and the settings that shaped it
+  (`bin/record_settings.py`): cooler's `metadata` attribute in `.mcool` and `.scool`, a
+  root attribute in Amethyst `.h5`, a `#hich` first line in bedGraphs; `.hic` has no place
+  for it. The version is `manifest.version` in `nextflow.config`, also in
+  `qc/run_settings.json`; `tests/test_version.py` keeps it equal to the package's.
+- `regions`: a BED of the only regions kept in both modalities, added to the mask as its
+  complement (`sql/regions_mask.sql`).
+- `contacts_filter`: an SQL file of the run's own that redefines `pairs_judged` from hich's
+  verdict (`pairs_judged_hich`), so the counts and matrices follow it;
+  `assets/contacts_filter.sql` is the default and the example.
+- The `mCtoT` conversion check now measures `cpg_converted`, (TG - CA) / (|TG - CA| + CG),
+  the fraction of CpGs a read shows converted: at least 0.3 either way is called (about
+  ±0.7 expected for mammals, a priori). It replaces the TG/CA ratio margin of 1.1, which a
+  typical mammalian sample barely reaches. A declared `mCtoT` conversion is now checked: a
+  clear mismatch stops the run, a read showing neither is `unclear` and does not.
+- Pseudobulk: a single-cell run also writes the bulk outputs (`run.mcool`, `run.hic`, a
+  bedGraph per context) over its cells together, from the bulk settings; `pseudobulk:
+  false` turns it off. The bulk SQL (`contacts_pairs.sql`, `meth_bedgraph.sql`) now reads
+  `qc/cells.tsv`, which in a bulk run lists every library.
+- Library complexity in `qc/summary.tsv`: `library_size`, the distinct molecules estimated
+  from the mapped and duplicate read pairs (Lander-Waterman, as Picard and samtools markdup),
+  and `unique_2x`, `unique_10x`, the non-duplicate pairs expected at 2 and 10 times the depth.
+- Fill-in filter: a co-assay with `contacts_enzymes` drops the methylation calls on each cut
+  site's fill-in bases, `[cut, cut + overhang)` on both strands, which report the fill-in
+  nucleotides rather than the genome. The width is each enzyme's 5' overhang (Biopython; 0
+  for blunt and 3' overhangs); `methylation_fill_in` sets another, 0 keeps the calls.
+  `qc/meth_cut_distance.tsv` counts calls by distance from the nearest cut site, before any
+  filter. The simulator ligates at cut sites after a fill-in (`--fill-in`,
+  `--fill-in-methylated`); `bulk_pe_ctot_co_fill_in` and `_kept` test the filter on and off.
+- `nextflow_schema.json`: every setting as a JSON schema (nf-schema's format), grouped as in
+  the params block, with allowed values and ranges, for the Seqera Platform launch form and
+  other tools that read one. The params block stays the source and hich does not load the
+  nf-schema plugin: its own checks run at launch. `tests/test_schema.py` keeps the two in
+  agreement and checks the test datasets' params against the schema.
 - `hich run`: runs the pipeline installed with hich (`share/hich`), or the checkout in a
   development install; nextflow run's options follow it.
 - `packaging/conda/hich/`: hich's conda package, the `hich` command and the pipeline,
   depending on every tool a run calls (hictk, minibwa, alnbase and alnbase-agg from
-  `omictools`): `mamba create -n hich -c omictools -c conda-forge -c bioconda hich`.
+  `bskubi`): `mamba create -n hich -c bskubi -c conda-forge -c bioconda hich`.
+
+### Changed (2026-12-08)
+
+- hich's conda packages (hich, hictk, minibwa, alnbase, alnbase-agg) are on the `bskubi`
+  channel, not `omictools`: `mamba create -n hich -c bskubi -c conda-forge -c bioconda hich`.
 
 ### Changed (2026-12-07)
 
-- `docs/development.md` installs alnbase, alnbase-agg and minibwa from the `omictools`
+- The cached restriction digest is now `<fasta>.<enzymes>.digest.parquet`, with each bin's
+  cut sites and fill-in lengths; an older `.fragments.parquet` is no longer read, and is
+  rebuilt once under the new name.
+- `biopython` is a dependency of the conda package: `cooler digest` needs it, and bioconda's
+  cooler does not install it.
+
+- `docs/development.md` installs alnbase, alnbase-agg and minibwa from the `bskubi`
   channel (alnbase's recipes are in the alnbase repository, `packaging/conda/`) rather than
   building them from source: the environment is one `micromamba create` and hich's
   `pip install -e .`.
 
 ### Fixed (2026-12-07)
+
+- `-resume` after a run that built reference files reran every task: that run's tasks
+  read the files where they were built, later runs from the reference cache. Tasks now read
+  the cached copies in the building run too.
 
 - DuckDB 2.0 (conda-forge's current) removed the `x -> ...` lambda syntax; the two lambdas
   in `sql/contacts_selected.sql` and `sql/qc_sum.sql` now use `lambda x: ...` (DuckDB

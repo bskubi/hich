@@ -5,7 +5,7 @@ runs) and, as dependencies, every tool a run calls, at the versions hich is test
 `noarch: python`, so one package serves every platform its dependencies are built for.
 
 ```
-mamba create -n hich -c omictools -c conda-forge -c bioconda hich
+mamba create -n hich -c bskubi -c conda-forge -c bioconda hich
 ```
 
 The recipe builds this repository at the release tag `v<version>` (the version in
@@ -13,7 +13,8 @@ The recipe builds this repository at the release tag `v<version>` (the version i
 
 ## Release
 
-1. Raise `__version__` in `src/hich/__init__.py` and the same version in `meta.yaml`; reset
+1. Raise `__version__` in `src/hich/__init__.py`, and the same version in `nextflow.config`
+   (`manifest.version`) and `meta.yaml`; reset
    `build: number` to 0. When hictk, minibwa, alnbase or alnbase-agg change, update their
    pins under `run`.
 2. Commit, tag (`git tag v0.2.0`) and push the tag.
@@ -21,6 +22,6 @@ The recipe builds this repository at the release tag `v<version>` (the version i
 
 ```
 mamba activate condabuild
-conda build -c omictools -c conda-forge -c bioconda packaging/conda/hich
-anaconda upload --user omictools <conda-bld>/noarch/hich-*.conda
+conda build -c bskubi -c conda-forge -c bioconda packaging/conda/hich
+anaconda upload --user bskubi <conda-bld>/noarch/hich-*.conda
 ```

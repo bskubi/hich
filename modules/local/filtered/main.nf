@@ -23,10 +23,12 @@ process FILTERED {
     mask: Path
     fragments: Path
     sql: List<Path>
+    contacts_filter: Path       // the run's own contact rule, or assets/contacts_filter.sql
     settings: FilteredSettings
 
     stage:
     stageAs sql, 'sql/*'
+    stageAs contacts_filter, 'contacts_filter/contacts_filter.sql'
 
     output:
     files("${part.id}.filtered_*.parquet")
@@ -34,11 +36,11 @@ process FILTERED {
     script:
     def agg = aggRun(task.cpus, task.memory)
     def contacts = !settings.hic ? '' : """
-    ${agg} sql/filtered_pairs.sql -s pairs=${part.pairs} -s fai=${fai} -s mask=${mask} \\
+    ${agg} -I contacts_filter sql/filtered_pairs.sql -s pairs=${part.pairs} -s fai=${fai} -s mask=${mask} \\
       -s fragments=${fragments} ${settings.contact_args} -s out=${part.id}.filtered_contacts.parquet"""
     def methylation = !settings.meth ? '' : """
     ${agg} sql/filtered_meth.sql -s hits=${part.hits} -s fai=${fai} -s mask=${mask} \\
-      ${settings.methylation_args} -s out=${part.id}.filtered_methylation.parquet"""
+      -s fragments=${fragments} ${settings.methylation_args} -s out=${part.id}.filtered_methylation.parquet"""
     """
     ${contacts}
     ${methylation}

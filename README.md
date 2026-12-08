@@ -10,7 +10,7 @@ and QC tables.
 Install hich and every tool a run calls, then run the quick start:
 
 ```
-mamba create -n hich -c omictools -c conda-forge -c bioconda hich
+mamba create -n hich -c bskubi -c conda-forge -c bioconda hich
 mamba activate hich
 "$CONDA_PREFIX/share/hich/examples/quickstart/run.sh" my-first-run
 ```

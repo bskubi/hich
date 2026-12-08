@@ -4,12 +4,15 @@
 
 nextflow.enable.types = true
 
+include { recordSettings } from '../common'
+
 process HICTK {
     input:
     pairs: Path
     fai: Path                       // contig names and sizes (its first two columns)
     resolutions: List<Integer>
     normalization: List<String>     // hictk balance methods; [] for none
+    provenance: String              // recorded in the .mcool; a .hic has no place for it
 
     output:
     record(mcool: file('run.mcool'), hic: file('run.hic'))
@@ -32,6 +35,7 @@ process HICTK {
     hictk zoomify --threads ${threads} --resolutions ${resolutions.join(' ')} \\
       run.${base}.cool run.mcool
     ${balance}
+    ${recordSettings(provenance, 'run.mcool')}
     hictk convert --threads ${threads2} run.mcool run.hic
     """
 }

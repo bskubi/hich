@@ -71,7 +71,8 @@ process AREF {
  * where later runs on the same FASTA find them. Each file is copied under a temporary name
  * and renamed, so a run reading the cache never sees half a file. Runs on the machine that
  * launched the run, which sees the cache, and never from Nextflow's task cache, so a deleted
- * cache folder is filled again.
+ * cache folder is filled again. When it is done, the run's later tasks read the cached copies
+ * (main.nf), as the next run will, so -resume reuses those tasks.
  */
 process CACHE_REFERENCE {
     tag "${folder}"

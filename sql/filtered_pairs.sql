@@ -1,7 +1,7 @@
 -- hich: how many contacts of one partition pass the filters.
 --
 --     alnbase-agg run filtered_pairs.sql -s pairs=pairs_0_0.parquet -s fai=genome.fa.fai \
---         -s mask=mask.bed -s fragments=fragments.parquet -s out=pairs_0_0.filtered_contacts.parquet
+--         -s mask=mask.bed -s fragments=digest.parquet -s out=pairs_0_0.filtered_contacts.parquet
 --
 -- Counts `pairs_judged` from contacts_selected.sql, whose variables it takes, so it counts
 -- exactly what the matrices hold. Columns: library, barcode, modality, context, kept, count.

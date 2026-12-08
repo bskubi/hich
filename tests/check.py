@@ -53,10 +53,10 @@ JUNCTION_BP = 10
 SHORT_PIECE = 40
 SHORT_PIECE_MCTOT = 60   # under mCtoT, converted bases are mismatches: a 40-60 bp piece may score too low
 READ_END = 20
-# Recognition sites as regular expressions, with the cut's offset into the site. cooler digest
-# puts each fragment start 2 bp after the cut (it adds one to Biopython's 1-based positions);
-# the expected cut sites follow it.
-ENZYMES = {"DpnII": ("GATC", 0), "HinfI": ("GA.TC", 1)}
+# Recognition sites as regular expressions, with the cut's offset into the site and the 5'
+# overhang a fill-in synthesizes. cooler digest puts each fragment start 2 bp after the cut
+# (it adds one to Biopython's 1-based positions); the expected fragment starts follow it.
+ENZYMES = {"DpnII": ("GATC", 0, 4), "HinfI": ("GA.TC", 1, 3)}
 COOLER_SHIFT = 2
 METHYLATION_NAMES = ("CpG_methylated", "CpG_unmethylated", "CHG_methylated",
                      "CHG_unmethylated", "CHH_methylated", "CHH_unmethylated")
@@ -94,6 +94,9 @@ def main(results, truth, params_path):
     cells_file = Path(results) / "qc" / "cells.tsv"
     any_cells = cells_file.exists() and len(cells_file.read_text().splitlines()) > 1
     per_cell = finals and (not single_cell or any_cells)
+    # The bulk outputs: a bulk run's, or a single-cell run's pseudobulk over its cells.
+    pseudobulk = single_cell and params.get("pseudobulk", True)
+    bulk_files = per_cell and (not single_cell or pseudobulk)
 
     con.execute(f"""
         -- Under mCtoT, a molecule with every cytosine converted does not map: left out.
@@ -116,9 +119,9 @@ def main(results, truth, params_path):
     if params.get("mask"):
         rows = [l.split("\t")[:3] for l in open(params["mask"]) if l.strip() and not l.startswith("#")]
         con.executemany("INSERT INTO mask VALUES (?, ?, ?)", [(c, int(a), int(b)) for c, a, b in rows])
-    con.execute("CREATE TABLE cut_sites (chrom VARCHAR, site BIGINT)")
+    con.execute("CREATE TABLE cut_sites (chrom VARCHAR, site BIGINT, cut BIGINT, fill INTEGER)")
     if params.get("contacts_enzymes"):
-        con.executemany("INSERT INTO cut_sites VALUES (?, ?)", cut_sites(params))
+        con.executemany("INSERT INTO cut_sites VALUES (?, ?, ?, ?)", cut_sites(params))
     expected_cells(con, params, single_cell, paired, hic)
 
     # ---- outputs exist -----------------------------------------------------------------
@@ -126,15 +129,18 @@ def main(results, truth, params_path):
     expected += [f"qc/{t}.tsv" for t in ("reads", "mapq", "summary", "cells", "filtered")]
     if hic:
         expected += [f"qc/{t}.tsv" for t in ("contact_types", "contact_cis", "contact_distance", "contact_chroms")]
-        expected += (["matrices/run.mcool", "matrices/run.hic"] if not single_cell and finals
-                     else [f"matrices/run.{r}.scool" for r in params["scool_resolutions"]] if per_cell else [])
+        expected += ["matrices/run.mcool", "matrices/run.hic"] if bulk_files else []
+        expected += [f"matrices/run.{r}.scool" for r in params["scool_resolutions"]] if single_cell and per_cell else []
     if meth:
-        expected += [f"qc/{t}.tsv" for t in ("meth_calls", "mbias", "conversion")]
-        expected += ([f"methylation/run.{c}.bedGraph" for c in params["methylation_contexts"]] if not single_cell and finals
-                     else ["methylation/run.h5", "methylation/run.cellInfo.txt"] if per_cell else [])
+        expected += [f"qc/{t}.tsv" for t in ("meth_calls", "mbias", "conversion", "meth_cut_distance")]
+        expected += [f"methylation/run.{c}.bedGraph" for c in params["methylation_contexts"]] if bulk_files else []
+        expected += ["methylation/run.h5", "methylation/run.cellInfo.txt"] if single_cell and per_cell else []
     missing = [p for p in expected if not (results / p).exists()]
     report("outputs exist", not missing, f"{len(expected) - len(missing)}/{len(expected)}" +
            (f"; missing {missing}" if missing else ""))
+    if single_cell and per_cell and not pseudobulk:
+        bulk = [p.name for p in Path(results).glob("*/run.*") if p.suffix in (".mcool", ".hic", ".bedGraph")]
+        report("no pseudobulk (pseudobulk: false)", not bulk, f"present: {bulk or 'none'}")
     if not finals or not per_cell:
         unwanted = [p for p in ("methylation", "matrices") if (Path(results) / p).exists()]
         report("no final files" if not finals else "no per-cell files without cells",
@@ -155,15 +161,17 @@ def main(results, truth, params_path):
     if hic:
         check_contacts(con, results, paired, mctot, params.get("contacts_min_mapq", 30))
         if per_cell:
-            check_matrices(con, results, params, single_cell)
+            check_matrices(con, results, params, single_cell, bulk_files)
     if meth:
         check_calls(con, paired, mctot, params.get("methylation_min_mapq", 30))
-        check_methylation_outputs(con, results, params, single_cell, per_cell)
+        check_methylation_outputs(con, results, params, single_cell, per_cell, bulk_files)
+        if params.get("contacts_enzymes"):
+            check_fill_in(con, results, truth, params)
     check_qc(con, results, truth, params, single_cell, hic, meth)
     if meth:
         # Declared: it must match. Detected (`auto`): every read must have shown CT or GA; the
         # calls checked above against the truth show it was the right one.
-        verdicts = one(con, f"""SELECT count(*), count(*) FILTER (WHERE verdict IN ('pass', 'unchecked')
+        verdicts = one(con, f"""SELECT count(*), count(*) FILTER (WHERE verdict = 'pass'
                                                        OR (verdict = 'auto' AND detected IN ('CT', 'GA')))
                                 FROM read_csv('{results}/qc/*.conversion_check.tsv', delim='\t', header=true)""")
         report("conversion check", verdicts[0] == verdicts[1] and verdicts[0] > 0,
@@ -183,7 +191,8 @@ def chrom_ok(column, params):
 
 
 def cut_sites(params):
-    """Every cut site of the run's enzymes, found in the reference by pattern."""
+    """Every cut site of the run's enzymes, found in the reference by pattern, as (contig,
+    fragment start as cooler digest places it, cut, fill-in length)."""
     seqs, name = {}, None
     for line in open(params["reference_fasta"]):
         if line.startswith(">"):
@@ -191,10 +200,11 @@ def cut_sites(params):
             seqs[name] = []
         else:
             seqs[name].append(line.strip().upper())
-    return sorted({(chrom, m.start() + cut + COOLER_SHIFT)
+    fill_in = params.get("methylation_fill_in")
+    return sorted({(chrom, m.start() + cut + COOLER_SHIFT, m.start() + cut, fill if fill_in is None else fill_in)
                    for enzyme in params["contacts_enzymes"]
                    for chrom, seq in seqs.items()
-                   for site, cut in [ENZYMES[enzyme]]
+                   for site, cut, fill in [ENZYMES[enzyme]]
                    for m in re.finditer(f"(?={site})", "".join(seq))})
 
 
@@ -270,7 +280,14 @@ def check_qc(con, results, truth, params, single_cell, hic, meth):
                         FROM barcode_counts b FULL JOIN {tsv('summary')} s USING (barcode)""")
     report("QC: summary counts per barcode", diff[1] == 0,
            f"{', '.join(names[c] for c in cols)} for {diff[0]} barcodes; {diff[1]} differ")
-    want = {r[0] for r in con.execute("SELECT barcode FROM barcode_counts WHERE is_cell").fetchall()}
+    # The library size reproduces the unique pairs at the current depth, and deeper gains are ordered.
+    diff = one(con, f"""SELECT count(library_size), count(*) FILTER (WHERE abs(library_size * (1 - exp(-mapped / library_size)) - nondup_mapped) > 1
+                                                    OR NOT (nondup_mapped <= unique_2x AND unique_2x <= unique_10x AND unique_10x <= library_size))
+                        FROM (SELECT mapped, nondup_mapped, library_size::DOUBLE AS library_size, unique_2x::DOUBLE AS unique_2x,
+                                     unique_10x::DOUBLE AS unique_10x FROM {tsv('summary')})
+                        WHERE library_size IS NOT NULL""")
+    report("QC: library complexity fits the duplicates", diff[1] == 0, f"{diff[0]} barcodes with an estimate; {diff[1]} do not fit")
+    want ={r[0] for r in con.execute("SELECT barcode FROM barcode_counts WHERE is_cell").fetchall()}
     got = {r[0] for r in con.execute(f"SELECT barcode FROM {tsv('cells')}").fetchall()}
     report("QC: cells chosen by the thresholds", want == got,
            f"{len(got)} cells of {one(con, 'SELECT count(*) FROM barcode_counts')[0]} barcodes" +
@@ -347,20 +364,22 @@ def check_contacts(con, results, paired, mctot, min_mapq):
                warn=True)
 
 
-def check_matrices(con, results, params, single_cell):
+def check_matrices(con, results, params, single_cell, bulk_files):
     """The matrices against the stored contacts, with sql/contacts_selected.sql's fixed rules
     applied independently. Whether the stored contacts are right is check_contacts' job."""
     import cooler
     expected = dict(con.execute("SELECT block, count(*) FROM kept_pairs WHERE is_cell GROUP BY block").fetchall())
-    if not single_cell:
+    if bulk_files:
+        # A single-cell run's pseudobulk holds its cells' contacts, as a bulk run's holds all.
         base = min(params["mcool_resolutions"])
         c = cooler.Cooler(f"{results}/matrices/run.mcool::/resolutions/{base}")
         total = int(c.pixels()[:]["count"].sum())
         want = sum(expected.values())
-        report(".mcool total equals the contacts that pass the rules", total == want,
-               f"{total} in the matrix, {want} expected")
+        report(".mcool total equals the contacts that pass the rules" + (" (pseudobulk of the cells)" if single_cell else ""),
+               total == want, f"{total} in the matrix, {want} expected")
         weights = "SCALE" in c.bins().columns
         report(".mcool carries SCALE weights", weights, "present" if weights else "absent")
+    if not single_cell:
         return
     for res in params["scool_resolutions"]:
         path = f"{results}/matrices/run.{res}.scool"
@@ -447,7 +466,7 @@ def check_calls(con, paired, mctot, min_mapq):
                f"{extra['junction tail']} calls from bases the aligner aligned past a ligation junction", warn=True)
 
 
-def check_methylation_outputs(con, results, params, single_cell, per_cell):
+def check_methylation_outputs(con, results, params, single_cell, per_cell, bulk_files):
     """The final files against the hit tables, with the filters applied independently."""
     max_ch = params.get("methylation_max_ch_fraction", 0.5)
     min_calls = params.get("methylation_min_ch_calls", 3)
@@ -462,10 +481,12 @@ def check_methylation_outputs(con, results, params, single_cell, per_cell):
                ref_name AS chrom, refr_pos AS pos, strand, name LIKE '%\\_methylated' ESCAPE '\\' AS call,
                name, CB AS cell, is_qc_fail, mapq, qual, read_5p, read_3p
         FROM hits WHERE name IN ({names});
-        -- The calls outside the mask, on the selected contigs, and not trimmed off a read end.
+        -- The calls outside the mask and the fill-in bases, on the selected contigs, and not
+        -- trimmed off a read end.
         CREATE TABLE selected_calls AS
         SELECT * FROM all_calls c
         WHERE NOT EXISTS (SELECT 1 FROM mask m WHERE m.chrom = c.chrom AND c.pos >= m.start AND c.pos < m."end")
+          AND NOT EXISTS (SELECT 1 FROM cut_sites s WHERE s.chrom = c.chrom AND c.pos >= s.cut AND c.pos < s.cut + s.fill)
           AND {chrom_ok('chrom', params)}
           AND NOT CASE WHEN mate = 1 THEN read_5p < {trim.get('r1_5p', 0)} OR read_3p < {trim.get('r1_3p', 0)}
                        ELSE read_5p < {trim.get('r2_5p', 0)} OR read_3p < {trim.get('r2_3p', 0)} END;
@@ -493,21 +514,50 @@ def check_methylation_outputs(con, results, params, single_cell, per_cell):
                 diff = {k: (got.get(k), want.get(k)) for k in set(got) | set(want) if got.get(k) != want.get(k)}
                 report(f"Amethyst H5 {ctx}: methylated and unmethylated calls per cell", not diff,
                        f"{len(got)} cells; {len(diff)} differ" + (f" {list(diff.items())[:3]}" if diff else ""))
+    if not bulk_files:
         return
+    # A single-cell run's pseudobulk holds its cells' calls, as a bulk run's holds all.
+    cells_only = "AND cell IN (SELECT barcode FROM barcode_counts WHERE is_cell)" if single_cell else ""
     for ctx in params["methylation_contexts"]:
         like = "CpG%" if ctx == "CG" else ("CHG%" if ctx == "CHG" else ("CHH%" if ctx == "CHH" else "CH%"))
         # CG is reported on the plus-strand cytosine, with both strands added together.
         site = "CASE WHEN strand = '-' THEN pos - 1 ELSE pos END" if ctx == "CG" else "pos"
         diff = one(con, f"""
             WITH want AS (SELECT chrom, {site} AS start, 100.0 * count(*) FILTER (WHERE call) / count(*) AS pct
-                          FROM kept_calls WHERE name LIKE '{like}' GROUP BY ALL),
+                          FROM kept_calls WHERE name LIKE '{like}' {cells_only} GROUP BY ALL),
                  got AS (SELECT column0 AS chrom, column1 AS start, column3 AS pct
                          FROM read_csv('{results}/methylation/run.{ctx}.bedGraph', delim='\t', header=false))
             SELECT (SELECT count(*) FROM want), (SELECT count(*) FROM got),
                    (SELECT count(*) FROM want w FULL JOIN got g USING (chrom, start)
                     WHERE w.pct IS NULL OR g.pct IS NULL OR abs(w.pct - g.pct) > 0.01)""")
-        report(f"bedGraph {ctx}: sites and levels", diff[2] == 0,
+        report(f"bedGraph {ctx}: sites and levels" + (" (pseudobulk of the cells)" if single_cell else ""), diff[2] == 0,
                f"{diff[1]} sites written, {diff[0]} expected, {diff[2]} differ")
+
+
+def check_fill_in(con, results, truth, params):
+    """qc/meth_cut_distance.tsv against the calls counted here by their nearest cut site, and,
+    for reads simulated with a fill-in, that the fill-in bases are where hich drops calls."""
+    diff = one(con, f"""
+        WITH near AS (
+            SELECT c.rowid AS id, split_part(c.cell, ':', 1) AS library,
+                   CASE WHEN c.name LIKE 'CpG%' THEN 'CG' ELSE left(c.name, 3) END AS context, c.call,
+                   -- the nearest cut; at a tie, the one before the call
+                   arg_min(c.pos - s.cut, 2 * abs(c.pos - s.cut) - (c.pos >= s.cut)::INT) AS distance
+            FROM all_calls c JOIN cut_sites s ON s.chrom = c.chrom AND abs(c.pos - s.cut) <= 50
+            GROUP BY ALL),
+             want AS (SELECT library, context, distance, call AS methylated, count(*) AS n FROM near GROUP BY ALL),
+             got AS (SELECT * FROM read_csv('{results}/qc/meth_cut_distance.tsv', delim='\t', header=true))
+        SELECT (SELECT sum(n) FROM want), (SELECT count(*) FROM want w FULL JOIN got g USING (library, context, distance, methylated)
+                                           WHERE w.n IS DISTINCT FROM g.count)""")
+    report("QC: calls by distance from the nearest cut site", diff[1] == 0, f"{diff[0]} calls within 50 bp; {diff[1]} counts differ")
+    if "fill_in" not in open(f"{truth}/truth_calls.tsv").readline().rstrip("\n").split("\t") or params.get("methylation_fill_in") is not None:
+        return
+    n, outside = one(con, """
+        SELECT count(*), count(*) FILTER (WHERE NOT EXISTS (
+            SELECT 1 FROM cut_sites s WHERE s.chrom = t.chrom AND t.pos >= s.cut AND t.pos < s.cut + s.fill))
+        FROM truth_calls t WHERE fill_in""")
+    report("fill-in bases lie where the filter drops calls", n > 0 and outside == 0,
+           f"{n} simulated fill-in calls; {outside} outside the dropped bases")
 
 
 if __name__ == "__main__":

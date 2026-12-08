@@ -16,10 +16,12 @@ process SCOOL {
     fragments: Path
     cells: Path
     sql: List<Path>
+    contacts_filter: Path       // the run's own contact rule, or assets/contacts_filter.sql
     contact_args: String        // the contact filters, as alnbase-agg -s arguments
 
     stage:
     stageAs sql, 'sql/*'
+    stageAs contacts_filter, 'contacts_filter/contacts_filter.sql'
 
     output:
     tuple(resolution, file("${pairs.baseName}.${resolution}.scool"))
@@ -27,7 +29,7 @@ process SCOOL {
     script:
     def agg = aggRun(task.cpus, task.memory)
     """
-    ${agg} sql/contacts_scool.sql \\
+    ${agg} -I contacts_filter sql/contacts_scool.sql \\
       -s pairs=${pairs} -s fai=${fai} -s mask=${mask} -s fragments=${fragments} -s cells=${cells} \\
       -s resolution=${resolution} ${contact_args} \\
       -s out=${pairs.baseName}.${resolution}.scool

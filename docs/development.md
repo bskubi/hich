@@ -3,7 +3,7 @@
 ## Environment
 
 One micromamba environment holds everything a run calls. hictk, minibwa, alnbase and
-alnbase-agg come from the `omictools` channel. minibwa there is r429, v0.7 and the fixes after
+alnbase-agg come from the `bskubi` channel. minibwa there is r429, v0.7 and the fixes after
 it (`minibwa version` prints `0.7-r429-dirty`; recipe in `packaging/conda/minibwa/`). hictk is
 2.2.0 with hich's `.hic` I/O patch and without telemetry (`hictk --version` prints
 `hictk-v2.2.0-hich`; recipe in `packaging/conda/hictk/`). Stock hictk works, but its
@@ -11,10 +11,10 @@ it (`minibwa version` prints `0.7-r429-dirty`; recipe in `packaging/conda/minibw
 (`packaging/conda/`).
 
 ```
-micromamba create -n hich-dev -c omictools -c conda-forge -c bioconda python=3.12 \
-    pysam python-duckdb h5py numpy pyarrow click pyfaidx seqtk nextflow cooler pytest \
-    "samtools>=1.21" "omictools::hictk=2.2.0=*hich*" omictools::alnbase \
-    omictools::alnbase-agg "omictools::minibwa=0.7=*r429*" tqdm parse
+micromamba create -n hich-dev -c bskubi -c conda-forge -c bioconda python=3.12 \
+    pysam python-duckdb h5py numpy pyarrow click pyfaidx seqtk nextflow cooler biopython pytest \
+    "samtools>=1.21" "bskubi::hictk=2.2.0=*hich*" bskubi::alnbase \
+    bskubi::alnbase-agg "bskubi::minibwa=0.7=*r429*" tqdm parse
 micromamba run -n hich-dev pip install -e .                   # hich
 ```
 
@@ -33,6 +33,7 @@ micromamba run -n hich-dev nextflow run . -params-file run.yaml
 | Path | What |
 |---|---|
 | `main.nf` | the pipeline: the typed `params` block (every setting), the entry workflow (the four stages' wiring) and the `output` block (what is published where) |
+| `nextflow_schema.json` | the settings as a JSON schema, for launch forms (Seqera Platform) and tools that read one: the params block's names, types and defaults, plus allowed values and ranges. A new or changed setting goes in both; `tests/test_schema.py` checks that they agree |
 | `workflows/inputs.nf` | setting and sample-sheet checks the params block cannot express, the declared conversion, the startup summary |
 | `workflows/reference.nf` | where each reference file comes from: beside the FASTA, the reference cache, or built |
 | `modules/local/types.nf` | record types shared by the workflow and modules (`Sample`, `Partition`, `ReferencePlan`, `Conversion`) |
@@ -44,14 +45,14 @@ micromamba run -n hich-dev nextflow run . -params-file run.yaml
 | `sql/` | the SQL that alnbase-agg runs: contacts, contact selection, methylation outputs |
 | `src/hich/` | `hich edit` and the hook helpers (`hook.py`); `hich tag` (`tag.py`, no hook); the read-grouping check both use (`grouping.py`) and what both write (`output.py`); `hich samplesheet` (`samplesheet.py`); `hich cram-reference` (`cramref.py`); `hich run` (`run.py`), which runs the pipeline installed with hich, or the checkout |
 | `assets/` | alnbase query files, and empty stand-ins for optional inputs the SQL reads (`assets/README.md`) |
-| `bin/` | small scripts Nextflow puts on each task's `PATH` (`conversion_composition.awk`) |
+| `bin/` | small scripts Nextflow puts on each task's `PATH` (`conversion_composition.awk`; `record_settings.py`, which records the settings in each final file) |
 | `hooks/` | the built-in record hooks (`read_name`, `tag`, `file`), loaded by name; copy one to write your own |
 | `examples/quickstart/` | `run.sh`: a whole single-cell run from a simulated FASTA and reads |
 | `examples/params/` | starting params files for common library types |
 | `examples/configs/` | `slurm.config` and `slurm-launch.sh`: running on a SLURM cluster |
-| `packaging/conda/hictk/` | the conda recipe of hich's hictk build (bioconda's, plus the `.hic` I/O patch, without telemetry), published to the `omictools` channel |
+| `packaging/conda/hictk/` | the conda recipe of hich's hictk build (bioconda's, plus the `.hic` I/O patch, without telemetry), published to the `bskubi` channel |
 | `packaging/conda/hich/` | hich's conda package: the `hich` command, the pipeline in `share/hich` (run by `hich run`) and every tool as a dependency |
-| `packaging/conda/minibwa/` | the conda recipe of minibwa r429 (bioconda's, at the commit hich uses), published to the `omictools` channel |
+| `packaging/conda/minibwa/` | the conda recipe of minibwa r429 (bioconda's, at the commit hich uses), published to the `bskubi` channel |
 | `tests/` | `run.py` (the test datasets, `--quick` for the quick tier), `check.py` (results against the simulation's truth), `scaling.py` (per-step scaling with CPUs), unit tests |
 
 The first implementation (the TileDB engine, its CLI, old modules, test configurations and

@@ -13,6 +13,13 @@ Conversion is applied to the top strand: under CtoT an unmethylated cytosine rea
 mCtoT a methylated one does. Both mates of a directional library report on the top strand's
 cytosines. A PBAT-like library is the same reads with the two files swapped.
 
+With --fill-in ENZYME, Hi-C ligations happen at that enzyme's cut sites after a fill-in: each
+fragment ends at a junction with its 5' overhang filled in, so the reference spans of the
+fragments of a pair or walk run from a cut to the next cut plus the overhang (shear ends stay
+random). The fill-in bases on the top strand are the last `overhang` bases of each fragment
+before a junction, in molecule orientation; they read as unmethylated, or as methylated with
+--fill-in-methylated (5-methyl-dCTP), whatever the genome holds there.
+
 The truth tables follow hich's conventions (docs/architecture.md):
 
   truth_contacts.tsv  one row per contact hich should report: paired-end, the 5' ends of the
@@ -30,6 +37,7 @@ The truth tables follow hich's conventions (docs/architecture.md):
 import argparse
 import gzip
 import random
+import re
 from pathlib import Path
 
 COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
@@ -43,6 +51,9 @@ def revcomp(seq):
 
 CONTIGS = [("chr1", 500_000), ("chr2", 300_000), ("chr3", 150_000)]
 DUPLICATED = ("chr1", 100_000, 102_000, "chr2", 200_000)   # source start, end; copy contig, start
+# Recognition site (a regular expression), the cut's offset into it, and the 5' overhang a
+# fill-in synthesizes.
+ENZYMES = {"DpnII": ("GATC", 0, 4), "HinfI": ("GA.TC", 1, 3)}
 
 
 def random_sequence(rng, n):
@@ -92,6 +103,7 @@ class Fragment:
         self.contig, self.start, self.end, self.strand = contig, start, end, strand
         self.top = seq if strand == "+" else revcomp(seq)    # in molecule orientation
         self.multimap = False
+        self.filled = 0         # fill-in bases at the fragment's 3' end (molecule orientation)
 
     def __len__(self):
         return self.end - self.start
@@ -131,6 +143,10 @@ class Simulator:
         self.rng = random.Random(args.seed)
         self.contigs = [(c, len(s)) for c, s in genome.items()]
         self.state = {}         # (cell, contig, pos, strand) -> methylated
+        if args.fill_in:
+            site, offset, self.overhang = ENZYMES[args.fill_in]
+            self.cuts = {c: [m.start() + offset for m in re.finditer(f"(?={site})", seq)]
+                         for c, seq in genome.items()}
 
     def methylated(self, cell, contig, pos, strand, ctx):
         key = (cell, contig, pos, strand)
@@ -139,19 +155,48 @@ class Simulator:
             self.state[key] = self.rng.random() < rate
         return self.state[key]
 
+    def placeable(self, contig, start, end):
+        """Random placement avoids both copies of the duplicated segment (with a margin), so
+        only the molecules built to multimap do, and the contig ends."""
+        src, d_start, d_end, dst, at = DUPLICATED
+        avoid = [(src, d_start - 300, d_end + 300), (dst, at - 300, at + (d_end - d_start) + 300)]
+        return (start >= 1_000 and end <= len(self.genome[contig]) - 1_000
+                and not any(c == contig and start < e and end > b for c, b, e in avoid))
+
     def fragment(self, length, contig=None, start=None, strand=None):
         if contig is None:
-            # Random placement avoids both copies of the duplicated segment (with a margin), so
-            # only the molecules built to multimap do.
-            src, d_start, d_end, dst, at = DUPLICATED
-            avoid = [(src, d_start - 300, d_end + 300), (dst, at - 300, at + (d_end - d_start) + 300)]
             while True:
                 contig, size = self.rng.choice(self.contigs)
                 start = self.rng.randrange(1_000, size - length - 1_000)
-                if not any(c == contig and start < e and start + length > b for c, b, e in avoid):
+                if self.placeable(contig, start, start + length):
                     break
         strand = strand or self.rng.choice("+-")
         return Fragment(contig, start, start + length, strand, self.genome[contig][start:start + length])
+
+    def ligated_fragment(self, length, at_start, at_end):
+        """A fragment of a fill-in ligation: a junction at its 5' end (`at_start`) starts it at
+        a cut, one at its 3' end (`at_end`) ends it at a cut plus the filled-in overhang, both
+        in molecule orientation; a fragment between two junctions is a whole restriction
+        fragment. On the minus strand the reference coordinates swap ends."""
+        k = self.overhang
+        while True:
+            contig, _ = self.rng.choice(self.contigs)
+            cuts = self.cuts[contig]
+            i = self.rng.randrange(len(cuts) - 1)
+            strand = self.rng.choice("+-")
+            c = cuts[i]
+            if at_start and at_end:
+                start, end = c, cuts[i + 1] + k
+                if not 80 <= end - start <= 600:
+                    continue
+            elif (at_end and strand == "+") or (at_start and strand == "-"):
+                start, end = c + k - length, c + k
+            else:
+                start, end = c, c + length
+            if self.placeable(contig, start, end):
+                f = Fragment(contig, start, end, strand, self.genome[contig][start:end])
+                f.filled = k if at_end else 0
+                return f
 
     def unmapped_fragment(self, length):
         seq = random_sequence(self.rng, length)
@@ -186,15 +231,19 @@ class Simulator:
         if roll < 0.13:      # one fragment from outside the reference
             return "unmapped", [self.fragment(rng.randint(150, 400)), self.unmapped_fragment(rng.randint(a.read_length, 400))]
         n = rng.choice([3, 3, 4]) if roll < 0.30 else 2
-        return ("walk" if n > 2 else "pair"), [self.fragment(rng.randint(80, 300)) for _ in range(n)]
+        if a.fill_in:
+            frags = [self.ligated_fragment(rng.randint(80, 300), i > 0, i < n - 1) for i in range(n)]
+        else:
+            frags = [self.fragment(rng.randint(80, 300)) for _ in range(n)]
+        return ("walk" if n > 2 else "pair"), frags
 
 
 # ---------------------------------------------------------------------------------- reads
 
 def convert(sim, cell, frags, failure):
     """The converted top strand, and every cytosine on it as (index, contig, pos, strand,
-    context, call). `failure` is a conversion failure: nothing converted (CtoT) or everything
-    converted (mCtoT)."""
+    context, call, multimap, fragment start, fragment end, filled in). `failure` is a
+    conversion failure: nothing converted (CtoT) or everything converted (mCtoT)."""
     chem = sim.args.chemistry
     seq, sites, offset = [], [], 0
     for k, f in enumerate(frags):
@@ -203,7 +252,8 @@ def convert(sim, cell, frags, failure):
             if base == "C" and f.contig is not None:
                 pos, strand = f.ref_pos(i), f.strand
                 ctx = context(sim.genome, f.contig, pos, strand)
-                meth = sim.methylated(cell, f.contig, pos, strand, ctx)
+                filled = i >= len(f) - f.filled
+                meth = sim.args.fill_in_methylated if filled else sim.methylated(cell, f.contig, pos, strand, ctx)
                 if chem == "CtoT":
                     converted = False if failure else not meth
                 elif chem == "mCtoT":
@@ -214,7 +264,7 @@ def convert(sim, cell, frags, failure):
                     out = "T"
                 # The call the read shows, in the chemistry's meaning.
                 call = (not converted) if chem == "CtoT" else converted
-                sites.append((offset + i, f.contig, pos, strand, ctx, call, f.multimap, offset, offset + len(f)))
+                sites.append((offset + i, f.contig, pos, strand, ctx, call, f.multimap, offset, offset + len(f), filled))
             seq.append(out)
         offset += len(f)
     return "".join(seq), sites
@@ -253,7 +303,7 @@ def main_reads(args):
     molecules = open(out / "truth_molecules.tsv", "w")
     contacts.write("read\twalk_index\tchrom1\tpos1\tstrand1\tchrom2\tpos2\tstrand2\tpair_type\tjunction_end\n")
     calls.write("read\tmate\tchrom\tpos\tstrand\tcontext\tcall\toverlap\tcontained\tconversion_failure"
-                "\tnear_junction\tmultimap\toffset\tpiece\n")
+                "\tnear_junction\tmultimap\toffset\tpiece\tfill_in\n")
     molecules.write("read\tmolecule\tlibrary\tcell\tkind\tcopies\tlength\tlane\tconversion_failure\n")
 
     L = args.read_length
@@ -317,7 +367,7 @@ def main_reads(args):
                         (s1, s2) = flipped(a, b, order)
                         ptype = ta + tb if (s1, s2) == (a, b) else tb + ta
                         contacts.write(f"{name}\t{w}\t{s1[0]}\t{s1[1]}\t{s1[2]}\t{s2[0]}\t{s2[1]}\t{s2[2]}\t{ptype}\t{j}\n")
-                    for idx, contig, p, strand, ctx, call, mm, f0, f1 in sites:
+                    for idx, contig, p, strand, ctx, call, mm, f0, f1, filled in sites:
                         near = any(abs(idx - j) <= 10 for j in junctions)
                         # `offset`: the call's position in the read, from its 5' end. `piece`:
                         # how many bases of this fragment the read covers.
@@ -327,12 +377,12 @@ def main_reads(args):
                             contained = M <= L
                             if in_r1:
                                 piece = min(f1, L) - f0
-                                calls.write(base.format(mate=1) + f"\t{in_r2}\tFalse\t{failure}\t{near}\t{mm}\t{idx}\t{piece}\n")
+                                calls.write(base.format(mate=1) + f"\t{in_r2}\tFalse\t{failure}\t{near}\t{mm}\t{idx}\t{piece}\t{filled}\n")
                             if in_r2:
                                 piece = f1 - max(f0, M - L)
-                                calls.write(base.format(mate=2) + f"\t{in_r1}\t{contained}\t{failure}\t{near}\t{mm}\t{M - 1 - idx}\t{piece}\n")
+                                calls.write(base.format(mate=2) + f"\t{in_r1}\t{contained}\t{failure}\t{near}\t{mm}\t{M - 1 - idx}\t{piece}\t{filled}\n")
                         else:
-                            calls.write(base.format(mate=1) + f"\tFalse\tFalse\t{failure}\t{near}\t{mm}\t{idx}\t{f1 - f0}\n")
+                            calls.write(base.format(mate=1) + f"\tFalse\tFalse\t{failure}\t{near}\t{mm}\t{idx}\t{f1 - f0}\t{filled}\n")
     for files in lanes.values():
         for f in files:
             f.close()
@@ -364,6 +414,9 @@ def main():
     s.add_argument("--duplicate-rate", type=float, default=0.1)
     s.add_argument("--conversion-failure", type=float, default=0.02)
     s.add_argument("--seed", type=int, default=1)
+    s.add_argument("--fill-in", choices=sorted(ENZYMES), help="Hi-C ligation at this enzyme's cut sites, "
+                   "after a fill-in of its 5' overhang (see the module docstring)")
+    s.add_argument("--fill-in-methylated", action="store_true", help="fill in with 5-methyl-dCTP")
     args = p.parse_args()
     if args.command == "reference":
         make_reference(args.out)

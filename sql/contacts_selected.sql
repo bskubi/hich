@@ -3,7 +3,7 @@
 --     SET VARIABLE pairs = 'pairs_*.parquet';
 --     SET VARIABLE fai = 'genome.fa.fai';
 --     SET VARIABLE mask = 'mask.bed';
---     SET VARIABLE fragments = 'fragments.parquet';
+--     SET VARIABLE fragments = 'digest.parquet';
 --     .read contacts_selected.sql
 --
 -- Defines `pairs_judged`, every stored contact with whether it passes the filters (`kept`),
@@ -22,6 +22,11 @@
 --     without needing to know the digest
 --   with a digest, a cis pair's sides are on different restriction fragments
 --   both sides are on selected contigs and outside the mask
+--
+-- `pairs_judged_hich` holds hich's own verdict. A run's own rule (the contacts_filter
+-- setting) is a file named contacts_filter.sql, found on the include path (alnbase-agg run
+-- -I DIR), read after it, that may redefine `pairs_judged` from `pairs_judged_hich`. Without
+-- one, the task is given assets/contacts_filter.sql, which changes nothing.
 --
 -- VARIABLES
 --   pairs              the stored pairs tables (a file or a glob).
@@ -48,7 +53,7 @@ CREATE OR REPLACE TABLE fragment_bins AS SELECT * FROM read_parquet(getvariable(
 CREATE OR REPLACE MACRO fragment(starts, before, pos0) AS
   coalesce(list_max(list_filter(starts, lambda x: x <= pos0)), before);
 
-CREATE OR REPLACE VIEW pairs_judged AS
+CREATE OR REPLACE VIEW pairs_judged_hich AS
 SELECT p.*,
        pair_type = 'UU'
        AND NOT dup
@@ -70,6 +75,9 @@ SELECT p.*,
 FROM read_parquet(getvariable('pairs')) p
 LEFT JOIN fragment_bins b1 ON b1.chrom = p.chrom1 AND b1.bin = (p.pos1 - 1) // 1000
 LEFT JOIN fragment_bins b2 ON b2.chrom = p.chrom2 AND b2.bin = (p.pos2 - 1) // 1000;
+
+CREATE OR REPLACE VIEW pairs_judged AS SELECT * FROM pairs_judged_hich;
+.read contacts_filter.sql
 
 -- What the matrices hold. contacts_scool.sql narrows it to the run's cells.
 CREATE OR REPLACE VIEW pairs_kept AS SELECT * EXCLUDE (kept) FROM pairs_judged WHERE kept;

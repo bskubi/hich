@@ -3,8 +3,8 @@
 //
 // Counts bases in the first 100,000 reads of each read (R1, and R2 if paired) and decides
 // which conversion each shows (bin/conversion_composition.awk explains the rules). Declared:
-// for CtoT (bisulfite, EM-seq) a mismatch stops the run unless --force is given; for mCtoT
-// (TAPS) nothing is checked until the margins are confirmed on real data. Not declared: the
+// a mismatch stops the run unless --force is given; for mCtoT (TAPS) a read that shows
+// neither conversion (little CpG methylation) is reported as unclear, not stopped. Not declared: the
 // reads must show it clearly (one CT and one GA read, if paired), or the run stops and asks
 // for it to be declared.
 
@@ -60,7 +60,7 @@ process CONVERSION_CHECK {
     def paired = settings.layout == 'paired'
     """
     set -o pipefail
-    printf 'input_file\\tread\\tchemistry\\tdeclared\\tC\\tG\\tT\\tA\\tCG\\tTG\\tCA\\tdetected\\tverdict\\n' > ${tsv}
+    printf 'input_file\\tread\\tchemistry\\tdeclared\\tC\\tG\\tT\\tA\\tCG\\tTG\\tCA\\tcpg_converted\\tdetected\\tverdict\\n' > ${tsv}
     ${counts}
 
     if [ -n "${settings.r1}" ]; then
@@ -69,7 +69,9 @@ process CONVERSION_CHECK {
             echo "hich: the reads in ${sample.path} do not match the declared conversion" >&2
             echo "(conversion_r1 = ${settings.r1}, conversion_r2 = ${settings.r2}). Measured composition:" >&2
             column -t ${tsv} >&2
-            echo "The CT read should have far fewer C than G; the GA read far fewer G than C." >&2
+            ${settings.chemistry == 'CtoT'
+                ? 'echo "The CT read should have far fewer C than G; the GA read far fewer G than C." >&2'
+                : 'echo "cpg_converted (the fraction of CpGs converted) should be positive in the CT read, negative in the GA read." >&2'}
             echo "Leave conversion_r1 and conversion_r2 out of the params file to have hich detect them." >&2
             echo "See docs/config.md (Conversion). Pass --force to run anyway." >&2
             exit 1
@@ -77,8 +79,8 @@ process CONVERSION_CHECK {
         echo ${settings.r1} > conversion_r1
     else
         # Not declared: detect it. (No early `exit 0`: Nextflow reads the r1 output after the script.)
-        r1=\$(awk -F '\\t' '\$2 == "R1" { print \$12 }' ${tsv})
-        r2=\$(awk -F '\\t' '\$2 == "R2" { print \$12 }' ${tsv})
+        r1=\$(awk -F '\\t' '\$2 == "R1" { print \$13 }' ${tsv})
+        r2=\$(awk -F '\\t' '\$2 == "R2" { print \$13 }' ${tsv})
         case "${paired}:\$r1:\$r2" in
             true:CT:GA|true:GA:CT|false:CT:|false:GA:) ;;
             *)

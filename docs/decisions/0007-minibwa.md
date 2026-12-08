@@ -41,6 +41,18 @@ Measured in `hich_planning/` (2026-11-17), against hich's settings at the time:
   - SEQ is the read as sequenced and NM is conversion-aware. There is no `YD` tag;
     directional libraries do not need one (alnbase's `directional.toml` takes the strand
     from the mate and the alignment's orientation).
+- **Against bsbolt 1.6.1** (2026-12-08; the same chr21 simulations, 20,000 pairs, hich 0.2.0.dev1,
+  CG and CH calls, scored by `tests/check.py`). minibwa ran inside hich. bsbolt (defaults; co-assay
+  `-M -S -P -L 5,5`) was given to hich as BAM input.
+  - bsbolt sets read 2's `0x10` flag to read 1's strand, so each pair looks same-strand. hich then
+    restores read 2 as the wrong sequence, and the conversion check rejects it. Read 2's flag was
+    flipped (and fixmate rerun) to make the BAM usable at all.
+  - Methylation: 94.93% of truth calls correct against 92.60%; wrong 13 against 28.
+  - Co-assay: calls 92.71% against 90.82%, wrong 14 against 10. Contacts in the .mcool: 11,695
+    against 5,819 (not investigated; likely bsbolt has no `-5`, so the primary piece is often the 3' one and the pair's
+    MAPQ falls below the filter).
+  - bsbolt CPU 11.8 s (methylation) and 17.8 s (co-assay), 8 threads; minibwa's earlier figures
+    above are 2.0 s and 6.6 s.
 
 minibwa supports directional bisulfite libraries only, as bwameth does.
 
@@ -88,7 +100,7 @@ minibwa supports directional bisulfite libraries only, as bwameth does.
 ## Consequences
 
 - One aligner to install, configure and document. The environment needs minibwa >= 0.7
-  and the fixes after it; since 2026-12-07 it is installed as `omictools::minibwa=0.7=*r429*`
+  and the fixes after it; since 2026-12-07 it is installed as `bskubi::minibwa=0.7=*r429*`
   ([0008](0008-installation.md)).
 - Memory per alignment task: the index (about 7 GB for hg38, 13.3 GB with `--meth`), about
   1.8 GB of minibwa's read batches, and samtools sort, which takes what the task's memory

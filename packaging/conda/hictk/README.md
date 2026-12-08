@@ -14,7 +14,7 @@ Bioconda's hictk 2.2.0 recipe (`bioconda-recipes/recipes/hictk`), unchanged exce
   not depend on opentelemetry-cpp. `hictk-build-without-telemetry.patch` lets the build
   metadata leave opentelemetry-cpp out.
 - The version suffix is `hich` (`hictk --version` prints `hictk-v2.2.0-hich`), and the build
-  string starts with `hich_`, so the build can be pinned: `omictools::hictk=2.2.0=*hich*`.
+  string starts with `hich_`, so the build can be pinned: `bskubi::hictk=2.2.0=*hich*`.
 
 Build with conda-forge's pinning file (`-m`), as bioconda does: without it the package is
 built against the newest library versions and cannot share an environment with packages
@@ -23,7 +23,7 @@ built to the pinning (pyarrow, for one). Build and upload:
 ```
 mamba create -n condabuild -c conda-forge conda-build conda-forge-pinning anaconda-client
 conda build -m "$CONDA_PREFIX/conda_build_config.yaml" -c conda-forge -c bioconda packaging/conda/hictk
-anaconda upload --user omictools <conda-bld>/linux-64/hictk-2.2.0-hich_*.conda
+anaconda upload --user bskubi <conda-bld>/linux-64/hictk-2.2.0-hich_*.conda
 ```
 
 On a new hictk release: rebase the patch onto it, update `version` and `sha256` in

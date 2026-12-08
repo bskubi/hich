@@ -171,7 +171,7 @@ The params file needs only the FASTA. Every other reference file (the FASTA
 index, minibwa's index, the alnbase `.aref`, the binned restriction fragments)
 is taken from beside the FASTA under a fixed name (`<fasta>.fai`,
 `<fasta>.aref`, `<fasta>.l2b` with `<fasta>.mbw`, or with `<fasta>.meth.mbw`
-for CtoT, and `<fasta>.<enzymes>.fragments.parquet`; `reference_minibwa_index`
+for CtoT, and `<fasta>.<enzymes>.digest.parquet`; `reference_minibwa_index`
 can name another minibwa index), else from the reference cache,
 else built by `modules/local/reference` before the first step that needs it.
 `workflows/reference.nf` decides where each comes from. Contig sizes, which
@@ -319,15 +319,20 @@ orientation with `samtools fastq`, it counts bases in the first 100,000 reads
 - **`mCtoT`:** TAPS converts too few cytosines to shift the overall
   composition, so the comparison is `TG` against `CA`: a converted CpG reads
   `TG` in a `CT` read and `CA` in a `GA` read, and unconverted DNA has as
-  many of each. The margin (1.1) is from simulated data, to be checked on the
-  first TAPS data.
+  many of each. The `TG` excess counts converted CpGs and the `CG` left
+  counts unconverted ones, so `(TG - CA) / (|TG - CA| + CG)` estimates the
+  fraction of CpGs converted (`cpg_converted`): about +0.7 for a mammalian
+  `CT` read, -0.7 for a `GA` read, near 0 unconverted. At least 0.3 either
+  way is called, set a priori for mammals, to be checked on the first TAPS
+  data.
 
 Not declared, every read must show a conversion clearly (paired reads, one
 of each) and every input file the same one, or the run stops before
 alignment. Alignment then waits for every file's check, since the read order
-depends on the answer. Declared, a `CtoT` mismatch stops the run before any
-alignment unless `--force` is given, and an `mCtoT` declaration is not
-checked until its margin is confirmed. The measured composition and each
+depends on the answer. Declared, a mismatch stops the run before any
+alignment unless `--force` is given; an `mCtoT` read that shows neither
+conversion (too little CpG methylation to tell) is reported `unclear` and
+does not stop it. The measured composition and each
 read's verdict are always written to `qc/<input>.conversion_check.tsv`.
 
 ### The record hook (`hich edit`)
@@ -606,6 +611,7 @@ variables; an unset one takes its default.
 | not on one restriction fragment (cis, with a digest) | outside the trimmed bases of its mate |
 | both sides on selected contigs | on a selected contig |
 | both sides outside the mask | outside the mask |
+| | not on a cut site's fill-in bases, `[cut, cut + fill)` (with a digest) |
 | | conversion: the read has fewer than `min_ch_calls` CH calls that pass the filters above, or at most `max_ch_fraction` of them are methylated |
 
 **The chromosome selection** (`chromosomes`, a list of contigs to
@@ -613,46 +619,76 @@ keep; unset keeps all) applies to both modalities; `mask.sql` defines it
 beside the mask.
 
 **Restriction fragments** (`contacts_enzymes`) are a reference file,
-`<fasta>.<enzymes>.fragments.parquet` (enzymes sorted and joined by `+`),
+`<fasta>.<enzymes>.digest.parquet` (enzymes sorted and joined by `+`),
 found beside the FASTA or in the reference cache, or built once by the
-`DIGEST` process: `cooler digest` once per enzyme, then
+`DIGEST` process: `cooler digest` once per enzyme, each fragment tagged with
+the enzyme's fill-in length (its 5' overhang, from Biopython), then
 `fragment_bins.sql`, which lists the fragment starts of every 1 kb bin and
-the last start before it. `contacts_selected.sql` only reads that table, so a
+the last start before it, and the cut sites within 50 bp of the bin with
+their fill-in lengths. `contacts_selected.sql` only reads that table, so a
 side's fragment is an equality join and a search of a few starts (6 s and
 1.3 GB for 50M pairs; a DuckDB ASOF join took 40 s and 6 GB). Digesting hg38
 takes about 65 s on one thread, and every per-partition filter task used to
 rebuild the binned table (about 5 s each). cooler puts
-each start 2 bp after the true cut, which does not matter here.
+each start 2 bp after the true cut, which does not matter for fragments; the
+cut sites are the starts minus 2.
+
+**Fill-in bases.** A fill-in before ligation synthesizes each cut site's 5'
+overhang, `[cut, cut + fill)` in the reference, on the top strand of the
+fragment left of the cut and the bottom strand of the one right of it. Since
+a junction duplicates the site, either copy may be read, so `meth_common.sql`
+drops calls on those bases on both strands, looking them up in the bin's cut
+list. `methylation_fill_in` replaces every site's fill length. The rule is by
+reference position, so uncut sites lose their calls there too; finding the
+junction in each read would keep them, but alnbase does not report a
+record's aligned query span, and the junction sequence is changed by
+conversion.
 
 **The region mask** (`mask`) is one BED file of regions to remove from both
 modalities, such as a blacklist. `mask.sql` lists each interval under every
 1 Mb bin it touches, so a lookup is a join on contig and bin and a range
-check.
+check. **Regions** (`regions`), the only regions to keep, are the same thing
+turned around: `regions_mask.sql` adds everything outside them to the mask
+once per run, so no filter reads them.
+
+**A run's own contact rule** (`contacts_filter`) is an SQL file read after
+`contacts_selected.sql`, which redefines `pairs_judged` from hich's verdict
+(`pairs_judged_hich`). alnbase-agg finds it on its include path (`-I`), where
+each task stages the run's file, or `assets/contacts_filter.sql`, which
+changes nothing.
 
 **Cells** are chosen from the QC tables, not from the units: see
 [Cells](#cells-and-output-selections). A barcode that is not a cell loses
 everything it kept, and `filtered.tsv` counts it as not kept.
 
-Planned, not built: region include lists (a mask of the complement does the
-same), and a user `.sql` file that redefines `hic_selected` or `resolved`.
+Planned, not built: the same for methylation, a user `.sql` file that redefines
+`resolved`.
 Matrices hold `UU` pairs only, and duplicates are always removed.
 
 ### Aggregation
 
 | Output | Mode | Built by |
 |---|---|---|
-| `.cool` → `.mcool` | bulk | alnbase-agg `formats/pairs.sql` over all partitions' filtered pairs → a 4DN `.pairs` file → `hictk load` → `hictk zoomify` → `hictk balance scale --mode cis` |
-| `.hic` | bulk | `hictk convert` from the balanced `.mcool`, which copies the weights |
+| `.cool` → `.mcool` | bulk; single-cell pseudobulk | alnbase-agg `formats/pairs.sql` over all partitions' filtered pairs → a 4DN `.pairs` file → `hictk load` → `hictk zoomify` → `hictk balance scale --mode cis` |
+| `.hic` | bulk; single-cell pseudobulk | `hictk convert` from the balanced `.mcool`, which copies the weights |
 | `.scool` | single-cell | alnbase-agg `formats/scool.sql` and `formats/scool.py`, one `.scool` per partition, then `alnbase-agg merge-scool` |
-| bedGraph | bulk | `meth_bedgraph.sql`, which reads alnbase-agg's `formats/bedgraph.sql` |
+| bedGraph | bulk; single-cell pseudobulk | `meth_bedgraph.sql`, which reads alnbase-agg's `formats/bedgraph.sql` |
 | Amethyst H5 + cellInfo | single-cell | `meth_amethyst.sql` and `meth_cellinfo.sql`, which read `formats/amethyst_h5.sql` and `formats/cellinfo.sql` |
+
+The bulk outputs hold the barcodes in `qc/cells.tsv`: every library in a bulk
+run, and in a single-cell run its cells, a pseudobulk written beside the
+per-cell files unless `pseudobulk: false`.
 
 All matrices store raw counts. Bulk `.mcool` and `.hic` also store SCALE
 normalisation weights (`normalization`, default `[SCALE]`), computed
 by `hictk balance` with `--mode cis`. That gives per-chromosome weights named
 `SCALE`, the name Juicebox and most readers expect; hictk's default
-genome-wide mode names them `GW_SCALE` instead. `.scool` is not normalised. The filter set's name and definition, and the
-hich version, go into each output's metadata.
+genome-wide mode names them `GW_SCALE` instead. `.scool` is not normalised.
+
+Each final file records the hich version and the settings that shaped it
+(`bin/record_settings.py`; where, in [config.md](config.md#what-each-final-file-records)).
+Only the settings that shape a file are in its record, so a change to another
+setting does not rerun the task that writes it. `.hic` has no place for a record.
 
 Resolutions follow the 1–2–5 series. Bulk `.mcool` and `.hic` run from 1 kb
 to 5 Mb. `.scool` is coarser, 50 kb to 1 Mb, with one file per resolution,
@@ -715,9 +751,18 @@ rates.
 | `meth_calls.tsv` | library, barcode, context, methylated | |
 | `mbias.tsv` | library, mate, offset from the 5′ end, context, methylated | trimming |
 | `conversion.tsv` | library, CH calls, CH methylated (per read, capped at 30) | `methylation_max_ch_fraction` |
+| `meth_cut_distance.tsv` | library, context, distance from the nearest cut site (-50 to 50; 0 is the first base after the cut), methylated | `methylation_fill_in` |
 | `filtered.tsv` | library, barcode, modality, context, kept | every filter |
-| `summary.tsv` | one wide row per barcode: read pairs, mapped, duplicates, non-duplicate mapped; contacts, cis and >=20 kb cis fractions; CG and CH calls and levels; `is_cell` | cells |
+| `summary.tsv` | one wide row per barcode: read pairs, mapped, duplicates, non-duplicate mapped; contacts, cis and >=20 kb cis fractions; CG and CH calls and levels; library size and the unique pairs at 2 and 10 times the depth; `is_cell` | cells; depth |
 | `cells.tsv` | library, barcode of every cell | per-cell outputs |
+
+Library complexity is per barcode, by the Lander-Waterman model that Picard
+and samtools markdup use: the mapped and non-duplicate mapped read pairs give
+the number of distinct molecules C, from unique = C (1 - e^(-mapped/C)), and
+the same curve gives the unique pairs at 2 and 10 times the depth. It assumes
+every molecule equally likely to be read, so it overestimates what deeper
+sequencing gains when PCR favours some molecules; preseq's extrapolation from
+the duplicate-count histogram would not, and is not built.
 
 Contact tables count UU contacts, except `contact_types`. Everything is
 counted before any filter, except `filtered.tsv`, which counts what the
@@ -793,7 +838,7 @@ Everything else is an existing tool:
 | Filters, QC | DuckDB |
 | `.cool`, `.mcool`, `.hic` | hictk |
 | Parameter and sample-sheet validation | the typed `params` block in `main.nf` (names, types, defaults, required, files exist); allowed values in `main.nf`; the sample sheet in `workflows/inputs.nf` |
-| Provenance (parameters, resources) | Nextflow's own reports |
+| Provenance (parameters, resources) | each final file's record and `qc/run_settings.json`; Nextflow's own reports |
 
 ## Nextflow layout
 
@@ -875,5 +920,4 @@ whose inputs are unchanged.
 - **Amethyst `c` and `t` under TAPS:** alnbase-agg currently writes them by
   meaning (`c` = methylated count, `t` = the rest) for every chemistry. Keep
   that, or record observed bases? To be confirmed with collaborators.
-- **TAPS conversion-check thresholds:** to be set from the first TAPS data.
-- **Pseudobulk outputs** (`.mcool`, bedGraph) for single-cell runs?
+- **TAPS conversion-check threshold:** 0.3 set a priori; to be checked on the first TAPS data.

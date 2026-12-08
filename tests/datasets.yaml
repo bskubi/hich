@@ -40,7 +40,8 @@ datasets:
   sc_se_none_hic:
     quick: true
     sim: {hic: true, chemistry: none, layout: single, cells: 4, libraries: 2, lanes: 2}
-    params: {assay: hic, mode: single_cell, layout: single}
+    # pseudobulk: false: only the per-cell outputs; every other single-cell dataset checks the pseudobulk
+    params: {assay: hic, mode: single_cell, layout: single, pseudobulk: false}
 
   # ---- methylation only, CtoT (bisulfite, EM-seq) ----------------------------------------
   bulk_pe_ctot_meth:
@@ -146,6 +147,18 @@ datasets:
              mask: assets/mask.bed, methylation_trim_r1_5p: 2, methylation_trim_r2_3p: 4,
              chromosomes: [chr1, chr3], contacts_enzymes: [HinfI, DpnII], contacts_cis_min_distance_inward: 0}
     expect_output: "from cache:  the restriction fragments (DpnII, HinfI)"
+  bulk_pe_ctot_co_fill_in:
+    quick: true
+    # Ligation at DpnII sites after a fill-in with unmethylated nucleotides: hich drops the
+    # filled-in bases by default (methylation_fill_in unset: DpnII's 4-base overhang).
+    sim: {hic: true, chemistry: CtoT, molecules: 600, fill_in: DpnII}
+    params: {assay: hic+methylation, mode: bulk, layout: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
+             contacts_enzymes: [DpnII]}
+  bulk_pe_ctot_co_fill_in_kept:
+    # The same reads with the fill-in filter off: the filled-in calls reach the bedGraph.
+    data: bulk_pe_ctot_co_fill_in
+    params: {assay: hic+methylation, mode: bulk, layout: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
+             contacts_enzymes: [DpnII], methylation_fill_in: 0}
   bulk_pe_ctot_co_stop:
     data: bulk_pe_ctot_co
     params: {assay: hic+methylation, mode: bulk, layout: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,

@@ -1,0 +1,13 @@
+-- hich: a run's own contact rule (the contacts_filter setting), read after hich's filters
+-- (sql/contacts_selected.sql). This file is the default, and changes nothing.
+--
+-- To write your own, copy this file and redefine `pairs_judged` from `pairs_judged_hich`:
+-- every stored contact (the columns of pairs/*.parquet) with hich's verdict in `kept`.
+-- Every count in qc/ and every matrix reads `pairs_judged`, so they agree with your rule.
+-- For example, to also require MAPQ 40 on both sides:
+--
+--     CREATE OR REPLACE VIEW pairs_judged AS
+--     SELECT * REPLACE (kept AND least(mapq1, mapq2) >= 40 AS kept)
+--     FROM pairs_judged_hich;
+--
+-- Replacing `kept` outright overrides hich's filters instead of adding to them.

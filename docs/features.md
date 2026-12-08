@@ -18,15 +18,12 @@ tool first, then a SQL file, and write Python only when neither works. See
 ## 1. Configuration and inputs
 
 - [ ] [decide] Review the draft configuration in [`config.md`](config.md): params file, sample sheet, `--force`
-- [ ] [nf] (not for now) nf-schema for params and the sample sheet (one condition per run; `library`, `fastq1`/`fastq2`/`interleaved`, `bam`/`cram`, free columns)
 
 ## 2. Stage 1: per input file
 
 Conversion check (methylation inputs, before alignment):
 
-- [ ] [nf] `mCtoT`: CpG-restricted comparison (CG versus TG in the `CT` read)
-- [ ] [decide] `mCtoT` check thresholds, from the first TAPS data
-- [ ] [decide] `mCtoT` detection margin, from the first TAPS data
+- [ ] [test] The `mCtoT` threshold (`cpg_converted` at least 0.3 either way, set a priori for mammals) on the first real TAPS data
 - [ ] [test] A directional and a PBAT-like library each pass with the right declaration and stop with the wrong one; `--force` overrides
 - [ ] [test] Realign the snm3C test cells with the `CT` read (R2) first; the existing test BAMs were aligned in the wrong orientation
 
@@ -74,23 +71,21 @@ Common to both modalities (one setting each, applied in each modality's filter):
 
 Contacts (`contacts_selected.sql`):
 
-- [ ] [sql] Custom filter: a user `.sql` file read afterwards that redefines `hic_selected`
 
 Methylation (`meth_common.sql`):
 
-- [ ] [decide] Junction-proximal call filter for fill-in chemistries: needed, and how is it measured?
+- [ ] [test] Fill-in filter on real fill-in data (Methyl-HiC, scMethyl-HiC or a TAPS Hi-C): `qc/meth_cut_distance.tsv` shows the dip within the overhang, and how many filled-in bases the aligner pushes just outside it (in the simulated data a smaller dip at -1 and +4)
+- [ ] [decide] (later) Widen the fill-in window by a margin on both sides, if real data shows filled-in bases outside it
+- [ ] [decide] (later) Find each read's junction instead of dropping calls on every cut site: keeps the calls on uncut sites and covers Micro-C, whose MNase ends are also filled in; needs each record's aligned query span from alnbase
 
 Cells (`qc_summary.sql`, from the QC tables):
 
 
 ## 7. Aggregation
 
-- [ ] [nf] Filter settings and hich version recorded with each output
 - [ ] [test] Raw counts unchanged by balancing: pixel sums equal filtered pair counts; SCALE weights present in `.mcool` and `.hic`; `.scool` has none
 - [ ] [test] `.scool` cells open in `cooler` and `hictk` (the two alnbase-agg tests that need `cooler`)
 - [ ] [test] `.mcool` and `.scool` do not depend on N
-- [ ] [decide] Pseudobulk outputs for single-cell runs?
-- [ ] [nf] Region include lists (`regions`); meanwhile a mask of the complement does the same
 
 ## 8. QC metrics (tidy TSV)
 
@@ -112,14 +107,10 @@ Per input file, as written (no parser needed):
 ## 9. Nextflow orchestration
 
 - [ ] [nf] (not for now) subworkflows `prepare`, `extract`, `contacts`, `methylation`, `qc`
-- [ ] [nf] Restart from the published `run.bam`
 - [ ] [test] Stop with `stop_after_qc`, change `cells_min_reads` and a contact filter, resume: only final-output tasks rerun
 - [ ] [nf] (later) Split large input files into chunks, so alignment runs in parallel when a library is one large FASTQ pair: read from the original files via a gzip access-point index, no chunk files ([decision 0006](decisions/0006-chunked-alignment-input.md), proposed)
-- [ ] [nf] Installation: one container image per release, profiles, a tool check at startup, hich on PyPI, bioconda recipes ([decision 0008](decisions/0008-installation.md), proposed)
+- [ ] [nf] Installation: one container image per release, profiles, a tool check at startup, hich on PyPI, bioconda recipes ([decision 0008](decisions/0008-installation.md), proposed). Done: conda packages for hich and every tool it needs on the `bskubi` channel (`mamba create -n hich -c bskubi -c conda-forge -c bioconda hich`)
 - [ ] [test] `-stub-run` for every module in CI
-- [ ] [nf] The run after a reference build reruns every task: that run's tasks read the indexes
-  from `work/`, later runs from the reference cache, so the input paths and task hashes
-  differ. From the run after that, `-resume` reuses everything.
 
 ## 11. Planned analyses
 

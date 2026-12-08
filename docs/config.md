@@ -140,7 +140,8 @@ A bulk run needs no hook: each library is its one barcode.
 
 The params file is flat: one setting per line, named as in `main.nf`'s params block.
 Settings that belong together share a prefix (`conversion_`, `methylation_`,
-`contacts_`, `cells_`, …).
+`contacts_`, `cells_`, …). `nextflow_schema.json` lists the same settings with
+their allowed values and ranges, for launch forms such as Seqera Platform's.
 
 ### Required
 
@@ -168,7 +169,7 @@ cache for later runs (`workflows/reference.nf`):
 | the FASTA index | `<fasta>.fai` | always |
 | the alnbase index | `<fasta>.aref` | always |
 | minibwa's index | `<fasta>.l2b` and `<fasta>.mbw` (CtoT: `<fasta>.meth.mbw`, from `minibwa index --meth`) | when a sample-sheet row gives FASTQ |
-| the restriction fragments, binned | `<fasta>.<enzymes>.fragments.parquet` (`contacts_enzymes` sorted, joined by `+`, e.g. `hg38.fa.DpnII+HinfI.fragments.parquet`) | Hi-C with `contacts_enzymes` |
+| the restriction fragments, binned | `<fasta>.<enzymes>.digest.parquet` (`contacts_enzymes` sorted, joined by `+`, e.g. `hg38.fa.DpnII+HinfI.digest.parquet`) | Hi-C with `contacts_enzymes` |
 
 ```yaml
 reference_minibwa_index:               # another minibwa index prefix, e.g. a lab's shared one
@@ -295,6 +296,8 @@ methylation_trim_r2_5p:                # Unset ignores none.
 methylation_trim_r2_3p:
 methylation_max_ch_fraction: 0.5       # conversion filter (below); proposed; choose from qc/conversion.tsv
 methylation_min_ch_calls: 3            # proposed; a read with fewer CH calls is not judged
+methylation_fill_in:                   # bases dropped at each restriction cut site (fill-in, below);
+                                       # unset: each enzyme's 5' overhang; 0 keeps them
 
 # Contacts.
 contacts_min_mapq: 30                  # proposed; per pair, least(mapq1, mapq2)
@@ -306,9 +309,13 @@ contacts_cis_min_distance_outward: 1000     # -+ pairs
 contacts_cis_min_distance_same_strand: 0    # ++ and -- pairs
 contacts_enzymes: []                   # restriction digests only, e.g. [DpnII] or [DpnII, HinfI] (Arima):
                                        # removes cis pairs with both sides on one restriction fragment
+contacts_filter:                       # an SQL file of your own: a contact rule added to these, or
+                                       # replacing them (see Custom contact rule, below)
 
 # Both modalities.
 mask:                                  # BED of regions removed from both modalities (e.g. a blacklist)
+regions:                               # BED of the only regions kept in both modalities; unset keeps
+                                       # the whole reference
 chromosomes:                           # contigs kept in both modalities' final files, e.g. [chr1, chr2];
                                        # unset keeps every contig
 
@@ -319,6 +326,8 @@ cells_min_contacts:                    # UU contacts that are not duplicates
 cells_min_cg_calls:                    # CG calls
 cells_max_ch_level:                    # fraction of CH calls methylated (conversion)
 cells_barcodes:                        # a file of allowed barcodes, one per line
+pseudobulk: true                       # also the bulk outputs over all the cells together; false: only
+                                       # the per-cell outputs (see Pseudobulk, below)
 
 # Matrices.
 mcool_resolutions: [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000]
@@ -443,9 +452,7 @@ allocation on a cluster).
 
 ### Notes on the settings
 
-Duplicates are always removed, and matrices hold `UU` pairs only. Region
-include lists are not built: a mask of the complement, for example from
-`bedtools complement`, does the same.
+Duplicates are always removed, and matrices hold `UU` pairs only.
 
 **Restriction fragments.** `contacts_enzymes` takes enzyme names as
 `cooler digest` knows them (Biopython's names). hich digests the reference
@@ -453,6 +460,23 @@ once per enzyme and removes a cis pair whose two sides are on one fragment.
 Leave it unset for digests without restriction sites, such as Micro-C. The
 cis distance filter removes most of these pairs anyway; the fragment filter
 catches the ones longer than the distance minimums.
+
+**Fill-in.** Before ligation, most Hi-C protocols fill in the 5' overhang
+each enzyme leaves (Klenow, often with biotin-dCTP). Those bases are made in
+the tube, so their methylation calls report the nucleotides used (usually
+unmethylated, methylated with 5-methyl-dCTP), not the genome. For DpnII the
+junction reads `GATC|GATC`, and the C of the CpG it creates is a filled-in
+base on both strands. With `contacts_enzymes` set, a co-assay drops every
+call on `[cut, cut + overhang)` of each cut site, on both strands: 4 bases
+for DpnII and MboI, 3 for HinfI and DdeI, none for blunt cutters and 3'
+overhangs (NlaIII), which are not filled in. A site that was not cut loses
+those calls too, about 1.5% of positions for a 4-cutter. `methylation_fill_in`
+sets another width for every cut site, and 0 keeps them, for a protocol
+without fill-in. `qc/meth_cut_distance.tsv` shows the effect before any
+filter: methylation by distance from the nearest cut site, where filled-in
+bases show as a dip (or a rise) at 0 to the overhang. The aligner can push a
+junction a base or two into the duplicated site, so some filled-in bases land
+just outside the window; the table shows how many.
 
 **Contexts.** `methylation_contexts` sets what the outputs contain. CG is
 the default. The CH queries run whenever the conversion filter is on, even
@@ -489,6 +513,35 @@ regions to remove: contacts with either side in a region, and calls in a
 region, are filtered out. Columns after the
 third and comment lines are ignored; intervals may overlap.
 
+**Regions.** `regions` is a BED, read as the mask is, of the only regions
+kept: hich adds everything outside them to the mask, so a contact is kept only
+if both sides are in a region, and a call only if it is in one. A contig
+with no region is removed whole. With both set, what is kept is inside the
+regions and outside the mask.
+
+**Custom contact rule.** `contacts_filter` names an SQL file of your own,
+read after hich's contact filters (`sql/contacts_selected.sql`). It redefines
+the view `pairs_judged` from `pairs_judged_hich`: every stored contact, with
+the columns of `pairs/*.parquet`, and hich's verdict in `kept`. Every count in
+`qc/` and every matrix reads `pairs_judged`, so they follow the rule.
+[`assets/contacts_filter.sql`](../assets/contacts_filter.sql) is the default,
+which changes nothing, and the example to copy. To add a rule:
+
+```sql
+CREATE OR REPLACE VIEW pairs_judged AS
+SELECT * REPLACE (kept AND least(mapq1, mapq2) >= 40 AS kept)
+FROM pairs_judged_hich;
+```
+
+Setting `kept` outright, without `kept AND`, replaces hich's filters.
+
+**Pseudobulk.** A single-cell run also writes the bulk outputs over all its
+cells together: `run.mcool` and `run.hic`, and a `run.<context>.bedGraph` per
+context, beside the per-cell files. They are made as a bulk run's are, from the
+same settings (`mcool_resolutions`, `normalization`, `methylation_contexts`) and
+the same filters, from the cells in `qc/cells.tsv`; barcodes that are not cells
+are left out. `pseudobulk: false` writes only the per-cell outputs.
+
 **Resolutions.** Matrices use the 1–2–5 series. Bulk `.mcool` and `.hic` go
 from 1 kb to 5 Mb. `.scool` is coarser, from 50 kb to 1 Mb, with one file
 per resolution, because single cells have few contacts per bin.
@@ -509,9 +562,13 @@ which conversion each shows:
   G-depleted relative to C.
 - `mCtoT`: only methylated C is converted, so the overall composition barely moves. A
   converted CpG reads `TG` in a `CT` read and `CA` in a `GA` read, while unconverted DNA has
-  as many `TG` as `CA`: more than 1.1 `TG` per `CA` is a `CT` read, more than 1.1 `CA` per
-  `TG` a `GA` read. These margins come from simulated data and are to be checked on the
-  first real TAPS data.
+  as many `TG` as `CA`. The `TG` excess over `CA` counts converted CpGs and the `CG` left
+  counts unconverted ones, so `cpg_converted = (TG - CA) / (|TG - CA| + CG)` estimates the
+  fraction of CpGs converted: positive in a `CT` read, negative in a `GA` read. At least
+  0.3 is a `CT` read, at most -0.3 a `GA` read. Mammalian DNA, with 60-80% of CpGs
+  methylated, gives about ±0.7; a sample with under about a third methylated is `unclear`
+  and must declare its conversion. The threshold is set a priori for mammals and is to be
+  checked on the first real TAPS data.
 
 What hich does with it:
 
@@ -521,9 +578,9 @@ What hich does with it:
   run stops before alignment, gives the measured composition and asks for the conversion to
   be declared; that usually means `conversion_chemistry` is wrong, or the reads are not
   converted at all.
-- **Declared, CtoT**: on a mismatch, the run stops before any alignment, giving the
-  measured and expected composition. `--force` lets the run continue.
-- **Declared, mCtoT**: not checked, until the margins above are confirmed.
+- **Declared**: on a mismatch, the run stops before any alignment, giving the measured and
+  expected composition. `--force` lets the run continue. For `mCtoT`, a read that shows
+  neither conversion is `unclear`, not a mismatch: the run continues, and the table says so.
 
 Either way, the measured composition and what each read showed are written to
 `qc/<input>.conversion_check.tsv`. Declaring either of `conversion_r1` and `conversion_r2`
@@ -553,6 +610,25 @@ threshold.
 
 `-resume` needs the run's Nextflow work directory. Once it is cleaned up,
 a rerun starts over, so keep it until the settings are final.
+
+## What each final file records
+
+Each final file records the hich version and the settings that shaped it, as JSON with
+the keys `hich` (the version) and `settings`. The settings are the run's own (assay, mode,
+layout, reference, conversion, hook, mask, regions, chromosomes) and the file's: the contact
+settings for matrices, the methylation settings for methylation files, and the cell
+thresholds for per-cell files. Paths are recorded, not file contents.
+
+| File | Where |
+|---|---|
+| `.mcool` | cooler's `metadata` attribute of each resolution, under `hich`: `cooler info run.mcool::resolutions/10000` |
+| `.scool` | cooler's `metadata` attribute of the file and of each cell, under `hich` |
+| Amethyst `.h5` | the root attribute `hich` |
+| bedGraph | the first line, `#hich {...}`; bedGraphToBigWig, bedtools and IGV skip it |
+| `.hic` | nowhere: the format has no place for it. The `.mcool` beside it has the record |
+
+`qc/run_settings.json` holds every setting of the run, the version and what the run
+detected.
 
 ## Outputs the user manages
 
