@@ -2,7 +2,7 @@
 
 import argparse
 
-from . import __version__, cramref, edit, run, samplesheet, tag
+from . import __version__, cramref, edit, params, run, samplesheet, tag
 
 
 def main(argv=None):
@@ -12,6 +12,7 @@ def main(argv=None):
     edit.add_parser(subparsers)
     tag.add_parser(subparsers)
     samplesheet.add_parser(subparsers)
+    params.add_parser(subparsers)
     cramref.add_parser(subparsers)
     run.add_parser(subparsers)
     # Only `hich run` takes options it does not know: they are nextflow's.

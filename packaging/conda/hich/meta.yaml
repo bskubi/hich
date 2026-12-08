@@ -25,6 +25,7 @@ requirements:
     - python >=3.10
     - pysam
     - parse
+    - pyyaml                    # hich params
     - nextflow >=26.10
     - samtools >=1.21
     - seqtk
@@ -40,6 +41,7 @@ test:
   commands:
     - hich --version | grep {{ version }}
     - hich run -h
+    - hich params -h | grep snm3c-seq          # finds the installed example params files
     - test -f $PREFIX/share/hich/main.nf
     - test -f $PREFIX/share/hich/examples/quickstart/run.sh
 

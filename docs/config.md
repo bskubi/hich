@@ -179,6 +179,24 @@ The params file is YAML and flat: one setting per line, named as in `main.nf`'s 
 Settings that belong together share a prefix (`conversion_`, `methylation_`, `contacts_`,
 `cells_`, …).
 
+`hich params` writes one, starting from an example params file or from nothing, and checks
+every setting against `nextflow_schema.json`:
+
+```
+hich params [EXAMPLE] --input samples.tsv --reference genome.fa [--set KEY=VALUE ...] [-o params.yaml] [--force]
+```
+
+- `EXAMPLE` is one of `bulk-hic`, `micro-c`, `bulk-methylation`, `bulk-taps` and `snm3c-seq`
+  (`examples/params/`). Its comments are kept.
+- `--set` takes values as YAML: `--set cells_min_reads=5000 contacts_enzymes='[DpnII]'`.
+  `--set mask=` with no value comments the setting out.
+- A setting already in the example, or commented out there, is replaced on its own line.
+  Others are added at the end.
+- Files (`input`, `reference_fasta`, `mask`, …) are written as absolute paths, so the run can
+  start from any folder.
+- An unknown setting, a value of the wrong type or outside its allowed values, a file that
+  does not exist, or a required setting left unset stops it.
+
 ### Required
 
 ```yaml

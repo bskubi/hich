@@ -37,27 +37,38 @@ duplicate calls.
 
 ## 2. Write the params file
 
-The params file holds the run's settings. Start from the example closest to your protocol.
-They are installed in `$CONDA_PREFIX/share/hich/examples/params/`:
+```
+hich params bulk-methylation --input samples.tsv --reference ref/genome.fa -o params.yaml
+```
 
-| File | Library |
+The params file holds the run's settings. `hich params` writes it, starting from the example
+closest to your protocol, here `bulk-methylation`:
+
+| Example | Library |
 |---|---|
-| `bulk-hic.yaml` | bulk in situ Hi-C with a restriction digest |
-| `micro-c.yaml` | bulk Micro-C (no restriction sites) |
-| `bulk-methylation.yaml` | bulk WGBS or EM-seq |
-| `bulk-taps.yaml` | bulk TAPS |
-| `snm3c-seq.yaml` | single-cell Hi-C and methylation, one FASTQ pair per cell (plate-based) |
+| `bulk-hic` | bulk in situ Hi-C with a restriction digest |
+| `micro-c` | bulk Micro-C (no restriction sites) |
+| `bulk-methylation` | bulk WGBS or EM-seq |
+| `bulk-taps` | bulk TAPS |
+| `snm3c-seq` | single-cell Hi-C and methylation, one FASTQ pair per cell (plate-based) |
+
+Set any other setting with `--set`. For example, for single-cell data whose barcodes are one
+per input file:
 
 ```
-cp "$CONDA_PREFIX/share/hich/examples/params/bulk-methylation.yaml" params.yaml
+hich params snm3c-seq --input samples.tsv --reference ref/genome.fa \
+  --set hook=file pseudobulk=false -o params.yaml
 ```
 
-Then edit `params.yaml`:
+`hich params` checks every setting against hich's own list. A misspelled name, a value of the
+wrong type, a file that does not exist, or a required setting left unset stops it with a
+message, before any run starts.
 
-1. Set `input` to your sample sheet and `reference_fasta` to your FASTA.
-2. Check every commented line against your protocol. The examples are suggestions, not
+Then read `params.yaml`:
+
+1. Check every commented line against your protocol. The examples are suggestions, not
    presets.
-3. For single-cell data, set `hook`, which says where each read's cell barcode is. See
+2. For single-cell data, check `hook`, which says where each read's cell barcode is. See
    [Barcodes](config.md#barcodes).
 
 Leave the other settings at their defaults for a first run. The [settings

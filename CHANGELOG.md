@@ -56,6 +56,11 @@
 
 ### Added (2026-12-08)
 
+- `hich params`: writes a params file from an example (`bulk-hic`, `micro-c`,
+  `bulk-methylation`, `bulk-taps`, `snm3c-seq`) or from nothing, with `--input`,
+  `--reference` and `--set KEY=VALUE`, and checks every setting against
+  `nextflow_schema.json`: names, types, allowed values, limits, that files exist, and the
+  required settings. Files are written as absolute paths. PyYAML is a dependency.
 - A documentation website built with MkDocs (`mkdocs.yml`, `.readthedocs.yaml` for Read the
   Docs), arranged as a tutorial (`quick-start.md`), how-to guides (`run-your-data.md`,
   `resources.md`, `choose-thresholds.md`, `cram-reference.md`), reference (`config.md`, and
