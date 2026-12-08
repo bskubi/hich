@@ -51,8 +51,35 @@ Measured in `hich_planning/` (2026-11-17), against hich's settings at the time:
   - Co-assay: calls 92.71% against 90.82%, wrong 14 against 10. Contacts in the .mcool: 11,695
     against 5,819 (not investigated; likely bsbolt has no `-5`, so the primary piece is often the 3' one and the pair's
     MAPQ falls below the filter).
-  - bsbolt CPU 11.8 s (methylation) and 17.8 s (co-assay), 8 threads; minibwa's earlier figures
-    above are 2.0 s and 6.6 s.
+  - Speed: see the table below.
+- **Against bwa-mem3 0.18.0** (2026-12-08; Fulcrum Genomics' bwa-mem2 fork with `--meth` and
+  `--meth=taps`; the same harness, plus two TAPS simulations made the same way; bwa-mem3 BAMs
+  given to hich, which reads them without changes). Calls correct (% of truth) / wrong,
+  minibwa against bwa-mem3:
+  - bisulfite methylation (`--meth -5`): 94.93% / 13 against 94.94% / 20;
+  - bisulfite co-assay (`--meth --hic`): 92.71% / 14 against 91.68% / 11; contacts in the
+    .mcool 11,695 against 11,670; wrong contacts at MAPQ >= 30 436 against 291;
+  - TAPS methylation (minibwa without `--meth`, as hich runs it; bwa-mem3 `--meth=taps -5`):
+    94.54% / 3 against 94.87% / 8;
+  - TAPS co-assay (`--meth=taps --hic`): 91.81% / 16 against 91.49% / 7; contacts 11,321
+    against 11,584; wrong contacts 436 against 291.
+- **Speed** (2026-12-08; 200k read pairs, 8 threads on 8 cores, best of 3, aligner only, SAM to
+  `/dev/null`; the machine was shared, so +-10-20%). Wall s / CPU s / peak MB:
+
+  | | minibwa | bwa-mem3 | bsbolt | bwameth |
+  |---|---|---|---|---|
+  | bisulfite methylation | 2.8 / 13 / 440 | 3.7 / 24 / 876 | 18.5 / 102 / 616 | 21.1 / 110 / 721 |
+  | bisulfite co-assay | 6.3 / 41 / 516 | 4.0 / 25 / 938 | 23.9 / 129 / 738 | 24.9 / 136 / 854 |
+  | TAPS methylation | 5.0 / 31 / 483 | 3.7 / 23 / 904 | | |
+  | TAPS co-assay | 6.9 / 46 / 536 | 3.8 / 24 / 942 | | |
+
+  bsbolt and bwameth were timed in an earlier round of the same benchmark; bsbolt wrote its
+  own BAM. bwameth 0.2.10 reads an option starting with a digit (`-5M`) as a FASTQ path;
+  `-M5` works.
+- **Index size** on the 41.7 Mb reference: bwa-mem3 `index --meth` 418 MB (6.5 bytes per base
+  for the converted index, which methylation alignment loads, plus 3.3 for the plain one);
+  minibwa's `.meth.mbw` 167 MB (4 bytes per base). Scaled to hg38 that is roughly 20 GB
+  against 12.5 GB for a methylation index (not measured on hg38).
 
 minibwa supports directional bisulfite libraries only, as bwameth does.
 

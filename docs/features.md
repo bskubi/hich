@@ -112,6 +112,9 @@ Per input file, as written (no parser needed):
 - [ ] [nf] Installation: one container image per release, profiles, a tool check at startup, hich on PyPI, bioconda recipes ([decision 0008](decisions/0008-installation.md), proposed). Done: conda packages for hich and every tool it needs on the `bskubi` channel (`mamba create -n hich -c bskubi -c conda-forge -c bioconda hich`)
 - [ ] [test] `-stub-run` for every module in CI
 
+- [ ] [nf] Every run warns `Type checking found 11 error(s)`: Nextflow 26.10.2's checker rejects `task.memory` passed to `aggRun(cpus, memory: MemoryUnit)` in `modules/local/common.nf` ("MemoryUnit is not compatible with MemoryUnit", in `.nextflow.log`). Harmless, and `nextflow lint` passes, but a new user sees it on the first run
+- [ ] [docs] Publish the documentation site on hich's existing Read the Docs project, replacing the old version's docs: push, check the project builds `main` from `.readthedocs.yaml` (MkDocs), hide the old versions, then link the site from the README and the conda package's `doc_url`
+
 ## 11. Planned analyses
 
 - [ ] Distance decay by orientation, methylation correlation over distance (also by same vs

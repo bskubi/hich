@@ -526,12 +526,14 @@ def check_methylation_outputs(con, results, params, single_cell, per_cell, bulk_
             WITH want AS (SELECT chrom, {site} AS start, 100.0 * count(*) FILTER (WHERE call) / count(*) AS pct
                           FROM kept_calls WHERE name LIKE '{like}' {cells_only} GROUP BY ALL),
                  got AS (SELECT column0 AS chrom, column1 AS start, column3 AS pct
-                         FROM read_csv('{results}/methylation/run.{ctx}.bedGraph', delim='\t', header=false))
+                         FROM read_csv('{results}/methylation/run.{ctx}.bedGraph', delim='\t', header=false, types={{'column3': 'DOUBLE'}}))
             SELECT (SELECT count(*) FROM want), (SELECT count(*) FROM got),
                    (SELECT count(*) FROM want w FULL JOIN got g USING (chrom, start)
+                    WHERE w.pct IS NULL OR g.pct IS NULL OR abs(w.pct - g.pct) > 0.01),
+                   (SELECT list((chrom, start, round(w.pct, 2), round(g.pct, 2)))[:3] FROM want w FULL JOIN got g USING (chrom, start)
                     WHERE w.pct IS NULL OR g.pct IS NULL OR abs(w.pct - g.pct) > 0.01)""")
         report(f"bedGraph {ctx}: sites and levels" + (" (pseudobulk of the cells)" if single_cell else ""), diff[2] == 0,
-               f"{diff[1]} sites written, {diff[0]} expected, {diff[2]} differ")
+               f"{diff[1]} sites written, {diff[0]} expected, {diff[2]} differ" + (f"; e.g. (chrom, start, expected, written) {diff[3]}" if diff[2] else ""))
 
 
 def check_fill_in(con, results, truth, params):

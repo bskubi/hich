@@ -2,7 +2,7 @@
 
 Starting points for common library types. Copy one, set `input` and `reference_fasta`, and
 check every commented line against your protocol: hich never infers settings from a
-protocol's name, so these are suggestions, not presets. docs/config.md explains every setting.
+protocol's name, so these are suggestions, not presets. The [settings reference](../../docs/config.md) explains every setting.
 
 | File | Library |
 |---|---|

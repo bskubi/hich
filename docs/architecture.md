@@ -7,10 +7,10 @@ single-cell libraries, single-end and paired-end reads, and FASTQ, BAM or CRAM
 input.
 
 This document describes the target design. The build list is in
-[`features.md`](features.md), and every user-facing setting is in
+[`features.md`](https://github.com/bskubi/hich/blob/main/docs/features.md), and every user-facing setting is in
 [`config.md`](config.md). The earlier design, with its TileDB store, its
 parallel `pairtools parse` engine and its figures, is kept for reference in
-[`archive/v1-shard-redesign/`](archive/v1-shard-redesign/).
+[`archive/v1-shard-redesign/`](https://github.com/bskubi/hich/tree/main/docs/archive/v1-shard-redesign).
 
 ## Scope
 
@@ -686,7 +686,7 @@ by `hictk balance` with `--mode cis`. That gives per-chromosome weights named
 genome-wide mode names them `GW_SCALE` instead. `.scool` is not normalised.
 
 Each final file records the hich version and the settings that shaped it
-(`bin/record_settings.py`; where, in [config.md](config.md#what-each-final-file-records)).
+(`bin/record_settings.py`; where, in [Outputs](outputs.md#what-each-final-file-records)).
 Only the settings that shape a file are in its record, so a change to another
 setting does not rerun the task that writes it. `.hic` has no place for a record.
 

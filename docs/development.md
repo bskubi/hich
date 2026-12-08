@@ -101,3 +101,18 @@ and CRAM files it writes itself: `--pattern` matching and pairing, the missing-l
 error, and BAM/CRAM checks against a FASTA.
 `python -m pytest tests/test_cramref.py` tests `hich cram-reference` with a local checksum
 store in place of the EBI registry (no network).
+
+## Documentation
+
+The documentation website is built from `docs/` with MkDocs. `mkdocs.yml` sets its pages and
+navigation, and Read the Docs builds it as `.readthedocs.yaml` says.
+
+```
+pip install -r docs/requirements.txt
+mkdocs serve                # a live preview at http://127.0.0.1:8000
+mkdocs build --strict       # fails on a broken link or anchor
+```
+
+Pages kept in `docs/` but not on the site (`features.md`, `planned-analyses.md`, `headway/`,
+`archive/`) are listed in `exclude_docs`. Link to them, and to files outside `docs/`, by their
+GitHub URL, so the links work on the site too.

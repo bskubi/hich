@@ -59,10 +59,10 @@ in the linked section. A future record may revisit any of them.
 | One condition per pipeline run | [architecture: Ground rules](../architecture.md#ground-rules) |
 | As little new code as possible: existing tools, then SQL files, then small Python tools | [architecture: Code principles](../architecture.md#code-principles) |
 | Duplicates marked once on the BAM, shared by both modalities; never `pairtools dedup` | [architecture: Ground rules](../architecture.md#ground-rules) |
-| Shard before editing and duplicate marking; a shard keeps duplicates and cells together (**revisited in [0001](0001-alignment-and-bam-prep.md)**: no sharding step) | [architecture: Sharding](../architecture.md#sharding) |
-| Shard key: barcode for single-cell; `XK` contig-and-binned-position tag for bulk (**revisited in [0001](0001-alignment-and-bam-prep.md)**) | [architecture: Sharding](../architecture.md#sharding) |
+| Shard before editing and duplicate marking; a shard keeps duplicates and cells together (**revisited in [0001](0001-alignment-and-bam-prep.md)**: no sharding step) | [decision 0001](0001-alignment-and-bam-prep.md): no sharding step |
+| Shard key: barcode for single-cell; `XK` contig-and-binned-position tag for bulk (**revisited in [0001](0001-alignment-and-bam-prep.md)**) | [decision 0001](0001-alignment-and-bam-prep.md): no sharding step |
 | User record hook runs per shard; receives the record stream and each record's source file (**revisited in [0001](0001-alignment-and-bam-prep.md)**: runs per input file) | [architecture: The record hook](../architecture.md#the-record-hook-hich-edit) |
-| Mate overlap with `alnbase overlap --contained flag --keep r1`, before duplicate marking | [architecture: Overlap masking](../architecture.md#overlap-masking-and-duplicate-marking) |
+| Mate overlap with `alnbase overlap --contained flag --keep r1`, before duplicate marking | [architecture: Overlap masking](../architecture.md#overlap-masking) |
 | One alnbase query run per shard for both modalities; pairtools not used | [architecture: Extraction](../architecture.md#extraction) |
 | Contacts: paired-end from each mate's primary alignment; single-end from consecutive alignments | [architecture: Contact extraction](../architecture.md#contact-extraction) |
 | Single-end Hi-C judges every alignment of a read by the read's primary MAPQ; methylation uses each record's own MAPQ | [architecture: Contact extraction](../architecture.md#contact-extraction) |

@@ -1,0 +1,71 @@
+site_name: hich
+site_description: Hi-C, DNA methylation and co-assays, bulk and single-cell, from reads to matrices and tracks
+repo_url: https://github.com/bskubi/hich
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+# Working notes kept in docs/ but not part of the site.
+exclude_docs: |
+  features.md
+  planned-analyses.md
+  headway/
+  archive/
+  .obsidian/
+
+nav:
+  - Home: index.md
+  - Tutorial:
+      - Quick start: quick-start.md
+  - How-to guides:
+      - Run your own data: run-your-data.md
+      - Set CPUs and memory: resources.md
+      - Choose thresholds from the QC tables: choose-thresholds.md
+      - Use CRAMs without their FASTA: cram-reference.md
+  - Reference:
+      - Settings: config.md
+      - Outputs: outputs.md
+  - Explanation:
+      - Architecture: architecture.md
+      - Decisions:
+          - decisions/README.md
+          - decisions/0001-alignment-and-bam-prep.md
+          - decisions/0002-test-datasets.md
+          - decisions/0003-mate-overlap.md
+          - decisions/0004-query-engine-and-hit-layout.md
+          - decisions/0005-qc-tables-cells-and-mask.md
+          - decisions/0006-chunked-alignment-input.md
+          - decisions/0007-minibwa.md
+          - decisions/0008-installation.md
+  - Development: development.md
+  - Changelog: https://github.com/bskubi/hich/blob/main/CHANGELOG.md
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/brightness-4, name: Light mode}
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+
+validation:
+  omitted_files: warn
+  absolute_links: info
+  unrecognized_links: warn
+  anchors: warn

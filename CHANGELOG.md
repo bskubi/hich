@@ -54,6 +54,18 @@
   depending on every tool a run calls (hictk, minibwa, alnbase and alnbase-agg from
   `bskubi`): `mamba create -n hich -c bskubi -c conda-forge -c bioconda hich`.
 
+### Added (2026-12-08)
+
+- A documentation website built with MkDocs (`mkdocs.yml`, `.readthedocs.yaml` for Read the
+  Docs), arranged as a tutorial (`quick-start.md`), how-to guides (`run-your-data.md`,
+  `resources.md`, `choose-thresholds.md`, `cram-reference.md`), reference (`config.md`, and
+  the new `outputs.md`, every output file and its columns) and explanation (architecture,
+  decisions). `config.md` keeps every setting; its resources, CRAM-reference and outputs
+  sections moved to their own pages. The README is a short front page.
+- `tests/check.py`: the complexity check reads the summary's empty columns (a library with no
+  duplicates) as numbers, the bedGraph check reads levels as decimals (it read 33.33 as 33
+  when the sampled rows were whole numbers), and a bedGraph difference prints examples.
+
 ### Changed (2026-12-08)
 
 - hich's conda packages (hich, hictk, minibwa, alnbase, alnbase-agg) are on the `bskubi`
