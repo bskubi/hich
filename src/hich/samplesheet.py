@@ -18,8 +18,10 @@ syntax of Python's `parse` library (str.format in reverse), matched against each
 - {} matches anything and is not kept. Any other {field} becomes a sheet column, which the
   hook sees in ctx.row. {lane:d} matches digits only.
 - Fields match as little as they can, up to the text that follows them, and the pattern
-  must match the whole name. With a `/` in it, it matches the path below the folder given
-  ('{plate}/{well}_R{read}.fq.gz').
+  must match the whole name. With `/` in it, it matches as many of the path's last parts:
+  '{plate}/{well}_R{read}.fq.gz' matches the file name and its folder's name, wherever the
+  file is and whichever folder was given. So fields can come from folder names, as in
+  'hich samplesheet runs/*/ --pattern '{run}-{}/{name}.fastq.gz' --library '{run}_{name}'.
 - Index reads (I1, I2) are skipped. A FASTQ the pattern does not match stops it, unless
   --skip-unmatched.
 
@@ -132,7 +134,7 @@ def read_token(path):
 # ---- the pattern ----------------------------------------------------------------------------
 
 class Pattern:
-    """A `parse` pattern over file names (or paths below the folder given, if it has a `/`)."""
+    """A `parse` pattern over file names, or over a path's last parts if it has a `/`."""
 
     def __init__(self, text):
         import parse
@@ -142,14 +144,17 @@ class Pattern:
         except (ValueError, KeyError) as e:
             raise SheetError(f"--pattern {text!r} is not a valid pattern: {e}")
         self.fields = list(dict.fromkeys(self.compiled.named_fields))
-        self.paths = "/" in text
+        self.parts = text.count("/") + 1     # how many of a path's last parts it matches
         clash = [f for f in self.fields if f in COLUMNS[1:]]
         if clash:
             raise SheetError(f"--pattern field {{{clash[0]}}} is a reserved hich column; rename it")
 
     def match(self, root: Path, path: Path) -> tuple[dict[str, str], tuple[str, ...]] | None:
         """(fields as strings, fixed parts) or None."""
-        target = path.relative_to(root).as_posix() if self.paths else path.name
+        parts = path.absolute().parts
+        if len(parts) < self.parts:
+            return None
+        target = "/".join(parts[-self.parts:])
         r = self.compiled.parse(target)
         if r is None:
             return None
@@ -250,7 +255,7 @@ def pair_fastq(files, pattern, skip_unmatched):
                 continue
             fields, fixed = m
             read = read_number(fields.pop("read"), f) if "read" in fields else None
-            where = root if pattern.paths else f.parent
+            where = f.absolute().parents[pattern.parts - 1]   # the folder above the matched parts
             key = (where, tuple(sorted(fields.items())), fixed)
         slot = by_key[key]
         if read in slot:

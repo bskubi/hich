@@ -76,6 +76,25 @@ def test_mates_in_different_folders(tmp_path):
     assert [(r["fastq1"].parent.name, r["fastq2"].parent.name) for r in rows] == [("R1", "R2")]
 
 
+def test_fields_from_folder_names_given_folders(tmp_path):
+    # Each run folder is given; the pattern reads the run from the folder's name, and every
+    # file is its own library.
+    runs = [tmp_path / "451697-20261130_2136", tmp_path / "452369-20261201_1107"]
+    for run in runs:
+        fastq(run / "MS8A_MP.Z0001.fastq.gz")
+    fastq(runs[0] / "MS8A_MP.Z0002.fastq.gz")
+    rows, _ = sample_sheet(runs, pattern="{run}-{}/{name}.fastq.gz", library="{run}_{name}")
+    assert sorted(r["library"] for r in rows) == [
+        "451697_MS8A_MP.Z0001", "451697_MS8A_MP.Z0002", "452369_MS8A_MP.Z0001"]
+    assert all("fastq2" not in r for r in rows)
+
+
+def test_a_path_pattern_matches_the_last_parts_at_any_depth(tmp_path):
+    rows, _ = rows_of(tmp_path, "batch1/p1/A01_R1.fq.gz", "batch1/p1/A01_R2.fq.gz",
+                      pattern="{plate}/{well}_R{read}.fq.gz", library="{plate}_{well}")
+    assert [(r["library"], r["fastq2"].name) for r in rows] == [("p1_A01", "A01_R2.fq.gz")]
+
+
 def test_without_a_slash_mates_pair_within_a_folder(tmp_path):
     fastq(tmp_path / "run1" / "x_R1.fastq.gz")
     fastq(tmp_path / "run2" / "x_R2.fastq.gz")

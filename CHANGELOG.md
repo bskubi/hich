@@ -68,6 +68,11 @@
 
 ### Changed (2026-12-08)
 
+- `hich samplesheet`: a pattern with `/` matches the last parts of each file's path, as many
+  as it has, wherever the file is and whichever folders are given. Fields can come from
+  folder names when the folders are listed or globbed, e.g. `demultiplex/45*/` with
+  `--pattern '{run}-{}/{name}.fastq.gz' --library '{run}_{name}'`. It used to match the
+  path below the folder given.
 - DuckDB 2.0 support. DuckDB 2.0 binds a macro's body when the macro is created, and could
   not bind `fragment()` in `sql/contacts_selected.sql`, so every Hi-C run failed in
   `FILTERED` with "Unimplemented type for min/max aggregate". Its parameters are now typed.

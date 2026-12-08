@@ -114,6 +114,7 @@ says why, and suggests a pattern from the first file's name.
 --pattern '{library}_S{}_L{lane}_R{read}_001.fastq.gz'                  # Illumina (bcl2fastq, BCL Convert)
 --pattern '{library}_{read}.fq.gz'                                      # SRR123_1.fq.gz
 --pattern '{plate}/{well}_R{read}.fq.gz' --library '{plate}_{well}'     # one library per well
+--pattern '{run}-{}/{name}.fastq.gz' --library '{run}_{name}'          # one library per file, run from the folder
 --library lib1                                                          # one library for every file
 ```
 
@@ -128,8 +129,19 @@ says why, and suggests a pattern from the first file's name.
   `ctx.row`. `{lane:d}` matches digits only.
 - Fields match as little as they can, up to the text that follows them. The pattern must
   match the whole file name, and `{library}` may hold `_`.
-- With a `/`, the pattern matches the path below the folder given.
-  `'R{read}/{library}.fq.gz'` pairs mates kept in `R1/` and `R2/`.
+- With a `/`, the pattern matches as many of the path's last parts: one `/` matches the file
+  name and its folder's name. That holds wherever the file is and whichever folders you
+  give, so fields can come from folder names. `'R{read}/{library}.fq.gz'` pairs mates kept
+  in `R1/` and `R2/`. Mates pair within the folder above the parts the pattern matches.
+- To give several folders, list them or use a shell glob. For example, for run folders such
+  as `451697-20261130_2136/` holding one FASTQ per well:
+
+    ```
+    hich samplesheet demultiplex/45*/ --pattern '{run}-{}/{name}.fastq.gz' --library '{run}_{name}'
+    ```
+
+    Each file is then its own library, named after its run and file, for example
+    `451697_MS8A_MP.Z0001`.
 - Index reads (`I1`, `I2`) are skipped. A FASTQ the pattern does not match stops
   `hich samplesheet`, unless you pass `--skip-unmatched`.
 - Without `--pattern`, `--library NAME` gives every file one library. FASTQ whose names
