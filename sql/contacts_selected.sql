@@ -49,8 +49,10 @@
 -- fragment_bins.sql (DIGEST): per 1 kb bin, its fragment starts and the last start before it.
 CREATE OR REPLACE TABLE fragment_bins AS SELECT * FROM read_parquet(getvariable('fragments'));
 
--- The start of the fragment holding a 0-based position.
-CREATE OR REPLACE MACRO fragment(starts, before, pos0) AS
+-- The start of the fragment holding a 0-based position. The parameters are typed because
+-- DuckDB 2.0 binds a macro's body when it is created, and cannot bind list_max over a list
+-- of unknown type.
+CREATE OR REPLACE MACRO fragment(starts BIGINT[], before BIGINT, pos0 BIGINT) AS
   coalesce(list_max(list_filter(starts, lambda x: x <= pos0)), before);
 
 CREATE OR REPLACE VIEW pairs_judged_hich AS

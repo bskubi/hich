@@ -1,7 +1,7 @@
 """Simulate reads for one hich test dataset, and write the answers hich should give.
 
     python tests/sim/simulate.py reference OUT_DIR
-    python tests/sim/simulate.py reads REFERENCE_FASTA OUT_DIR --layout paired --chemistry CtoT ...
+    python tests/sim/simulate.py reads REFERENCE_FASTA OUT_DIR --endedness paired --chemistry CtoT ...
 
 Everything is built from molecules, so the truth is known by construction. A molecule is an
 ordered list of fragments; each fragment is a stretch of one strand of the reference (or, for
@@ -294,7 +294,7 @@ def main_reads(args):
     for lib in libraries:
         for lane in range(args.lanes):
             names = [f"{lib}_L{lane + 1}_R1.fastq.gz"]
-            if args.layout == "paired":
+            if args.endedness == "paired":
                 names.append(f"{lib}_L{lane + 1}_R2.fastq.gz")
             lanes[(lib, lane)] = [gzip.open(out / n, "wt", compresslevel=1) for n in names]
 
@@ -314,7 +314,7 @@ def main_reads(args):
                 failure = sim.rng.random() < args.conversion_failure and args.chemistry != "none"
                 seq, sites = convert(sim, f"{lib}:{cell}", frags, failure)
                 M = len(seq)
-                if args.layout == "paired" and M < L:
+                if args.endedness == "paired" and M < L:
                     continue
                 junctions = []
                 pos = 0
@@ -325,7 +325,7 @@ def main_reads(args):
                          ("M" if f.contig is not None else "N") for i, f in enumerate(frags)]
 
                 # Contacts, the same for every copy of the molecule.
-                if args.layout == "paired":
+                if args.endedness == "paired":
                     # Read 1 starts at the molecule's 5' end, read 2 at its 3' end.
                     a, b = frags[0].end5(), frags[-1].end3_flipped()
                     ta, tb = mtype[0], mtype[-1]
@@ -335,7 +335,7 @@ def main_reads(args):
                 else:
                     rows = [(i + 1, frags[i].end5(), frags[i + 1].end3_flipped(), mtype[i], mtype[i + 1], True)
                             for i in range(len(frags) - 1)]
-                if args.layout == "single" and mtype[0] in "UM":
+                if args.endedness == "single" and mtype[0] in "UM":
                     # Single-end: every alignment of a read is judged by the MAPQ of its primary,
                     # the 5'-most piece (minibwa -5), so the first fragment decides for all.
                     mtype = [mtype[0] if t != "N" else "N" for t in mtype]
@@ -352,7 +352,7 @@ def main_reads(args):
                     lane = sim.rng.randrange(args.lanes)
                     files = lanes[(lib, lane)]
                     qual = "I" * L
-                    if args.layout == "paired":
+                    if args.endedness == "paired":
                         r1, r2 = seq[:L], revcomp(seq[M - L:])
                         if args.orientation == "pbat":
                             r1, r2 = r2, r1
@@ -372,7 +372,7 @@ def main_reads(args):
                         # `offset`: the call's position in the read, from its 5' end. `piece`:
                         # how many bases of this fragment the read covers.
                         base = f"{name}\t{{mate}}\t{contig}\t{p}\t{strand}\t{ctx}\t{call}"
-                        if args.layout == "paired":
+                        if args.endedness == "paired":
                             in_r1, in_r2 = idx < L, idx >= M - L
                             contained = M <= L
                             if in_r1:
@@ -398,7 +398,7 @@ def main():
     s = sub.add_parser("reads")
     s.add_argument("reference")
     s.add_argument("out")
-    s.add_argument("--layout", choices=["paired", "single"], default="paired")
+    s.add_argument("--endedness", choices=["paired", "single"], default="paired")
     s.add_argument("--chemistry", choices=["none", "CtoT", "mCtoT"], default="CtoT")
     s.add_argument("--orientation", choices=["directional", "pbat"], default="directional")
     s.add_argument("--hic", action="store_true", help="chimeric molecules (Hi-C); otherwise linear")

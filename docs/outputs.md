@@ -149,7 +149,7 @@ These are written once per input file, named `<library>_<row>`:
 ### run_settings.json
 
 `qc/run_settings.json` holds every setting of the run, defaults included, the hich version,
-and what the run detected: the layout, the conversion, and where each reference file came
+and what the run detected: the endedness, the conversion, and where each reference file came
 from.
 
 ## Stored tables
@@ -173,7 +173,7 @@ you can delete them once the run is complete. hich never deletes them itself.
 ## What each final file records
 
 Each final file records the hich version and the settings that shaped it, as JSON with the
-keys `hich` (the version) and `settings`. The settings are the run's own (assay, mode, layout,
+keys `hich` (the version) and `settings`. The settings are the run's own (assay, mode, endedness,
 reference, conversion, hook, mask, regions, chromosomes) and the file's:
 
 - the contact settings, for matrices;

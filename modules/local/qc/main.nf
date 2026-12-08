@@ -10,7 +10,7 @@ include { Partition } from '../types'
 
 record QcSettings {
     hic: Boolean
-    layout: String
+    endedness: String
 }
 
 process QC {
@@ -32,7 +32,7 @@ process QC {
     def agg = aggRun(task.cpus, task.memory)
     def contacts = settings.hic ? "${agg} sql/qc_pairs.sql -s pairs=${part.pairs} -s out=${part.id}" : ''
     """
-    ${agg} sql/qc_hits.sql -s hits=${part.hits} -s layout=${settings.layout} \\
+    ${agg} sql/qc_hits.sql -s hits=${part.hits} -s endedness=${settings.endedness} \\
       -s fragments=${fragments} -s out=${part.id}
     ${contacts}
     """

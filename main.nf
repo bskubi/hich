@@ -9,7 +9,7 @@ nextflow.enable.types = true
 
 include { Sample ; Partition                         } from './modules/local/types'
 include { oneOf ; sqlArgs ; readSampleSheet          } from './workflows/inputs'
-include { sheetLayout ; hookFile ; conversionProblem } from './workflows/inputs'
+include { sheetEndedness ; hookFile ; conversionProblem } from './workflows/inputs'
 include { declaredConversion ; runSummary            } from './workflows/inputs'
 include { opposite                                   } from './workflows/inputs'
 include { byName                                     } from './modules/local/common'
@@ -47,8 +47,8 @@ params {
     /** `bulk` or `single_cell`. */
     mode: String
 
-    /** `paired` or `single`; one layout per run, never mixed. Unset: what the sample sheet's FASTQ rows show. */
-    layout: String?
+    /** `paired` or `single`-end reads; a run is all one or the other. Unset: what the sample sheet's FASTQ rows show. */
+    endedness: String?
 
     // ---- reference: the FASTA; hich finds or builds the rest -------------------------------
 
@@ -237,18 +237,18 @@ workflow {
     // ---- settings --------------------------------------------------------------------
     def assay  = oneOf('assay', params.assay, ['hic', 'methylation', 'hic+methylation'])
     def mode   = oneOf('mode', params.mode, ['bulk', 'single_cell'])
-    def layout = params.layout ? oneOf('layout', params.layout, ['paired', 'single']) : sheetLayout(params.input)
+    def endedness = params.endedness ? oneOf('endedness', params.endedness, ['paired', 'single']) : sheetEndedness(params.input)
     def hic  = assay.contains('hic')
     def meth = assay.contains('methylation')
     def single_cell = mode == 'single_cell'
     // The conversion as declared; which read is CT may be left to the conversion check.
-    def conversion = declaredConversion(meth, layout, params.conversion_chemistry,
+    def conversion = declaredConversion(meth, endedness, params.conversion_chemistry,
         params.conversion_r1, params.conversion_r2)
     def chemistry = conversion.chemistry
 
-    def samples = readSampleSheet(params.input, layout)
+    def samples = readSampleSheet(params.input, endedness)
     def interleaved = samples.any { s -> s.interleaved }
-    def problem = conversion.r1 ? conversionProblem(conversion.r1, layout, hic, interleaved) : null
+    def problem = conversion.r1 ? conversionProblem(conversion.r1, endedness, hic, interleaved) : null
     if (problem)
         error problem
     if (single_cell && !params.hook)
@@ -310,7 +310,7 @@ workflow {
             fragments = cached.map { _c -> file("${prefix}${fragmentsSuffix(enzymes)}") }
     }
 
-    log.info runSummary(assay, mode, layout, params.layout != null, samples, conversion, fasta,
+    log.info runSummary(assay, mode, endedness, params.endedness != null, samples, conversion, fasta,
         ref.from_cache, ref.building, ref.cache_dir, caching, params.hook, params.cells_min_reads,
         "${workflow.outputDir}")
     // The SQL files one by one, not the directory: Nextflow notices an edited file, but not
@@ -323,7 +323,7 @@ workflow {
     def r1 = channel.value(conversion.r1)
     if (meth) {
         def checked = CONVERSION_CHECK(sample_ch, fasta, fai, record(
-            chemistry: chemistry, r1: conversion.r1, r2: conversion.r2, layout: layout,
+            chemistry: chemistry, r1: conversion.r1, r2: conversion.r2, endedness: endedness,
             force: params.force))
         qc_files = qc_files.mix(checked.map { c -> c.tsv })
         if (conversion.r1) {
@@ -337,7 +337,7 @@ workflow {
                     error "hich: the input files show different conversions (read 1: ${shown}); declare conversion_r1 in the params file, or run them separately. See qc/*.conversion_check.tsv."
                 def detected = shown.toList()[0]
                 log.info "hich: the reads show conversion_r1 = ${detected}."
-                def detected_problem = conversionProblem(detected, layout, hic, interleaved)
+                def detected_problem = conversionProblem(detected, endedness, hic, interleaved)
                 if (detected_problem)
                     error detected_problem
                 detected
@@ -353,16 +353,16 @@ workflow {
               output_dir: workflow.outputDir, nextflow: "${nextflow.version}"],
         settings: params,
         resolved: [
-            layout: layout, layout_from: params.layout ? 'params' : 'sample sheet',
+            endedness: endedness, endedness_from: params.endedness ? 'params' : 'sample sheet',
             conversion_r1: found ?: null,
-            conversion_r2: found && layout == 'paired' ? opposite(found) : null,
+            conversion_r2: found && endedness == 'paired' ? opposite(found) : null,
             conversion_from: !meth ? null : conversion.r1 ? 'params' : 'reads',
             reference: ref.sources, hook: hook,
             input_files: samples.size(), libraries: libraries]]) })
     qc_files = qc_files.mix(settings_file)
 
     def prepped = PREP_FILE(sample_ch, fasta, fai, index_files, hook, r1.map { found -> record(
-        hic: hic, chemistry: chemistry, r1: found, layout: layout, index: index_name) as PrepFileSettings })
+        hic: hic, chemistry: chemistry, r1: found, endedness: endedness, index: index_name) as PrepFileSettings })
     qc_files = qc_files.mix(prepped.flatMap { p -> [p.hook_stats, p.overlap_stats].findAll { f -> f != null } })
 
     // ---- stage 2: per run ------------------------------------------------------------
@@ -402,7 +402,7 @@ workflow {
         min_ch_calls: params.methylation_min_ch_calls,
         trim_r1_5p: params.methylation_trim_r1_5p, trim_r1_3p: params.methylation_trim_r1_3p,
         trim_r2_5p: params.methylation_trim_r2_5p, trim_r2_3p: params.methylation_trim_r2_3p,
-        single_end: layout == 'single' ? true : null,
+        single_end: endedness == 'single' ? true : null,
         fill_in: params.methylation_fill_in,
         chromosomes: params.chromosomes])
     def contacts_filter = params.contacts_filter ?: file("${projectDir}/assets/contacts_filter.sql")
@@ -418,7 +418,7 @@ workflow {
     // What each final file records about how it was made: the hich version and the settings
     // that shape that file, so a change to another setting does not rerun its task.
     def version = workflow.manifest.version
-    def shared = ['assay', 'mode', 'layout', 'reference_fasta', 'conversion_', 'hook', 'mask', 'regions', 'chromosomes']
+    def shared = ['assay', 'mode', 'endedness', 'reference_fasta', 'conversion_', 'hook', 'mask', 'regions', 'chromosomes']
     def cell_keys = single_cell ? ['cells_', 'pseudobulk'] : []
     def mcool_record = RunSettings.provenance(version, params, shared + cell_keys + ['contacts_', 'mcool_resolutions', 'normalization'])
     def scool_record = RunSettings.provenance(version, params, shared + ['contacts_', 'cells_', 'scool_resolutions'])
@@ -436,7 +436,7 @@ workflow {
 
     def pairs: Channel<Path> = channel.empty()
     if (hic)
-        pairs = CONTACTS(partitions, fai, sql, layout)
+        pairs = CONTACTS(partitions, fai, sql, endedness)
     // Each partition's hits with its contacts; a methylation-only run has none.
     def hits_by_id = partitions.map { h -> record(id: h.baseName.replaceFirst('hits_', ''), hits: h) }
     def parts = hic
@@ -444,7 +444,7 @@ workflow {
             .join(pairs.map { p -> record(id: p.baseName.replaceFirst('pairs_', ''), pairs: p) }, by: 'id')
             .map { r -> record(id: r.id, hits: r.hits, pairs: r.pairs) as Partition }
         : hits_by_id.map { r -> record(id: r.id, hits: r.hits, pairs: null) as Partition }
-    def qc_tables = QC(parts, fragments, sql, record(hic: hic, layout: layout))
+    def qc_tables = QC(parts, fragments, sql, record(hic: hic, endedness: endedness))
     def filtered_tables = FILTERED(parts, fai, mask, fragments, sql, contacts_filter, record(
         hic: hic, meth: meth, contact_args: contact_args, methylation_args: methylation_args))
     def all_tables = qc_tables.mix(filtered_tables)

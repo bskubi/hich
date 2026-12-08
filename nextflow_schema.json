@@ -33,9 +33,9 @@
             "single_cell"
           ]
         },
-        "layout": {
+        "endedness": {
           "type": "string",
-          "description": "paired or single; one layout per run, never mixed. Unset: what the sample sheet's FASTQ rows show.",
+          "description": "paired or single-end reads; a run is all one or the other. Unset: what the sample sheet's FASTQ rows show.",
           "enum": [
             "paired",
             "single"

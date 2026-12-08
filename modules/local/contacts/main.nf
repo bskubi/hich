@@ -11,7 +11,7 @@ process CONTACTS {
     hits: Path
     fai: Path
     sql: List<Path>
-    layout: String              // paired or single
+    endedness: String              // paired or single
 
     stage:
     stageAs sql, 'sql/*'
@@ -23,7 +23,7 @@ process CONTACTS {
     def agg = aggRun(task.cpus, task.memory)
     """
     ${agg} sql/contacts.sql \\
-      -s hits=${hits} -s fai=${fai} -s layout=${layout} \\
+      -s hits=${hits} -s fai=${fai} -s endedness=${endedness} \\
       -s out=${hits.baseName.replaceFirst('hits', 'pairs')}.parquet
     """
 }

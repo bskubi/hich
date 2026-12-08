@@ -76,9 +76,9 @@ def one(con, sql):
 
 def main(results, truth, params_path):
     params = yaml.safe_load(open(params_path))
-    # What the run made of its settings (the layout, when the params file leaves it out).
+    # What the run made of its settings (the endedness, when the params file leaves it out).
     resolved = json.load(open(Path(results) / "qc" / "run_settings.json"))["resolved"]
-    params["layout"] = resolved["layout"]
+    params["endedness"] = resolved["endedness"]
     results, truth = Path(results), Path(truth)
     con = duckdb.connect()
     global PAIRS
@@ -86,7 +86,7 @@ def main(results, truth, params_path):
     hic = "hic" in params["assay"]
     meth = "methylation" in params["assay"]
     single_cell = params["mode"] == "single_cell"
-    paired = params["layout"] == "paired"
+    paired = params["endedness"] == "paired"
     mctot = params.get("conversion_chemistry") == "mCtoT"
     finals = not params.get("stop_after_qc")
     # Per-cell files only when some barcode is a cell; qc/cells.tsv is itself checked against
@@ -477,7 +477,7 @@ def check_methylation_outputs(con, results, params, single_cell, per_cell, bulk_
         -- Every call in the hit tables, including reads the truth leaves out of its checks:
         -- the final files are built from all of them.
         CREATE TABLE all_calls AS
-        SELECT qname AS read, CASE WHEN is_first_in_template OR NOT {str(params['layout'] == 'paired').lower()} THEN 1 ELSE 2 END AS mate,
+        SELECT qname AS read, CASE WHEN is_first_in_template OR NOT {str(params['endedness'] == 'paired').lower()} THEN 1 ELSE 2 END AS mate,
                ref_name AS chrom, refr_pos AS pos, strand, name LIKE '%\\_methylated' ESCAPE '\\' AS call,
                name, CB AS cell, is_qc_fail, mapq, qual, read_5p, read_3p
         FROM hits WHERE name IN ({names});

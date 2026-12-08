@@ -1,6 +1,6 @@
 -- hich: QC counts from one alnbase partition's hits, before any filter.
 --
---     alnbase-agg run qc_hits.sql -s hits=hits_0_0.parquet -s layout=paired -s out=hits_0_0
+--     alnbase-agg run qc_hits.sql -s hits=hits_0_0.parquet -s endedness=paired -s out=hits_0_0
 --
 -- Writes one table per file, `<out>.<table>.parquet`. Every table holds only counts, in a
 -- last column `count`, so the tables of all partitions combine by summing (qc_sum.sql):
@@ -27,14 +27,14 @@
 --
 -- VARIABLES
 --   hits     one partition's hit table.
---   layout   'paired' or 'single'.
+--   endedness   'paired' or 'single'.
 --   fragments  the binned restriction digest (fragment_bins.sql), or assets/NO_FRAGMENTS.
 --   out      the prefix of the files written.
 
 CREATE OR REPLACE VIEW hits AS
 SELECT *, CB AS barcode, split_part(CB, ':', 1) AS library,
        NOT is_secondary AND NOT is_supplementary AS is_primary,
-       CASE WHEN is_first_in_template OR getvariable('layout') = 'single' THEN 1 ELSE 2 END AS mate
+       CASE WHEN is_first_in_template OR getvariable('endedness') = 'single' THEN 1 ELSE 2 END AS mate
 FROM read_parquet(getvariable('hits'));
 
 -- One row per record: a record's fields are repeated on each of its hits.

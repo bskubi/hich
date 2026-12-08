@@ -40,7 +40,7 @@ fi
 # which the built-in read_name hook puts in the CB tag.
 hich samplesheet reads --pattern '{library}_L{lane}_R{read}.fastq.gz' -o samples.tsv --force
 
-# Only what has no default. The reference is the FASTA alone; the layout (paired) comes from
+# Only what has no default. The reference is the FASTA alone; the endedness (paired) comes from
 # the sample sheet; the conversion is left out, so hich detects which read is CT and which GA.
 cat > params.yaml <<YAML
 input: samples.tsv

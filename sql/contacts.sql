@@ -1,14 +1,14 @@
 -- hich: contacts from one alnbase partition.
 --
 --     alnbase-agg run contacts.sql -s hits=hits_0_0.parquet -s fai=genome.fa.fai \
---         -s layout=paired -s out=pairs_0_0.parquet
+--         -s endedness=paired -s out=pairs_0_0.parquet
 --
 -- Reads the hits of one `alnbase query` partition (run with assets/query/alnbase/pairs.toml) and
 -- writes one row per contact, flipped into the upper triangle and sorted by contig order,
 -- then position. Nothing is filtered: every contact is stored, with the columns the
 -- filters need.
 --
--- The rule depends only on the read layout:
+-- The rule depends only on the endedness (paired or single-end):
 --
 --   paired   one contact per read pair, from each mate's primary alignment (neither
 --            secondary nor supplementary), at its 5' end. Restricting the input to
@@ -26,7 +26,7 @@
 -- VARIABLES
 --   hits     one partition's hit table (or a glob of them).
 --   fai      the reference index, for contig order.
---   layout   'paired' or 'single'.
+--   endedness   'paired' or 'single'.
 --   out      the parquet file to write.
 --
 -- The hit tables need the fields qname, is_first_in_template, mapq, is_reverse,
@@ -37,7 +37,7 @@ SELECT *, ref_name AS contig, CB AS block,
        NOT is_secondary AND NOT is_supplementary AS is_primary
 FROM read_parquet(getvariable('hits'));
 
-SET VARIABLE single_end = getvariable('layout') = 'single';
+SET VARIABLE single_end = getvariable('endedness') = 'single';
 
 CREATE OR REPLACE VIEW src AS
 SELECT * REPLACE (

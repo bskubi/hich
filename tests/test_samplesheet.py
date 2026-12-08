@@ -152,8 +152,8 @@ def test_interleaved(tmp_path):
     assert rows[0]["interleaved"] == "true" and rows[0]["library"] == "x"
 
 
-def test_mixed_layouts_stop(tmp_path):
-    with pytest.raises(SheetError, match="one layout"):
+def test_mixed_endedness_stops(tmp_path):
+    with pytest.raises(SheetError, match="all paired-end or all single-end"):
         rows_of(tmp_path, "a_R1.fastq.gz", "a_R2.fastq.gz", "b_R1.fastq.gz", pattern="{library}_R{read}.fastq.gz")
 
 
@@ -214,7 +214,7 @@ def test_aligned_bam(tmp_path, reference):
     bam(tmp_path / "in" / "x.bam", seq, tag=True)
     rows, notes = sample_sheet([tmp_path / "in"], reference=fa)
     assert rows == [{"bam": tmp_path / "in" / "x.bam", "library": "libX", "fields": {}}]
-    assert any("layout: paired" in n for n in notes)
+    assert any("endedness: paired" in n for n in notes)
     assert any("hook: tag" in n for n in notes)
 
 
@@ -242,7 +242,7 @@ def test_reference_based_cram_checked(tmp_path, reference):
     cram(bam(tmp_path / "x.bam", seq), tmp_path / "in" / "x.cram", fa)
     rows, notes = sample_sheet([tmp_path / "in"], reference=fa)
     assert rows[0]["cram"].name == "x.cram"
-    assert any("layout: paired" in n for n in notes)
+    assert any("endedness: paired" in n for n in notes)
     # The same contigs and lengths, another sequence: only the checksums tell.
     altered = tmp_path / "alt.fa"
     altered.write_text(">chr1\n" + ("T" if seq[0] != "T" else "A") + seq[1:] + "\n")
@@ -256,4 +256,4 @@ def test_self_contained_cram_needs_no_reference(tmp_path, reference):
     cram(bam(tmp_path / "x.bam", seq), tmp_path / "in" / "x.cram", fa, "no_ref=1")
     fa.unlink()     # gone: the CRAM must decode without it
     rows, notes = sample_sheet([tmp_path / "in"])
-    assert any("layout: paired" in n for n in notes)
+    assert any("endedness: paired" in n for n in notes)

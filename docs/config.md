@@ -27,14 +27,14 @@ nextflow run hich -params-file run.yaml [-profile small] [--force] [--stop_after
 
 When it starts, a run prints what it will do:
 
-- the assay, mode and layout;
+- the assay, mode and endedness;
 - how many files and libraries;
 - the conversion, declared or to be detected;
 - the reference files it builds;
 - where barcodes come from, and the cell threshold.
 
 The run writes everything it ran with to `qc/run_settings.json`. That is every setting,
-defaults included, and what hich found for itself: the layout, the detected conversion, and
+defaults included, and what hich found for itself: the endedness, the detected conversion, and
 where each reference file came from.
 
 ## Sample sheet
@@ -66,10 +66,10 @@ The rules:
   as they are.
 - A misspelled column that hich recognises (`fastq_1`, `sample`, `R1`, …) stops the run with
   the name it expects.
-- The layout (`paired` or `single`) is what the FASTQ rows show. It is paired if every row
+- The endedness (`paired` or `single`) is what the FASTQ rows show. It is paired if every row
   has a `fastq2` or is interleaved, and single if none does. A sheet that mixes them stops
   the run.
-- A sheet of BAM or CRAM rows only needs `layout` in the params file.
+- A sheet of BAM or CRAM rows only needs `endedness` in the params file.
 
 **CRAM.** A CRAM that stores its reads as differences from a reference (the usual kind) is
 decoded with the run's FASTA. So it must have been written with that FASTA. htslib checks
@@ -141,7 +141,7 @@ Otherwise they take it from the header's read groups, when those name one librar
 
 - They must be aligned. An unaligned one stops `hich samplesheet`, which prints the
   `samtools fastq` command that turns it into FASTQ.
-- It reports each file's layout. A sheet of aligned files only needs `layout` in the params
+- It reports each file's endedness. A sheet of aligned files only needs `endedness` in the params
   file.
 - It reports whether the records carry `CB` tags (`hook: tag`).
 - With `--reference`, it checks every file's contigs against the FASTA's, by name, length
@@ -272,7 +272,7 @@ alignment of sciMET data. Its strand file is `directional.toml`, which is right 
 directional libraries whose FLAG follows the SAM specification. The conversion check
 confirms that.
 
-**Single-end `GA` reads** (`layout: single`, `conversion_r1: GA`) are reverse-complemented
+**Single-end `GA` reads** (`endedness: single`, `conversion_r1: GA`) are reverse-complemented
 before alignment, so minibwa sees `CT` reads. That is allowed for `assay: methylation` only.
 A Hi-C co-assay with single-end `GA` reads is refused, because reversing a read reverses its
 contact orientations.
@@ -282,7 +282,7 @@ contact orientations.
 A setting shown without a value has no default. Leave it out to leave it unset.
 
 ```yaml
-layout:                                # paired | single; unset: from the sample sheet
+endedness:                             # paired | single; unset: from the sample sheet
 
 # Methylation.
 methylation_contexts: [CG]             # contexts written to outputs; any of CG, CHG, CHH, CH

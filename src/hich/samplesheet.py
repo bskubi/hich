@@ -28,7 +28,7 @@ differ only in a read token (R1/R2 or 1/2, set off by `_`, `.` or `-`) are paire
 
 BAM and CRAM must be aligned (hich does not realign them). Their library is taken from the
 pattern or --library, or else from the header's read groups when they name one (LB). Their
-layout is shown. With --reference, their contigs are checked against the FASTA's: names,
+endedness is shown. With --reference, their contigs are checked against the FASTA's: names,
 lengths and checksums (@SQ M5), and CRAMs are decoded with it.
 
 Paths are written relative to the sample sheet when they are under its folder, and absolute
@@ -304,7 +304,7 @@ def interleaved(path):
 # ---- BAM and CRAM -------------------------------------------------------------------------
 
 def inspect_aligned(path, reference, fasta_contigs):
-    """What a BAM or CRAM holds: {'layout', 'libraries', 'barcodes'}. Stops if it is
+    """What a BAM or CRAM holds: {'endedness', 'libraries', 'barcodes'}. Stops if it is
     unaligned, or was aligned to another reference than --reference."""
     import pysam
     pysam.set_verbosity(0)      # htslib's own messages (no index, no reference); errors are raised
@@ -349,10 +349,10 @@ def inspect_aligned(path, reference, fasta_contigs):
     if records is not None:
         if records and not any(not r.is_unmapped for r in records):
             raise SheetError(unaligned(path))
-        info["layout"] = "paired" if any(r.is_paired for r in records) else "single"
+        info["endedness"] = "paired" if any(r.is_paired for r in records) else "single"
         info["barcodes"] = any(r.has_tag("CB") for r in records)
     else:
-        info["layout"] = info["barcodes"] = None
+        info["endedness"] = info["barcodes"] = None
     return info
 
 
@@ -441,7 +441,7 @@ def sample_sheet(paths, reference=None, pattern=None, library=None, skip_unmatch
             row["library"] = library_of(row["fields"])
 
     contigs = fasta_contigs(reference) if reference else None
-    aligned_layouts = Counter()
+    aligned_endedness = Counter()
     barcodes = Counter()
     undecoded = 0
     for root, path in aligned:
@@ -464,34 +464,34 @@ def sample_sheet(paths, reference=None, pattern=None, library=None, skip_unmatch
                          f"({', '.join(info['libraries'][:4])}{', ...' if len(info['libraries']) > 4 else ''}); "
                          f"hich treats a file as one library and marks duplicates across all of it")
         rows.append(row)
-        aligned_layouts[info["layout"]] += 1
+        aligned_endedness[info["endedness"]] += 1
         barcodes[info["barcodes"]] += 1
-        undecoded += info["layout"] is None
+        undecoded += info["endedness"] is None
     if missing:
         raise no_library(missing, pattern)
 
-    # One layout per run.
+    # One endedness per run.
     fastq_rows = [r for r in rows if "fastq1" in r]
     paired = [r for r in fastq_rows if "fastq2" in r or "interleaved" in r]
     single = [r for r in fastq_rows if r not in paired]
     if paired and single:
         raise SheetError(
             f"found paired-end FASTQ ({len(paired)}, e.g. {paired[0]['fastq1'].name}) and single-end FASTQ "
-            f"({len(single)}, e.g. {single[0]['fastq1'].name}); a run has one layout. If the single-end "
+            f"({len(single)}, e.g. {single[0]['fastq1'].name}); a run is all paired-end or all single-end. If the single-end "
             f"files are read 1 of a pair, their read 2 did not get the same fields from the pattern")
-    fastq_layout = "paired" if paired else "single" if single else None
-    layouts = {l for l in aligned_layouts if l} | ({fastq_layout} if fastq_layout else set())
-    if len(layouts) > 1:
-        raise SheetError("the inputs mix paired-end and single-end reads; a run has one layout")
+    fastq_endedness = "paired" if paired else "single" if single else None
+    endedness_values = {l for l in aligned_endedness if l} | ({fastq_endedness} if fastq_endedness else set())
+    if len(endedness_values) > 1:
+        raise SheetError("the inputs mix paired-end and single-end reads; a run is all paired-end or all single-end")
 
     if aligned:
         if not fastq_rows:
-            layout = next(iter(layouts), None)
-            notes.append(f"a sheet of BAM/CRAM only: set `layout: {layout or 'paired or single'}` in the params file")
+            endedness = next(iter(endedness_values), None)
+            notes.append(f"a sheet of BAM/CRAM only: set `endedness: {endedness or 'paired or single'}` in the params file")
         if contigs is None:
             notes.append("BAM/CRAM contigs not checked against the reference: pass --reference to check them")
         if undecoded:
-            notes.append(f"{undecoded} CRAM(s) need their reference to decode, so their layout is not shown: "
+            notes.append(f"{undecoded} CRAM(s) need their reference to decode, so their endedness is not shown: "
                          f"pass --reference")
         if barcodes[True]:
             notes.append(f"{barcodes[True]} aligned file(s) carry CB tags: `hook: tag` uses them as cell barcodes")

@@ -11,7 +11,7 @@ record PrepFileSettings {
     hic: Boolean                // split alignments are kept for contacts (--hic)
     chemistry: String           // CtoT, mCtoT or none
     r1: String                  // CT, GA, or '' for Hi-C only
-    layout: String              // paired or single
+    endedness: String              // paired or single
     index: String               // the staged minibwa index prefix's file name, or ''
 }
 
@@ -55,7 +55,7 @@ process PREP_FILE {
     // refuses them for Hi-C). Interleaved FASTQ needs no option: minibwa detects the pairs.
     def fastqs = ''
     if (sample.kind == 'fastq') {
-        if (settings.layout == 'single') {
+        if (settings.endedness == 'single') {
             fastqs = settings.r1 == 'GA' ? "<(seqtk seq -r ${reads[0]})" : "${reads[0]}"
         } else if (sample.interleaved) {
             fastqs = "${reads[0]}"
@@ -83,7 +83,7 @@ process PREP_FILE {
         //                   a spurious short piece would give two contacts no filter can see,
         //                   while a dropped one only loses a junction.
         def meth = settings.chemistry == 'CtoT' ? '--meth' : ''
-        def mode = !settings.hic ? '-5' : (settings.layout == 'paired' ? '--hic -s 20 -m 20' : '--hic')
+        def mode = !settings.hic ? '-5' : (settings.endedness == 'paired' ? '--hic -s 20 -m 20' : '--hic')
         // minibwa writes every record of a read pair together, in input order, so its output
         // goes on without samtools collate, whose reading everything before writing anything
         // held the rest of the pipe back until alignment ended. hich edit stops if a read name
@@ -95,7 +95,7 @@ process PREP_FILE {
     // With a hook, hich edit runs it; without one (bulk), hich tag writes the library as the
     // barcode. Both append the read-name suffix, check the grouping and write the counts.
     def label = hook != null ? "hich edit --hook ${hook}" : 'hich tag'
-    def overlap = settings.layout == 'paired'
+    def overlap = settings.endedness == 'paired'
         ? "| alnbase overlap --contained flag --split-secondary --keep r1 --stats ${sample.id}.overlap.tsv - -"
         : ''
     def row = groovy.json.JsonOutput.toJson(sample.row).replace("'", "'\\''")

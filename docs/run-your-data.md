@@ -11,11 +11,9 @@ You need:
   `mamba activate hich` in each new terminal.
 - **Your reads**, as FASTQ (gzipped or not), or as aligned BAM or CRAM.
 - **The reference genome as one FASTA file**, the same assembly your reads come from. You can
-  download one from UCSC, Ensembl or GENCODE, for example `hg38.fa` for human. hich builds
-  every index it needs from it.
+  download one from UCSC, Ensembl or GENCODE, for example `hg38.fa` for human. hich builds every index it needs from it.
 - **Your protocol's details**: whether it is Hi-C, methylation or both, bulk or single-cell,
-  and for methylation which chemistry it uses. hich does not infer these from a protocol's
-  name.
+  and for methylation which chemistry it uses.
 
 In the commands below, `fastq/`, `samples.tsv`, `params.yaml` and `ref/genome.fa` are
 placeholders. Replace them with your own folder and file names.
@@ -31,7 +29,7 @@ from. `hich samplesheet` finds the files under `fastq/` and writes `samples.tsv`
 `--pattern` says how your file names give the library and which read is which. The one above
 matches Illumina names such as `lib1_S1_L001_R1_001.fastq.gz`.
 
-`hich samplesheet` then prints the rows per library. Check that each library it lists is one
+`hich samplesheet` then prints the rows per library. Check that each library it lists is a
 real library. Duplicates are marked within a library, so a wrong library changes the
 duplicate calls.
 

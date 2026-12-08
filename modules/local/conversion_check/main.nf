@@ -16,7 +16,7 @@ record ConversionCheckSettings {
     chemistry: String           // CtoT or mCtoT
     r1: String                  // CT or GA, or '' to detect it
     r2: String                  // CT or GA, or '' to detect it or for single-end
-    layout: String              // paired or single
+    endedness: String              // paired or single
     force: Boolean              // report a mismatch but do not stop
 }
 
@@ -39,14 +39,14 @@ process CONVERSION_CHECK {
     def streams: Map<String,String>
     if (sample.kind == 'bam') {
         def reference = sample.path.endsWith('.cram') ? "--reference ${fasta}" : ''
-        streams = settings.layout == 'paired'
+        streams = settings.endedness == 'paired'
             ? [R1: "samtools fastq ${reference} -f 0x40 -F 0x900 ${reads[0]}",
                R2: "samtools fastq ${reference} -f 0x80 -F 0x900 ${reads[0]}"]
             : [R1: "samtools fastq ${reference} -F 0x900 ${reads[0]}"]
     } else if (sample.interleaved) {
         streams = [R1: "zcat -f ${reads[0]} | paste - - - - - - - - | cut -f 1-4 | tr '\\t' '\\n'",
                    R2: "zcat -f ${reads[0]} | paste - - - - - - - - | cut -f 5-8 | tr '\\t' '\\n'"]
-    } else if (settings.layout == 'paired') {
+    } else if (settings.endedness == 'paired') {
         streams = [R1: "zcat -f ${reads[0]}", R2: "zcat -f ${reads[1]}"]
     } else {
         streams = [R1: "zcat -f ${reads[0]}"]
@@ -57,7 +57,7 @@ process CONVERSION_CHECK {
         "{ ${streams[read]} || true; } | head -n 400000 | conversion_composition.awk -v input='${sample.path}' " +
         "-v read=${read} -v declared=${declared[read]} -v chemistry=${settings.chemistry} >> ${tsv}"
     }.join('\n    ')
-    def paired = settings.layout == 'paired'
+    def paired = settings.endedness == 'paired'
     """
     set -o pipefail
     printf 'input_file\\tread\\tchemistry\\tdeclared\\tC\\tG\\tT\\tA\\tCG\\tTG\\tCA\\tcpg_converted\\tdetected\\tverdict\\n' > ${tsv}

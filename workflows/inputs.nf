@@ -74,25 +74,25 @@ def sheetRows(sheet: Path) -> List<Map<String,String>> {
 }
 
 /**
- * The read layout the sample sheet's FASTQ rows show: `paired` if every one has a fastq2 or
+ * The endedness the sample sheet's FASTQ rows show: `paired` if every one has a fastq2 or
  * is interleaved, `single` if none does. Stops the run on a mix, or when every row is a
- * BAM or CRAM, whose layout the sheet does not show.
+ * BAM or CRAM, whose endedness the sheet does not show.
  */
-def sheetLayout(sheet: Path) -> String {
+def sheetEndedness(sheet: Path) -> String {
     def fastq = sheetRows(sheet).findAll { row -> row.fastq1 }
     if (!fastq)
-        error "hich: every sample-sheet row is a BAM or CRAM; set layout (paired or single) in the params file"
+        error "hich: every sample-sheet row is a BAM or CRAM; set endedness (paired or single) in the params file"
     def paired = fastq.findAll { row -> row.fastq2 || (row.interleaved ?: '').toLowerCase() in ['true', 'yes', '1'] }
     if (paired && paired.size() != fastq.size())
-        error "hich: the sample sheet mixes paired-end rows (with fastq2, or interleaved) and single-end rows; a run has one layout, so run them separately"
+        error "hich: the sample sheet mixes paired-end rows (with fastq2, or interleaved) and single-end rows; a run is all paired-end or all single-end, so run them separately"
     return paired ? 'paired' : 'single'
 }
 
 /**
  * The sample sheet's rows as Samples, checked: each row names a library and exactly one
- * input (FASTQ, or an aligned BAM/CRAM), with a fastq2 exactly when the layout needs one.
+ * input (FASTQ, or an aligned BAM/CRAM), with a fastq2 exactly when the endedness needs one.
  */
-def readSampleSheet(sheet: Path, layout: String) -> List<Sample> {
+def readSampleSheet(sheet: Path, endedness: String) -> List<Sample> {
     def rows = sheetRows(sheet)
     def samples = rows.withIndex().collect { row, i ->
         def cells = row as Map<String,String>
@@ -111,13 +111,13 @@ def readSampleSheet(sheet: Path, layout: String) -> List<Sample> {
         def reads: List<Path> = []
         if (aligned) {
             reads = [resolvePath(aligned, sheet)]
-        } else if (layout == 'paired' && !interleaved) {
+        } else if (endedness == 'paired' && !interleaved) {
             if (!fastq2)
-                error "hich: sample-sheet row ${n} has no fastq2, but layout is paired"
+                error "hich: sample-sheet row ${n} has no fastq2, but endedness is paired"
             reads = [resolvePath(fastq1, sheet), resolvePath(fastq2, sheet)]
         } else {
             if (fastq2)
-                error "hich: sample-sheet row ${n} has a fastq2, but layout is ${layout}"
+                error "hich: sample-sheet row ${n} has a fastq2, but endedness is ${endedness}"
             reads = [resolvePath(fastq1, sheet)]
         }
         record(
@@ -136,11 +136,11 @@ def readSampleSheet(sheet: Path, layout: String) -> List<Sample> {
 
 /**
  * Why the conversion read 1 shows (declared or detected) cannot be used with the run's
- * layout and inputs, or null if it can. The caller stops the run with it: `error` raised
+ * endedness and inputs, or null if it can. The caller stops the run with it: `error` raised
  * inside an included function called from an operator loses its message.
  */
-def conversionProblem(r1: String, layout: String, hic: Boolean, interleaved: Boolean) -> String? {
-    if (layout == 'single' && r1 == 'GA' && hic)
+def conversionProblem(r1: String, endedness: String, hic: Boolean, interleaved: Boolean) -> String? {
+    if (endedness == 'single' && r1 == 'GA' && hic)
         return "hich: single-end GA reads cannot be used for Hi-C: reverse-complementing them for the aligner reverses their contacts. See docs/architecture.md (Alignment)."
     if (r1 == 'GA' && interleaved)
         return "hich: interleaved FASTQ with conversion_r1 = GA is not supported; give the reads as fastq1 and fastq2"
@@ -152,19 +152,19 @@ def conversionProblem(r1: String, layout: String, hic: Boolean, interleaved: Boo
  * CT may be declared or left for the conversion check to detect from the reads. Paired reads
  * always have one CT and one GA read, so declaring either declares both.
  */
-def declaredConversion(meth: Boolean, layout: String, chemistry: String?, r1: String?, r2: String?) -> Conversion {
+def declaredConversion(meth: Boolean, endedness: String, chemistry: String?, r1: String?, r2: String?) -> Conversion {
     if (!meth)
         return record(chemistry: 'none', r1: '', r2: '') as Conversion
     def chem = oneOf('conversion_chemistry', chemistry, ['CtoT', 'mCtoT'])
     def d1 = r1 ? oneOf('conversion_r1', r1, ['CT', 'GA']) : ''
-    if (r2 && layout == 'single')
-        error "hich: conversion_r2 is set, but layout is single"
+    if (r2 && endedness == 'single')
+        error "hich: conversion_r2 is set, but endedness is single"
     def d2 = r2 ? oneOf('conversion_r2', r2, ['CT', 'GA']) : ''
     if (d1 && d1 == d2)
         error "hich: conversion_r1 and conversion_r2 are both ${d1}; paired reads always have one CT and one GA read"
-    if (layout == 'paired' && d1 && !d2)
+    if (endedness == 'paired' && d1 && !d2)
         d2 = opposite(d1)
-    if (layout == 'paired' && d2 && !d1)
+    if (endedness == 'paired' && d2 && !d1)
         d1 = opposite(d2)
     return record(chemistry: chem, r1: d1, r2: d2) as Conversion
 }
@@ -175,17 +175,17 @@ def opposite(conversion: String) -> String {
 }
 
 /** What the run will do, in a few lines, printed before anything starts. */
-def runSummary(assay: String, mode: String, layout: String, layout_given: Boolean, samples: List<Sample>,
+def runSummary(assay: String, mode: String, endedness: String, endedness_given: Boolean, samples: List<Sample>,
                conversion: Conversion, fasta: Path, from_cache: List<String>, building: List<String>,
                cache_dir: String, caching: Boolean, hook: String?, cells_min_reads: Integer,
                output_dir: String) -> String {
     def files = samples.size()
     def libraries = samples.collect { s -> s.library }.toSet().size()
     def conversion_text = conversion.chemistry == 'none' ? 'none (Hi-C only)'
-        : conversion.r1 ? "${conversion.chemistry}, read 1 ${conversion.r1}${layout == 'paired' ? ', read 2 ' + conversion.r2 : ''} (declared)"
+        : conversion.r1 ? "${conversion.chemistry}, read 1 ${conversion.r1}${endedness == 'paired' ? ', read 2 ' + conversion.r2 : ''} (declared)"
         : "${conversion.chemistry}, which read is CT detected from the reads"
     def lines = [
-        "hich: ${assay}, ${mode}, ${layout}-end${layout_given ? '' : ' (from the sample sheet)'}",
+        "hich: ${assay}, ${mode}, ${endedness}-end${endedness_given ? '' : ' (from the sample sheet)'}",
         "  inputs:      ${files} file${files == 1 ? '' : 's'} in ${libraries} librar${libraries == 1 ? 'y' : 'ies'}; duplicates are marked within each library",
         "  conversion:  ${conversion_text}",
         "  reference:   ${fasta}"]

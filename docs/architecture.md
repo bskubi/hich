@@ -38,7 +38,7 @@ loops, DMRs), and multi-way contact methods such as SPRITE.
 | **alnbase partitions by cell.** | `alnbase query` writes one file per partition, keeping each cell (single-cell) or each read pair (bulk) in one file. Contacts and QC then run per partition, in parallel. |
 | **Duplicates are marked once, on the BAM.** | One `samtools markdup` pass per run, barcode-aware for single-cell data, serves both modalities, so a co-assay makes one duplicate call per molecule. Pairs carry that call; there is no separate duplicate step for pairs. |
 | **One alnbase run serves both modalities.** | `alnbase query` reads `run.bam` once, with the methylation query files and the contact query file together. alnbase-agg SQL turns the hits into methylation outputs and into contacts. pairtools is not used. |
-| **Contacts follow one fixed rule per read layout.** | Paired-end: one contact per read pair, from each mate's primary alignment. Single-end: one contact per pair of consecutive alignments along the read. There are no walk policies to choose; see [Contact extraction](#contact-extraction). |
+| **Contacts follow one fixed rule per endedness.** | Paired-end: one contact per read pair, from each mate's primary alignment. Single-end: one contact per pair of consecutive alignments along the read. There are no walk policies to choose; see [Contact extraction](#contact-extraction). |
 | **All filters are per-modality.** | Nothing is filtered before extraction. Filters are applied afterwards, as SQL over the parquet outputs, per pair for contacts and per hit or read for methylation. A filter shared by both modalities (duplicates, MAPQ, chromosomes, barcodes) uses the same settings in each. |
 | **Users state the chemistry; hich finds or checks the read conversions.** | The params file says what the conversion chemistry does. Which read shows which conversion is detected from the reads, or, if the params file declares it, checked against them; the run stops on an unclear detection, or on a mismatch unless `--force` is given. hich never infers anything from a protocol name. See [Conversion check](#conversion-check). |
 | **Approximately right, simply, over exactly right.** | Where an exact rule is costly, hich uses a simple approximation and documents it. |
@@ -524,10 +524,10 @@ computed from CH calls.
 row per contact from the alignment-end hits, then flips and sorts the rows
 as alnbase-agg's `formats/pairs.sql` does (side 1 first by contig order in
 the reference index, then position; rows sorted by chrom1, chrom2, pos1,
-pos2), and writes `pairs_k.parquet`. The rule depends only on the read
-layout, which is set once per run:
+pos2), and writes `pairs_k.parquet`. The rule depends only on the
+endedness, which is set once per run:
 
-| Layout | Rule | alnbase-agg view |
+| Endedness | Rule | alnbase-agg view |
 |---|---|---|
 | Paired-end | One contact per read pair: each mate's **primary** alignment (not secondary, not supplementary). Its position is the alignment's 5′ end; a mate with MAPQ below `min_mapq` is `M`, and an unmapped mate is `N`. | `lib/hic_pairs.sql`, given only primary records (`contacts.sql`) |
 | Single-end | One contact per pair of **consecutive** alignments along the read, ordered from the read's 5′ end. Every alignment of a read is judged by the MAPQ of the read's **primary** alignment: all are `U` if it reaches `min_mapq`, all `M` if not. A read with one alignment gives one contact against an empty side (`UN`). | `lib/hic_pairs.sql` with `single_end = true`; `contacts.sql` gives every record its read's primary MAPQ |
@@ -810,7 +810,7 @@ SQL files (directory `sql/`, run by `duckdb` or `alnbase-agg`):
 
 | File | Job | Stage |
 |---|---|---|
-| `contacts.sql` | alnbase-agg script: hits → contacts by the layout's rule → flipped, sorted `pairs_k.parquet` | 4 |
+| `contacts.sql` | alnbase-agg script: hits → contacts by the endedness's rule → flipped, sorted `pairs_k.parquet` | 4 |
 | `contacts_selected.sql` | contact filters: whether each pair is kept, and the kept ones for the matrices | 4 |
 | `contacts_pairs.sql`, `contacts_scool.sql` | `.pairs` (bulk) and `.scool` (single-cell, cells only) | 4 |
 | `meth_common.sql` | methylation filters: whether each call is kept, failed reads, then sites | 4 |
@@ -822,7 +822,7 @@ SQL files (directory `sql/`, run by `duckdb` or `alnbase-agg`):
 
 Turning alnbase hits into contacts is alnbase-agg's job: `lib/hic_pairs.sql`
 (both layouts), the `.pairs` and `.scool` formats and `merge-scool` are there.
-hich's `contacts.sql` only chooses the records and MAPQ each layout uses.
+hich's `contacts.sql` only chooses the records and MAPQ each endedness uses.
 
 The per-file statistics need no parser: `hich edit` and `hich tag` write tidy TSV
 directly, and alnbase overlap's statistics are already tidy.

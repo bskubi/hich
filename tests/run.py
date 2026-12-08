@@ -69,7 +69,7 @@ def simulate(name, spec, defaults):
     return data
 
 
-def sample_sheet(run, data, spec, layout, runs):
+def sample_sheet(run, data, spec, endedness, runs):
     rows = []
     aligned = None
     if "input" in spec:
@@ -102,7 +102,7 @@ def sample_sheet(run, data, spec, layout, runs):
                 inter = run / r1.name.replace("_R1.", "_interleaved.")
                 sh(f"seqtk mergepe {r1} {r2} | gzip -1 > {inter}")
                 rows.append({"library": library, "fastq1": str(inter), "interleaved": "true"})
-            elif r2.exists() and layout == "paired":
+            elif r2.exists() and endedness == "paired":
                 rows.append({"library": library, "fastq1": str(r1), "fastq2": str(r2)})
             else:
                 rows.append({"library": library, "fastq1": str(r1)})
@@ -160,9 +160,9 @@ def run_dataset(name, spec, catalog):
     params = {k: v for k, v in params.items() if v is not None}
     with open(run / "run.yaml", "w") as f:
         yaml.safe_dump(params, f, sort_keys=False)
-    # The layout the reads were simulated with, when the params leave it to hich to find.
-    layout = params.get("layout") or catalog["datasets"][source]["sim"].get("layout", "paired")
-    sample_sheet(run, data, spec, layout, WORK / "runs")
+    # The endedness the reads were simulated with, when the params leave it to hich to find.
+    endedness = params.get("endedness") or catalog["datasets"][source]["sim"].get("endedness", "paired")
+    sample_sheet(run, data, spec, endedness, WORK / "runs")
 
     # Outputs of an earlier run must not stand in for this one's: -resume needs the work
     # directory, not the published results.

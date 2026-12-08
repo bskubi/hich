@@ -68,6 +68,14 @@
 
 ### Changed (2026-12-08)
 
+- DuckDB 2.0 support. DuckDB 2.0 binds a macro's body when the macro is created, and could
+  not bind `fragment()` in `sql/contacts_selected.sql`, so every Hi-C run failed in
+  `FILTERED` with "Unimplemented type for min/max aggregate". Its parameters are now typed.
+  The quick tier gives identical results on DuckDB 1.5.6 and 2.0.0. The conda package
+  requires `python-duckdb >=1.5.6,<2.1`, so a later DuckDB cannot be installed untested.
+- The `layout` setting is now `endedness` (`paired` or `single`): in the params file, the
+  schema, `qc/run_settings.json` and the settings each final file records. A params file
+  that still says `layout` stops the run as an unknown setting.
 - hich's conda packages (hich, hictk, minibwa, alnbase, alnbase-agg) are on the `bskubi`
   channel, not `omictools`: `mamba create -n hich -c bskubi -c conda-forge -c bioconda hich`.
 
