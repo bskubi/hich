@@ -18,11 +18,11 @@
         },
         "assay": {
           "type": "string",
-          "description": "What the libraries measure: hic, methylation or hic+methylation.",
+          "description": "What the libraries measure: hic, methylation or hic_methylation.",
           "enum": [
             "hic",
             "methylation",
-            "hic+methylation"
+            "hic_methylation"
           ]
         },
         "mode": {

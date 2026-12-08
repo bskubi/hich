@@ -619,7 +619,7 @@ keep; unset keeps all) applies to both modalities; `mask.sql` defines it
 beside the mask.
 
 **Restriction fragments** (`contacts_enzymes`) are a reference file,
-`<fasta>.<enzymes>.digest.parquet` (enzymes sorted and joined by `+`),
+`<fasta>.<enzymes>.digest.parquet` (enzymes sorted and joined by `_`),
 found beside the FASTA or in the reference cache, or built once by the
 `DIGEST` process: `cooler digest` once per enzyme, each fragment tagged with
 the enzyme's fill-in length (its 5' overhang, from Biopython), then

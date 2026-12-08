@@ -26,7 +26,7 @@ def test_example_with_settings(files):
     t = text("snm3c-seq", hook="file", pseudobulk=False, cells_min_reads=1)
     p = yaml.safe_load(t)
     assert p["input"] == str(files / "samples.tsv") and p["reference_fasta"] == str(files / "genome.fa")
-    assert (p["hook"], p["pseudobulk"], p["cells_min_reads"], p["assay"]) == ("file", False, 1, "hic+methylation")
+    assert (p["hook"], p["pseudobulk"], p["cells_min_reads"], p["assay"]) == ("file", False, 1, "hic_methylation")
     assert "# Each input file is one cell" in t                      # the example's comments are kept
 
 
@@ -45,7 +45,7 @@ def test_without_an_example(files):
 
 @pytest.mark.parametrize("settings,message", [
     ({"hok": "file"}, "did you mean hook"),
-    ({"assay": "hic+meth"}, r"choose from hic, methylation, hic\+methylation"),
+    ({"assay": "hic+methylation"}, "choose from hic, methylation, hic_methylation"),
     ({"cells_min_reads": "lots"}, "must be a whole number"),
     ({"contacts_enzymes": "DpnII"}, "must be a list"),
     ({"mcool_resolutions": [0]}, "must be at least 1"),

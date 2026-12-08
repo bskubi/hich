@@ -69,9 +69,9 @@ def locateReference(fasta: Path, cache: String?, aligning: Boolean, ctot: Boolea
                   building: building) as ReferencePlan
 }
 
-/** The binned restriction fragments' suffix: the enzymes, sorted and joined by `+`. */
+/** The binned restriction fragments' suffix: the enzymes, sorted and joined by `_`. */
 def fragmentsSuffix(enzymes: List<String>) -> String {
-    return ".${enzymes.toSorted().join('+')}.digest.parquet"
+    return ".${enzymes.toSorted().join('_')}.digest.parquet"
 }
 
 /**

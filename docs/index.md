@@ -52,7 +52,7 @@ filters, as Parquet. [Outputs](outputs.md) describes each file.
 
 | Term                | Meaning                                                                                                                         |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| assay               | What the reads measure: `hic`, `methylation`, or `hic+methylation` (a co-assay).                                                |
+| assay               | What the reads measure: `hic`, `methylation`, or `hic_methylation` (a co-assay).                                                |
 | mode                | `bulk`, or `single_cell` for libraries whose reads carry a cell barcode.                                                        |
 | endedness           | `paired` or `single`-end reads.                                                                                                 |
 | library             | The DNA library a file came from. Duplicates are marked within a library.                                                       |

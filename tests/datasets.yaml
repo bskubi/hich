@@ -65,39 +65,39 @@ datasets:
   # ---- co-assay, CtoT --------------------------------------------------------------------
   bulk_pe_ctot_co:
     sim: {hic: true, chemistry: CtoT, libraries: 2, lanes: 2, molecules: 600}
-    params: {assay: hic+methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA}
+    params: {assay: hic_methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA}
   sc_pe_ctot_co:
     quick: true
     sim: {hic: true, chemistry: CtoT, cells: 4, libraries: 2, lanes: 2}
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA}
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA}
   sc_pe_ctot_co_pbat:
     sim: {hic: true, chemistry: CtoT, orientation: pbat, cells: 4, libraries: 2, lanes: 2}
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: GA, conversion_r2: CT}
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: GA, conversion_r2: CT}
   sc_se_ctot_co:
     sim: {hic: true, chemistry: CtoT, endedness: single, cells: 4, libraries: 2, lanes: 2}
-    params: {assay: hic+methylation, mode: single_cell, endedness: single, conversion_chemistry: CtoT, conversion_r1: CT}
+    params: {assay: hic_methylation, mode: single_cell, endedness: single, conversion_chemistry: CtoT, conversion_r1: CT}
   sc_pe_ctot_co_interleaved:
     data: sc_pe_ctot_co
     interleaved: true
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA}
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA}
   sc_pe_ctot_co_bam:
     quick: true
     data: sc_pe_ctot_co
     input: {bam_from: sc_pe_ctot_co}
     hook: tag
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA}
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA}
   sc_pe_ctot_co_cram:
     data: sc_pe_ctot_co
     input: {bam_from: sc_pe_ctot_co, cram: reference}
     sheet: generated
     hook: tag
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA}
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA}
   sc_pe_ctot_co_cram_noref:
     data: sc_pe_ctot_co
     input: {bam_from: sc_pe_ctot_co, cram: no_ref}
     sheet: generated
     hook: tag
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT}
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT}
   bulk_pe_none_hic_sheet:
     data: bulk_pe_none_hic
     sheet: generated
@@ -114,19 +114,19 @@ datasets:
   sc_pe_mctot_co:
     quick: true
     sim: {hic: true, chemistry: mCtoT, cells: 4, libraries: 2, lanes: 2}
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: mCtoT, conversion_r1: CT, conversion_r2: GA}
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: mCtoT, conversion_r1: CT, conversion_r2: GA}
   sc_pe_mctot_co_pbat:
     sim: {hic: true, chemistry: mCtoT, orientation: pbat, cells: 4, libraries: 2, lanes: 2}
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: mCtoT, conversion_r1: GA, conversion_r2: CT}
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: mCtoT, conversion_r1: GA, conversion_r2: CT}
   bulk_se_mctot_co:
     sim: {hic: true, chemistry: mCtoT, endedness: single, lanes: 2, molecules: 600}
-    params: {assay: hic+methylation, mode: bulk, endedness: single, conversion_chemistry: mCtoT, conversion_r1: CT}
+    params: {assay: hic_methylation, mode: bulk, endedness: single, conversion_chemistry: mCtoT, conversion_r1: CT}
 
   # ---- filters: cells, region mask, restriction digest -----------------------------------
   sc_pe_ctot_co_filters:
     quick: true
     data: sc_pe_ctot_co
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
              mask: assets/mask.bed, cells_min_reads: 1, cells_max_ch_level: 0.04, cells_barcodes: assets/barcodes.txt,
              methylation_trim_r1_5p: 5, methylation_trim_r1_3p: 3, methylation_trim_r2_5p: 5, methylation_trim_r2_3p: 3,
              chromosomes: [chr1, chr2],
@@ -135,7 +135,7 @@ datasets:
              contacts_short_piece_length: 100, contacts_short_piece_min_mapq: 61}
   bulk_pe_ctot_co_mask:
     data: bulk_pe_ctot_co
-    params: {assay: hic+methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
+    params: {assay: hic_methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
              mask: assets/mask.bed, methylation_trim_r1_5p: 2, methylation_trim_r2_3p: 4,
              chromosomes: [chr1, chr3], contacts_enzymes: [DpnII, HinfI], contacts_cis_min_distance_inward: 0}
   bulk_pe_ctot_co_mask_cached:
@@ -143,7 +143,7 @@ datasets:
     # The restriction fragments are a reference file: the second run finds them in the cache.
     data: bulk_pe_ctot_co
     cache_from: bulk_pe_ctot_co_mask
-    params: {assay: hic+methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
+    params: {assay: hic_methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
              mask: assets/mask.bed, methylation_trim_r1_5p: 2, methylation_trim_r2_3p: 4,
              chromosomes: [chr1, chr3], contacts_enzymes: [HinfI, DpnII], contacts_cis_min_distance_inward: 0}
     expect_output: "from cache:  the restriction fragments (DpnII, HinfI)"
@@ -152,16 +152,16 @@ datasets:
     # Ligation at DpnII sites after a fill-in with unmethylated nucleotides: hich drops the
     # filled-in bases by default (methylation_fill_in unset: DpnII's 4-base overhang).
     sim: {hic: true, chemistry: CtoT, molecules: 600, fill_in: DpnII}
-    params: {assay: hic+methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
+    params: {assay: hic_methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
              contacts_enzymes: [DpnII]}
   bulk_pe_ctot_co_fill_in_kept:
     # The same reads with the fill-in filter off: the filled-in calls reach the bedGraph.
     data: bulk_pe_ctot_co_fill_in
-    params: {assay: hic+methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
+    params: {assay: hic_methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
              contacts_enzymes: [DpnII], methylation_fill_in: 0}
   bulk_pe_ctot_co_stop:
     data: bulk_pe_ctot_co
-    params: {assay: hic+methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
+    params: {assay: hic_methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
              stop_after_qc: true}
     expect_output: "stopping after QC"
 
@@ -169,12 +169,12 @@ datasets:
   sc_pe_ctot_co_pbat_auto:
     data: sc_pe_ctot_co_pbat
     reference: fasta
-    params: {assay: hic+methylation, mode: single_cell, conversion_chemistry: CtoT}
+    params: {assay: hic_methylation, mode: single_cell, conversion_chemistry: CtoT}
     expect_output: "the reads show conversion_r1 = GA"
   bulk_pe_ctot_co_auto:
     data: bulk_pe_ctot_co
     reference: fasta
-    params: {assay: hic+methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT}
+    params: {assay: hic_methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT}
     expect_output: "the reads show conversion_r1 = CT"
   bulk_se_ctot_meth_ga_auto:
     data: bulk_se_ctot_meth_ga
@@ -182,7 +182,7 @@ datasets:
     expect_output: "the reads show conversion_r1 = GA"
   sc_pe_mctot_co_pbat_auto:
     data: sc_pe_mctot_co_pbat
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: mCtoT}
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: mCtoT}
     expect_output: "the reads show conversion_r1 = GA"
   bulk_pe_none_hic_fasta:
     quick: true
@@ -206,11 +206,11 @@ datasets:
     data: sc_pe_ctot_co_pbat
     reference: fasta
     cache_from: sc_pe_ctot_co_pbat_auto
-    params: {assay: hic+methylation, mode: single_cell, conversion_chemistry: CtoT}
+    params: {assay: hic_methylation, mode: single_cell, conversion_chemistry: CtoT}
     expect_output: "from cache:  the FASTA index, the alnbase index, minibwa's methylation index"
   sc_pe_ctot_co_default_cells:
     data: sc_pe_ctot_co
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
              cells_min_reads: null}
     expect_output: "no barcode passed the cell thresholds (cells_min_reads = 10000), so no per-cell file is written"
   bulk_pe_ctot_meth_r1_only:
@@ -221,11 +221,11 @@ datasets:
   neg_wrong_declaration:
     quick: true
     data: sc_pe_ctot_co
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: GA, conversion_r2: CT}
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: GA, conversion_r2: CT}
     expect_failure: "do not match the declared conversion"
   neg_se_ga_hic:
     data: bulk_se_ctot_meth_ga
-    params: {assay: hic+methylation, mode: bulk, endedness: single, conversion_chemistry: CtoT, conversion_r1: GA}
+    params: {assay: hic_methylation, mode: bulk, endedness: single, conversion_chemistry: CtoT, conversion_r1: GA}
     expect_failure: "single-end GA reads cannot be used for Hi-C"
   neg_same_conversion:
     data: bulk_pe_ctot_meth
@@ -237,11 +237,11 @@ datasets:
     expect_failure: "cannot tell the conversion of"
   neg_se_ga_hic_auto:
     data: bulk_se_ctot_meth_ga
-    params: {assay: hic+methylation, mode: bulk, endedness: single, conversion_chemistry: CtoT}
+    params: {assay: hic_methylation, mode: bulk, endedness: single, conversion_chemistry: CtoT}
     expect_failure: "single-end GA reads cannot be used for Hi-C"
   neg_sc_no_hook:
     data: sc_pe_ctot_co
-    params: {assay: hic+methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, hook: null}
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, hook: null}
     expect_failure: "a single_cell run needs a hook"
   neg_sheet_column:
     data: bulk_pe_ctot_meth

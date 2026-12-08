@@ -1,6 +1,6 @@
 # Single-cell Hi-C and methylation (snm3C-seq-like), plate-based: one FASTQ pair per cell.
 input: samples.tsv                 # library, fastq1, fastq2: one row per cell
-assay: hic+methylation
+assay: hic_methylation
 mode: single_cell
 reference_fasta: ref/genome.fa     # every index is found beside it or built
 conversion_chemistry: CtoT

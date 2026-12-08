@@ -44,7 +44,7 @@ hich samplesheet reads --pattern '{library}_L{lane}_R{read}.fastq.gz' -o samples
 # the sample sheet; the conversion is left out, so hich detects which read is CT and which GA.
 cat > params.yaml <<YAML
 input: samples.tsv
-assay: hic+methylation
+assay: hic_methylation
 mode: single_cell
 reference_fasta: ref/ref.fa
 conversion_chemistry: CtoT

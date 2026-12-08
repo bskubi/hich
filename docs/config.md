@@ -201,7 +201,7 @@ hich params [EXAMPLE] --input samples.tsv --reference genome.fa [--set KEY=VALUE
 
 ```yaml
 input: samples.tsv                     # the sample sheet (above)
-assay: hic+methylation                 # hic | methylation | hic+methylation
+assay: hic_methylation                 # hic | methylation | hic_methylation
 mode: single_cell                      # bulk | single_cell
 hook: read_name                        # single_cell only: where barcodes come from (see Barcodes)
 
@@ -228,7 +228,7 @@ the reference cache for later runs (`workflows/reference.nf`).
 | the FASTA index | `<fasta>.fai` | always |
 | the alnbase index | `<fasta>.aref` | always |
 | minibwa's index | `<fasta>.l2b` and `<fasta>.mbw` (CtoT: `<fasta>.meth.mbw`, from `minibwa index --meth`) | when a sample-sheet row gives FASTQ |
-| the restriction fragments, binned | `<fasta>.<enzymes>.digest.parquet` (`contacts_enzymes` sorted, joined by `+`, e.g. `hg38.fa.DpnII+HinfI.digest.parquet`) | Hi-C with `contacts_enzymes` |
+| the restriction fragments, binned | `<fasta>.<enzymes>.digest.parquet` (`contacts_enzymes` sorted, joined by `_`, e.g. `hg38.fa.DpnII_HinfI.digest.parquet`) | Hi-C with `contacts_enzymes` |
 
 hich builds each file only when the run needs it:
 

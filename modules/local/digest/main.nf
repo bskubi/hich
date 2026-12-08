@@ -10,7 +10,7 @@ nextflow.enable.types = true
 include { aggRun } from '../common'
 
 process DIGEST {
-    tag "${enzymes.join('+')}"
+    tag "${enzymes.join('_')}"
 
     input:
     fasta: Path
@@ -19,10 +19,10 @@ process DIGEST {
     bins_sql: Path              // sql/fragment_bins.sql
 
     output:
-    file("${fasta.name}.${enzymes.join('+')}.digest.parquet")
+    file("${fasta.name}.${enzymes.join('_')}.digest.parquet")
 
     script:
-    def out = "${fasta.name}.${enzymes.join('+')}.digest.parquet"
+    def out = "${fasta.name}.${enzymes.join('_')}.digest.parquet"
     def digests = enzymes.collect { e ->
         "fill=\$(python -c 'from Bio.Restriction import ${e}; print(max(-${e}.ovhg, 0))')" +
         " && cooler digest chrom.sizes ${fasta} ${e} | awk -v fill=\$fill -v OFS='\\t' '{print \$0, fill}'"

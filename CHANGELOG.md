@@ -73,6 +73,12 @@
 
 ### Changed (2026-12-08)
 
+- The cached restriction digest joins its enzymes with `_`, not `+`
+  (`hg38.fa.DpnII_HinfI.digest.parquet`). A digest cached under the old name is not read,
+  and is rebuilt once under the new one.
+- The co-assay is `assay: hic_methylation`, not `hic+methylation`, so the value needs no
+  escaping in a regex, a shell or a file name. A params file with the old value stops the
+  run, naming the allowed values.
 - `hich samplesheet`: a pattern with `/` matches the last parts of each file's path, as many
   as it has, wherever the file is and whichever folders are given. Fields can come from
   folder names when the folders are listed or globbed, e.g. `demultiplex/45*/` with

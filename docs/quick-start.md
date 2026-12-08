@@ -45,7 +45,7 @@ holds only what has no default:
 
 ```yaml
 input: samples.tsv
-assay: hic+methylation
+assay: hic_methylation
 mode: single_cell
 reference_fasta: ref/ref.fa
 conversion_chemistry: CtoT
@@ -63,7 +63,7 @@ reference_cache: reference-cache
 When it starts, the run prints what it will do:
 
 ```
-hich: hic+methylation, single_cell, paired-end (from the sample sheet)
+hich: hic_methylation, single_cell, paired-end (from the sample sheet)
   inputs:      1 file in 1 library; duplicates are marked within each library
   conversion:  CtoT, which read is CT detected from the reads
   reference:   ref/ref.fa

@@ -41,7 +41,7 @@ params {
     /** The sample sheet (TSV): one row per input file. See docs/config.md (Sample sheet). */
     input: Path
 
-    /** What the libraries measure: `hic`, `methylation` or `hic+methylation`. */
+    /** What the libraries measure: `hic`, `methylation` or `hic_methylation`. */
     assay: String
 
     /** `bulk` or `single_cell`. */
@@ -235,7 +235,7 @@ params {
 workflow {
     main:
     // ---- settings --------------------------------------------------------------------
-    def assay  = oneOf('assay', params.assay, ['hic', 'methylation', 'hic+methylation'])
+    def assay  = oneOf('assay', params.assay, ['hic', 'methylation', 'hic_methylation'])
     def mode   = oneOf('mode', params.mode, ['bulk', 'single_cell'])
     def endedness = params.endedness ? oneOf('endedness', params.endedness, ['paired', 'single']) : sheetEndedness(params.input)
     def hic  = assay.contains('hic')
