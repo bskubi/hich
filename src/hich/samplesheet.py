@@ -16,7 +16,7 @@ syntax of Python's `parse` library (str.format in reverse), matched against each
   one row. Without it, each FASTQ is single-end, or interleaved if its first two records
   are mates.
 - {} matches anything and is not kept. Any other {field} becomes a sheet column, which the
-  hook sees in ctx.row. {lane:d} matches digits only.
+  hook sees in read.row. {lane:d} matches digits only.
 - Fields match as little as they can, up to the text that follows them, and the pattern
   must match the whole name. With `/` in it, it matches as many of the path's last parts:
   '{plate}/{well}_R{read}.fq.gz' matches the file name and its folder's name, wherever the

@@ -73,6 +73,16 @@
 
 ### Changed (2026-12-08)
 
+- Hooks: a hook file can define just `barcode(read)`, which returns a read's barcode
+  (`read.name`, `read.tag(...)`, `read.file`, `read.row`, `read.records`) or `None` to
+  drop it. hich sets `<library>:<barcode>` on every record of the read. The built-in
+  hooks are one such function each. `edit(records, ctx)` still works for hooks that
+  change records or the header. `PREFIX_LIBRARY = False` in a hook file writes its
+  barcodes unchanged, as the built-in `tag` hook does. Dropped reads are counted as
+  `reads_dropped`.
+- `hich params`: repeated `--set` options add up (only the last one used to count); the
+  example's own files are checked and written as absolute paths too; a gzipped
+  `reference_fasta` stops it, as it now stops a run, with the `gunzip` advice.
 - The cached restriction digest joins its enzymes with `_`, not `+`
   (`hg38.fa.DpnII_HinfI.digest.parquet`). A digest cached under the old name is not read,
   and is rebuilt once under the new one.

@@ -44,7 +44,7 @@ def add_parser(subparsers):
     p.add_argument("example", nargs="?", help="an example params file to start from")
     p.add_argument("--input", type=Path, help="the sample sheet (input)")
     p.add_argument("--reference", type=Path, help="the reference FASTA (reference_fasta)")
-    p.add_argument("--set", nargs="+", default=[], metavar="KEY=VALUE", dest="settings",
+    p.add_argument("--set", nargs="+", action="extend", default=[], metavar="KEY=VALUE", dest="settings",
                    help="any other setting, its value read as YAML")
     p.add_argument("-o", "--output", type=Path, default=Path("params.yaml"))
     p.add_argument("--force", action="store_true", help="overwrite the output if it exists")
@@ -108,6 +108,8 @@ def check(key, value, props):
         check_items = TYPES.get(p["items"]["type"])
         if check_items and not all(isinstance(v, check_items) for v in items):
             raise ParamsError(f"{key} must be a list of {p['items']['type']} values, not {value!r}")
+    if key == "reference_fasta" and str(value).endswith(".gz"):
+        raise ParamsError(f"reference_fasta: {value} is compressed; decompress it first (gunzip {value})")
     if p.get("format") == "file-path" and p.get("exists") and not Path(value).is_file():
         option = {"input": "--input", "reference_fasta": "--reference"}.get(key, f"--set {key}=...")
         raise ParamsError(f"{key}: {value} does not exist; set it with {option}")
@@ -122,6 +124,13 @@ def check(key, value, props):
 def params_text(example, settings):
     """The params file: the example's text (or none) with each setting written on its own line."""
     props, required = schema_properties()
+    if example:
+        # The example's own files (input, reference_fasta) are checked and resolved like yours.
+        path = pipeline_dir() / "examples" / "params" / f"{example}.yaml"
+        if path.is_file():
+            for key, value in (yaml.safe_load(path.read_text()) or {}).items():
+                if key not in settings and props.get(key, {}).get("format") == "file-path":
+                    settings[key] = value
     for key, value in settings.items():
         check(key, value, props)
         # A file is written as an absolute path, so the run can start from any folder.

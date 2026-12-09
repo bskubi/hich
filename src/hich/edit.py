@@ -14,7 +14,7 @@ import sys
 import pysam
 
 from .grouping import WINDOW, Grouping
-from .hook import Context, templates
+from .hook import Context, barcodes, templates
 from .output import BARCODE_TAG, with_program, write_stats
 
 
@@ -22,8 +22,8 @@ def load_hook(path):
     spec = importlib.util.spec_from_file_location("hich_user_hook", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    if not hasattr(module, "edit"):
-        sys.exit(f"hich edit: {path} must define edit(records, ctx)")
+    if not hasattr(module, "barcode") and not hasattr(module, "edit"):
+        sys.exit(f"hich edit: {path} must define barcode(read), or edit(records, ctx)")
     return module
 
 
@@ -77,7 +77,9 @@ def run(args):
         header = with_program(header, "hich edit")
 
         records = counted(grouped(bam_in.fetch(until_eof=True), ctx), ctx, "records_in")
-        records = hook.edit(records, ctx)
+        records = (hook.edit(records, ctx) if hasattr(hook, "edit")
+                   else barcodes(hook.barcode, records, ctx, BARCODE_TAG,
+                                 getattr(hook, "PREFIX_LIBRARY", True)))
         records = checked(records, ctx, BARCODE_TAG)
         if args.read_suffix:
             records = suffixed(records, args.read_suffix)
@@ -105,7 +107,7 @@ def add_parser(subparsers):
     p.add_argument("output", nargs="?", default="-", help="uncompressed BAM (default: stdout)")
     p.add_argument("--row", required=True, help="JSON file holding this input file's sample-sheet row")
     p.add_argument("--path", required=True, help="the input file's original path, for the hook")
-    p.add_argument("--hook", required=True, help="Python file defining edit(records, ctx)")
+    p.add_argument("--hook", required=True, help="Python file defining barcode(read), or edit(records, ctx)")
     p.add_argument("--stats", help="tidy TSV of the hook's counts")
     p.add_argument("--read-suffix", help="text appended to every read name, after the hook")
     p.set_defaults(func=run)

@@ -1,17 +1,9 @@
-"""Built-in hook `read_name`: the cell barcode is the read name's prefix, before the first ':'.
+"""Built-in hook `read_name`: the barcode is the read name's start, before the first ':'.
 
-For read names like `cell0:1`, records get `CB:Z:<library>:cell0`, so plates or
-libraries that reuse barcode sequences stay separate. Copy and edit for your own
-read-name layout.
+A read named Z0001-ACGTTGCTCC-ATCTGCCA:1 gets the barcode Z0001-ACGTTGCTCC-ATCTGCCA.
+To write your own hook, copy this file and change the line after `def barcode(read):`.
 """
 
-from hich.hook import templates
 
-
-def edit(records, ctx):
-    library = ctx.row["library"]
-    for template in templates(records):
-        cell = template[0].query_name.split(":", 1)[0]
-        for record in template:
-            record.set_tag("CB", f"{library}:{cell}", value_type="Z")
-        yield from template
+def barcode(read):
+    return read.name.split(":")[0]

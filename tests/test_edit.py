@@ -82,3 +82,59 @@ def test_the_window_forgets_old_names():
     assert [r.query_name for r in grouped(map(R, names), ctx, window=1)] == names
     with pytest.raises(SystemExit):
         list(grouped(map(R, names), ctx, window=3))
+
+
+def run_hook(tmp_path, hook, records, row=None):
+    """Run `hich edit` with a hook file's text over records [(name, {tag: value})]; return
+    [(name, CB)] written, and the stderr."""
+    header = {"HD": {"VN": "1.6", "SO": "unsorted"}, "SQ": [{"SN": "chr1", "LN": 1000}]}
+    bam = tmp_path / "MS8A_MP.Z0001.bam"
+    with pysam.AlignmentFile(str(bam), "wb", header=header) as out:
+        for name, tags in records:
+            r = pysam.AlignedSegment()
+            r.query_name, r.flag, r.query_sequence = name, 4, "ACGT"
+            r.query_qualities = pysam.qualitystring_to_array("IIII")
+            r.set_tags(list(tags.items()))
+            out.write(r)
+    (tmp_path / "row.json").write_text(json.dumps(row or {"library": "lib1"}))
+    hook_path = tmp_path / "hook.py"
+    hook_path.write_text(hook)
+    out = subprocess.run([sys.executable, "-m", "hich", "edit", "--hook", str(hook_path),
+                          "--row", str(tmp_path / "row.json"), "--path", str(bam),
+                          "--stats", str(tmp_path / "stats.tsv"), str(bam), str(tmp_path / "out.bam")],
+                         capture_output=True, text=True)
+    if out.returncode:
+        return None, out.stderr
+    with pysam.AlignmentFile(str(tmp_path / "out.bam"), check_sq=False) as f:
+        return [(r.query_name, r.get_tag("CB")) for r in f], out.stderr
+
+
+def test_a_barcode_hook_sets_every_record_of_a_read(tmp_path):
+    hook = 'def barcode(read):\n    return f"{read.tag(\'ba\')}_{read.tag(\'bb\')}"\n'
+    records = [("r1", {"ba": "AAC", "bb": "GGT"}), ("r1", {"ba": "AAC"}), ("r2", {"ba": "TTT", "bb": "CCC"})]
+    got, _ = run_hook(tmp_path, hook, records)
+    assert got == [("r1", "lib1:AAC_GGT"), ("r1", "lib1:AAC_GGT"), ("r2", "lib1:TTT_CCC")]
+
+
+def test_a_barcode_hook_drops_a_read_on_none(tmp_path):
+    hook = 'def barcode(read):\n    return read.tag("CB")\n'
+    got, _ = run_hook(tmp_path, hook, [("r1", {"CB": "x"}), ("r2", {})])
+    assert got == [("r1", "lib1:x")]
+    assert "reads_dropped\t1" in (tmp_path / "stats.tsv").read_text()
+
+
+@pytest.mark.parametrize("builtin,name,tags,want", [
+    ("barcode_from_read_name.py", "Z0001-ACGTTGCTCC-ATCTGCCA:1", {}, "lib1:Z0001-ACGTTGCTCC-ATCTGCCA"),
+    ("barcode_from_file.py", "r1", {}, "lib1:MS8A_MP"),
+    ("barcode_from_tag.py", "r1", {"CB": "AAAC"}, "AAAC"),            # written unchanged
+])
+def test_built_in_hooks(tmp_path, builtin, name, tags, want):
+    from pathlib import Path
+    hook = (Path(__file__).resolve().parents[1] / "hooks" / builtin).read_text()
+    got, err = run_hook(tmp_path, hook, [(name, tags)])
+    assert got == [(name, want)], err
+
+
+def test_a_hook_needs_barcode_or_edit(tmp_path):
+    got, err = run_hook(tmp_path, "x = 1\n", [("r1", {})])
+    assert got is None and "must define barcode(read), or edit(records, ctx)" in err

@@ -337,10 +337,25 @@ read's verdict are always written to `qc/<input>.conversion_check.tsv`.
 
 ### The record hook (`hich edit`)
 
-Different protocols need small, specific fixes before duplicate marking: a
-barcode moved out of the read name or the file name, a tag rewritten, or a
-control barcode dropped. hich runs a user Python file on each input file's
-name-grouped record stream:
+Different protocols put the cell barcode in different places: the read name, a tag, the
+file name. A single-cell run gives hich a Python file, the hook, that says where. Most
+hooks are one function:
+
+```python
+def barcode(read):
+    return read.name.split(":")[0]
+```
+
+`hich edit` groups each input file's name-grouped records by read and calls `barcode` once
+per read, with the read's name, tags, file name, sample-sheet row and records. It writes
+`<library>:<barcode>` to `CB` on every record of the read, or drops the read when the
+function returns `None` (counted as `reads_dropped`). A hook file with
+`PREFIX_LIBRARY = False` gets its barcodes written unchanged, as the built-in `tag` hook
+does, since one BAM can hold several libraries. The settings reference describes
+[writing one](config.md#barcodes).
+
+A hook that must do more, such as rewrite a tag, drop a control barcode's records or
+change the header, defines `edit` instead, and `hich edit` calls it in place of `barcode`:
 
 ```python
 # hook.py
@@ -355,7 +370,7 @@ def edit(records, ctx):
     ctx.path, ctx.filename: the input file this stream came from
     ctx.row:                the file's sample-sheet row
     ctx.count(key, n=1):    add to the hook's statistics
-    Yield the records to keep."""
+    Yield the records to keep, each with its CB tag."""
     plate = ctx.filename.split("_")[0]         # key info only in the file name
     for tmpl in templates(records):            # one read name at a time
         cell = tmpl[0].query_name.split(":")[-1]
@@ -365,24 +380,25 @@ def edit(records, ctx):
 ```
 
 - The hook runs once per input file, so the file's name, path and
-  sample-sheet row are plain values on `ctx`.
-- `hich.hook.templates` groups the stream by read name for hooks that work on
-  one template at a time, which is the usual case.
+  sample-sheet row are plain values on `read` and `ctx`.
 - `hich edit` checks that every output record has the barcode tag, and that
   the tag is the same across all records of a template.
+- An `edit` hook writes `CB` itself, so the library prefix is its own to add.
 - **Without a hook** (bulk data), `hich edit` does not run at all. `hich tag`
   takes its place: one plain loop that writes `CB` as the library name,
   appends the read-name suffix, checks the grouping and writes the same
   counts, in about half the time (11 s per million pairs against 20 s). A
   single-cell run without a hook stops before it starts, since every library
   would be one cell.
-- Three hooks are built in, by name: `read_name` (the read name's prefix
+- Three hooks are built in, by name: `read_name` (the read name's start
   before the first `:`), `tag` (a `CB` tag already on aligned input) and
-  `file` (one cell per input file). They are the files in `hooks/`,
-  which you can copy and edit for any other layout.
+  `file` (one cell per input file). They are the files in `hooks/`, one
+  `barcode` function each, to copy and edit for any other layout.
+- hich sets each input file's read group before the hook runs: minibwa writes
+  it for FASTQ, and `samtools addreplacerg` replaces it for BAM and CRAM.
 
-For bulk data the barcode is the library name. The default single-cell barcode
-is `<library>:<cell barcode>`, so plates that reuse barcode sequences stay
+For bulk data the barcode is the library name. The single-cell barcode is
+`<library>:<cell barcode>`, so plates that reuse barcode sequences stay
 separate, and replicate libraries are not marked as duplicates of each other.
 
 ### Overlap masking

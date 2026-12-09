@@ -7,7 +7,7 @@ conversion_chemistry: CtoT
 # PBAT-like (read 1 GA, read 2 CT); detected from the reads unless declared.
 
 # Each input file is one cell, named after the file. For barcodes in the read names, use
-# `hook: read_name`; for your own layout, a Python file (see hooks/, the built-in ones).
+# `hook: read_name`; for your own layout, a Python file with a barcode(read) function (see hooks/).
 hook: file
 
 # A cell has at least this many non-duplicate read pairs. Check it against qc/summary.tsv

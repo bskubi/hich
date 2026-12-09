@@ -57,7 +57,7 @@ folders of reads. See [Writing the sheet](#writing-the-sheet).
 | `fastq2` | | Read 2 (paired-end). |
 | `interleaved` | | `true` if `fastq1` holds both mates. |
 | `bam` / `cram` | one input per row | Aligned reads, used as they are (not realigned). |
-| any other column | | Available to the hook as `ctx.row`. |
+| any other column | | Available to the hook as `read.row`. |
 
 The rules:
 
@@ -126,7 +126,7 @@ says why, and suggests a pattern from the first file's name.
   mates. Paired and single-end FASTQ together stop `hich samplesheet`.
 - `{}` matches anything and is not kept.
 - Any other field (`{lane}`, `{well}`) becomes a sheet column, which the hook sees in
-  `ctx.row`. `{lane:d}` matches digits only.
+  `read.row`. `{lane:d}` matches digits only.
 - Fields match as little as they can, up to the text that follows them. The pattern must
   match the whole file name, and `{library}` may hold `_`.
 - With a `/`, the pattern matches as many of the path's last parts: one `/` matches the file
@@ -161,17 +161,46 @@ Otherwise they take it from the header's read groups, when those name one librar
 
 ### Barcodes
 
-Single-cell runs need a `hook` that puts each read's cell barcode in the `CB` tag. Give a
-built-in hook by name, or a Python file:
+Single-cell runs need a `hook` that says what each read's cell barcode is. Give a built-in
+hook by name, or a Python file of your own:
 
 | `hook` | The barcode |
 |---|---|
-| `read_name` | The read name's prefix before the first `:` (`cell0:...`), as `<library>:<prefix>`. |
-| `tag` | A `CB` tag already on every record of aligned input. |
-| `file` | The input file's name without extension, as `<library>:<name>`: one cell per file. |
-| a `.py` file | Whatever its `edit(records, ctx)` sets. `hooks/` has the built-in ones to copy. |
+| `read_name` | The read name's start, before the first `:` (`Z0001-ACGTTGCTCC-ATCTGCCA:1` gives `Z0001-ACGTTGCTCC-ATCTGCCA`). |
+| `tag` | A `CB` tag already on the records of aligned input, written unchanged. Reads without one are dropped. |
+| `file` | The input file's name, up to its first `.`: one cell per file. |
+| a `.py` file | Whatever its `barcode(read)` function returns. |
 
-A bulk run needs no hook. Each library is its one barcode.
+hich writes each barcode as `<library>:<barcode>`, so barcodes reused across libraries stay
+apart. The `tag` hook is the exception: one BAM can hold several libraries, so it writes the
+tag unchanged. A bulk run needs no hook. Each library is its one barcode.
+
+**Writing your own hook.** A hook file defines one function, which returns a read's barcode:
+
+```python
+# my_hook.py: the barcode joins the ba and bb tags, e.g. AACC_GGTT
+def barcode(read):
+    return f"{read.tag('ba')}_{read.tag('bb')}"
+```
+
+Then set `hook: /path/to/my_hook.py`. The function gets one read at a time, with:
+
+| | |
+|---|---|
+| `read.name` | the read name, as sequenced |
+| `read.tag("ba")` | a tag's value, or `None` if the read has no such tag |
+| `read.file` | the input file's name, e.g. `MS8A_MP.Z0001.fastq.gz` |
+| `read.row` | the input file's sample-sheet row, e.g. `read.row["library"]`, or a column of your own |
+| `read.records` | the read's pysam records, for anything else |
+
+Return the barcode as text, or `None` to drop the read. If your barcodes already name their
+library, add the line `PREFIX_LIBRARY = False` to the file, and hich writes them unchanged.
+The built-in hooks are in `hooks/`, one short function each, to copy.
+
+Tags reach the hook only from BAM or CRAM input, since FASTQ carries none. hich sets its own
+read group (`RG`) before the hook runs, so the input's read groups are not available to it.
+A hook that must change records or the header defines `edit(records, ctx)` instead. See
+[The record hook](architecture.md#the-record-hook-hich-edit).
 
 ## Params file
 

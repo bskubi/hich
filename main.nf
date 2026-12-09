@@ -89,8 +89,9 @@ params {
     /**
      * Where each read's cell barcode comes from; required for single_cell. A built-in hook
      * (`read_name`: the read name's prefix before the first ':'; `tag`: a CB tag already on
-     * aligned input; `file`: one cell per input file) or a Python file of your own
-     * (hooks/, docs/architecture.md). Bulk runs need none: the barcode is the library.
+     * aligned input; `file`: one cell per input file) or a Python file of your own with a
+     * barcode(read) function (hooks/, docs/config.md Barcodes). Bulk runs need none: the
+     * barcode is the library.
      */
     hook: String?
 
@@ -259,6 +260,8 @@ workflow {
 
     // ---- reference: found beside the FASTA or in the cache, else built ------------------
     def fasta = params.reference_fasta
+    if (fasta.name.endsWith('.gz'))
+        error "hich: reference_fasta ${fasta} is compressed; decompress it first (gunzip ${fasta.name})"
     def aligning = samples.any { s -> s.kind == 'fastq' }
     def ctot = chemistry == 'CtoT'
     def enzymes: List<String> = hic ? params.contacts_enzymes.toSorted() : []
