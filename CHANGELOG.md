@@ -83,6 +83,24 @@
 - `docs/resources.md`: where to put the work directory (`-w`, `workDir`), and what hich
   checks when a run starts.
 
+### Fixed (2026-12-10)
+
+- A DuckDB step that was stopped left DuckDB's temp files in its task folder: a `METH_BULK`
+  task Nextflow killed left 965 GB in the work directory. Every step that runs `alnbase-agg`
+  now removes its `duckdb_tmp` folder when its script ends, also when Nextflow stops it
+  (`cleanTemp()` in `modules/local/common.nf`). A process killed outright (signal 9) still
+  cannot.
+- The single-cell CH outputs needed about six times the size of the hits in scratch space
+  while they ran, because each sorted every site in one query. alnbase-agg 0.9.2, now
+  required, writes the bedGraph one contig at a time and the Amethyst file one range of
+  cells at a time. On 200 million synthetic calls (2.2 GB of hits) the peak fell from 12.0
+  to 1.1 GB for the CH bedGraph and from 12.2 to 1.8 GB for the Amethyst CH group, and both
+  ran faster (278 to 180 s, 388 to 340 s). The bedGraph is the same file; the Amethyst file
+  holds the same rows.
+- Amethyst H5: two rows of one cell at one position (a context counted per strand, covered
+  on both) now come in a fixed order, plus strand first. Their order used to vary from run
+  to run.
+
 ### Fixed (2026-12-09)
 
 - `METH_SC` and `METH_BULK` ran out of memory on large runs (a single-cell mouse sciMET run,

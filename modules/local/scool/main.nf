@@ -4,7 +4,7 @@
 
 nextflow.enable.types = true
 
-include { aggRun } from '../common'
+include { aggRun ; cleanTemp } from '../common'
 
 process SCOOL {
     tag "${pairs.baseName}:${resolution}"
@@ -29,6 +29,7 @@ process SCOOL {
     script:
     def agg = aggRun(task.cpus, task.memory.toMega())
     """
+    ${cleanTemp()}
     ${agg} -I contacts_filter sql/contacts_scool.sql \\
       -s pairs=${pairs} -s fai=${fai} -s mask=${mask} -s fragments=${fragments} -s cells=${cells} \\
       -s resolution=${resolution} ${contact_args} \\

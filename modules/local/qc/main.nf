@@ -4,7 +4,7 @@
 
 nextflow.enable.types = true
 
-include { aggRun } from '../common'
+include { aggRun ; cleanTemp } from '../common'
 
 include { Partition } from '../types'
 
@@ -32,6 +32,7 @@ process QC {
     def agg = aggRun(task.cpus, task.memory.toMega())
     def contacts = settings.hic ? "${agg} sql/qc_pairs.sql -s pairs=${part.pairs} -s out=${part.id}" : ''
     """
+    ${cleanTemp()}
     ${agg} sql/qc_hits.sql -s hits=${part.hits} -s endedness=${settings.endedness} \\
       -s fragments=${fragments} -s out=${part.id}
     ${contacts}

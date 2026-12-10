@@ -3,7 +3,7 @@
 
 nextflow.enable.types = true
 
-include { aggRun } from '../common'
+include { aggRun ; cleanTemp } from '../common'
 
 process PAIRS_FILE {
     input:
@@ -26,6 +26,7 @@ process PAIRS_FILE {
     script:
     def agg = aggRun(task.cpus, task.memory.toMega())
     """
+    ${cleanTemp()}
     ${agg} -I contacts_filter sql/contacts_pairs.sql \\
       -s pairs='pairs_*.parquet' -s fai=${fai} -s mask=${mask} -s fragments=${fragments} -s cells=${cells} ${contact_args} \\
       -s out=run.pairs

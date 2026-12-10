@@ -3,7 +3,7 @@
 
 nextflow.enable.types = true
 
-include { aggRun ; recordSettings } from '../common'
+include { aggRun ; cleanTemp ; recordSettings } from '../common'
 
 process METH_SC {
     input:
@@ -31,6 +31,7 @@ process METH_SC {
         "${agg} sql/meth_amethyst.sql \${common} -s relation=m${ctx} -s context=${ctx} -s out=run.h5"
     }.join('\n')
     """
+    ${cleanTemp()}
     common="-s hits=hits_*.parquet -s fai=${fai} -s mask=${mask} -s fragments=${fragments} -s cells=${cells} \\
       ${methylation_args}"
     ${runs}

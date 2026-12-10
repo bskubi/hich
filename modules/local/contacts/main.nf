@@ -2,7 +2,7 @@
 
 nextflow.enable.types = true
 
-include { aggRun } from '../common'
+include { aggRun ; cleanTemp } from '../common'
 
 process CONTACTS {
     tag "${hits.baseName}"
@@ -22,6 +22,7 @@ process CONTACTS {
     script:
     def agg = aggRun(task.cpus, task.memory.toMega())
     """
+    ${cleanTemp()}
     ${agg} sql/contacts.sql \\
       -s hits=${hits} -s fai=${fai} -s endedness=${endedness} \\
       -s out=${hits.baseName.replaceFirst('hits', 'pairs')}.parquet

@@ -200,6 +200,12 @@ should not be shared with other work, so on a cluster run it inside a whole-node
   methylation index), 3 GB for read batches, and 256 MB per sort thread. hich reads
   `PREP_FILE`'s request from `withName` selectors and generic `process` settings in your
   config, as on a first attempt, and does not read `withLabel`.
+- **Scratch the DuckDB steps use while they run.** A step that counts or sorts more than
+  fits in its memory writes the rest to a `duckdb_tmp` folder in its task folder and removes
+  it when it ends. On 200 million single-cell CH calls (2.2 GB of hits) the Amethyst file
+  peaked at 1.8 GB, the cellInfo at 1.9 GB and the bedGraph at 1.1 GB, so allow about the
+  size of the hits for each methylation step that runs at once. The free-space check above
+  does not count this.
 - **What a resource change reruns under `-resume`.** Changing `PREP_FILE`'s CPUs reruns it,
   because its sort thread count is in its command. Changing `ALNBASE_QUERY`'s CPUs reruns
   everything after it, because the partitions change.

@@ -1,4 +1,4 @@
-{% set version = "0.2.0.dev6" %}  # keep equal to src/hich/__init__.py
+{% set version = "0.2.0.dev7" %}  # keep equal to src/hich/__init__.py
 
 package:
   name: hich
@@ -34,7 +34,7 @@ requirements:
     - hictk 2.2.0 hich_*
     - minibwa 0.7 r429_*
     - alnbase 0.1.35
-    - alnbase-agg 0.9.1
+    - alnbase-agg 0.9.2
     - python-duckdb >=1.5.6,<2.1     # tested on 1.5.6 and 2.0.0; alnbase-agg itself allows any >=1.1
 
 test:

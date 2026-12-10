@@ -3,7 +3,7 @@
 
 nextflow.enable.types = true
 
-include { aggRun } from '../common'
+include { aggRun ; cleanTemp } from '../common'
 
 process REGIONS_MASK {
     input:
@@ -20,6 +20,7 @@ process REGIONS_MASK {
 
     script:
     """
+    ${cleanTemp()}
     ${aggRun(task.cpus, task.memory.toMega())} sql/regions_mask.sql \\
       -s mask=${mask} -s regions=${regions} -s fai=${fai} -s out=regions_mask.bed
     """

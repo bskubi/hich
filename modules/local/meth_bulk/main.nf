@@ -3,7 +3,7 @@
 
 nextflow.enable.types = true
 
-include { aggRun ; recordSettings } from '../common'
+include { aggRun ; cleanTemp ; recordSettings } from '../common'
 
 process METH_BULK {
     input:
@@ -29,6 +29,7 @@ process METH_BULK {
         "${agg} sql/meth_bedgraph.sql \${common} -s relation=m${ctx} -s out=run.${ctx}.bedGraph"
     }.join('\n')
     """
+    ${cleanTemp()}
     common="-s hits=hits_*.parquet -s fai=${fai} -s mask=${mask} -s fragments=${fragments} -s cells=${cells} \\
       ${methylation_args}"
     ${runs}

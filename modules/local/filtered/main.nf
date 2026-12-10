@@ -3,7 +3,7 @@
 
 nextflow.enable.types = true
 
-include { aggRun } from '../common'
+include { aggRun ; cleanTemp } from '../common'
 
 include { Partition } from '../types'
 
@@ -42,6 +42,7 @@ process FILTERED {
     ${agg} sql/filtered_meth.sql -s hits=${part.hits} -s fai=${fai} -s mask=${mask} \\
       -s fragments=${fragments} ${settings.methylation_args} -s out=${part.id}.filtered_methylation.parquet"""
     """
+    ${cleanTemp()}
     ${contacts}
     ${methylation}
     """

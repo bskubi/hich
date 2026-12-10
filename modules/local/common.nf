@@ -11,6 +11,15 @@ def aggRun(cpus: Integer, memoryMb: Long) -> String {
 }
 
 /**
+ * The first line of a script that calls aggRun: removes DuckDB's temp folder when the script
+ * ends, also when Nextflow stops it. DuckDB deletes its own temp files only when it closes,
+ * and a killed METH_BULK left 965 GB of them in its task folder.
+ */
+def cleanTemp() -> String {
+    return "trap 'rm -rf duckdb_tmp' EXIT"
+}
+
+/**
  * Shell that records `provenance` (lib/RunSettings.groovy) in each of `files`, final files a
  * task wrote (bin/record_settings.py).
  */

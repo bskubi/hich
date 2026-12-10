@@ -7,7 +7,7 @@
 
 nextflow.enable.types = true
 
-include { aggRun } from '../common'
+include { aggRun ; cleanTemp } from '../common'
 
 process DIGEST {
     tag "${enzymes.join('_')}"
@@ -28,6 +28,7 @@ process DIGEST {
         " && cooler digest chrom.sizes ${fasta} ${e} | awk -v fill=\$fill -v OFS='\\t' '{print \$0, fill}'"
     }
     """
+    ${cleanTemp()}
     set -o pipefail
     cut -f 1,2 ${fai} > chrom.sizes
     ( ${digests.join(' && ')} ) > fragments.bed

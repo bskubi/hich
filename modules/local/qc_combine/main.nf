@@ -3,7 +3,7 @@
 
 nextflow.enable.types = true
 
-include { aggRun } from '../common'
+include { aggRun ; cleanTemp } from '../common'
 
 process QC_COMBINE {
     input:
@@ -24,6 +24,7 @@ process QC_COMBINE {
     script:
     def agg = aggRun(task.cpus, task.memory.toMega())
     """
+    ${cleanTemp()}
     # One table per name: <partition>.<table>.parquet.
     for table in \$(ls *.parquet | awk -F. '{print \$(NF-1)}' | grep -v '^filtered_' | sort -u); do
       ${agg} sql/qc_sum.sql -s "parts=*.\${table}.parquet" -s out=\${table}.tsv

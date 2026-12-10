@@ -118,6 +118,10 @@ Per input file, as written (no parser needed):
 
 - [ ] [perf] `PREP_FILE`'s single-threaded stages may cap alignment on large machines. Measured on 1M records of 150 bp bisulfite pairs (dev machine): `alnbase overlap` 145k records/s, `hich edit` with the `read_name` hook 225k, `samtools fixmate` 330k; minibwa `--meth` at 8 threads about 143k. Paired-end runs given many more than 8 CPUs are likely held at `alnbase overlap`'s rate; measure on a real large run (records in `hook.tsv` over `realtime`), and thread or split it if so
 
+- [ ] [nf] Upgrading hich makes `-resume` rerun every step, alignment included (seen 0.2.0.dev5 to dev6, 2026-12-09). Nextflow keys an input file on its path, size and modification time, and a new package gives every file under `share/hich` a new time: the built-in hook that `PREP_FILE` reads, the `bin/` scripts, the SQL files. A step should rerun only when a file it reads changed in content. Options: give the installed files fixed times in the conda recipe; or pass hich's own small files so that Nextflow hashes their content. Workaround used: `touch -r` each unchanged file from the old package in conda's package cache.
+- [ ] [test] Compare hich with other single-cell methylation pipelines on CH calls at very large sizes: where each runs out of memory or time, and how the outputs differ. hich's known next limits are the Amethyst file's final sort and the read filter's one count over every call (10.8 billion calls finished at 48 GB with alnbase-agg 0.9.1).
+- [ ] [test] `tests/check.py`: "fill-in bases lie where the filter drops calls" fails on freshly simulated datasets that simulate no fill-in (`sc_pe_ctot_co_filters`, `bulk_pe_ctot_co_mask_cached`): their truth table has the `fill_in` column with no fill-in calls, and the check wants at least one. It passed on data simulated before the column existed.
+
 ## 11. Planned analyses
 
 - [ ] Distance decay by orientation, methylation correlation over distance (also by same vs
