@@ -24,7 +24,7 @@ process METH_BULK {
     files('run.*.bedGraph')
 
     script:
-    def agg = aggRun(task.cpus, task.memory)
+    def agg = aggRun(task.cpus, task.memory.toMega())
     def runs = contexts.collect { ctx ->
         "${agg} sql/meth_bedgraph.sql \${common} -s relation=m${ctx} -s out=run.${ctx}.bedGraph"
     }.join('\n')

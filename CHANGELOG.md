@@ -71,8 +71,65 @@
   duplicates) as numbers, the bedGraph check reads levels as decimals (it read 33.33 as 33
   when the sampled rows were whole numbers), and a bedGraph difference prints examples.
 
+### Added (2026-12-09)
+
+- `NODE_CHECK`: a task at the start of every run measures the work directory's write speed,
+  small-file speed and free space, and the node's CPUs and memory, and prints them on one
+  line. It warns when the work directory is slow (under 100 MB/s or over 0.5 ms per small
+  file) and asks whether a faster scratch drive is available; when its drive has less free
+  than 8 times the inputs; and when `PREP_FILE`, as the config sets it, asks for under half
+  the node's CPUs (inputs over 1 GB), less memory than alignment needs, or more than the
+  machine has. `lib/NodeCheck.groovy` reads the request from the config.
+- `docs/resources.md`: where to put the work directory (`-w`, `workDir`), and what hich
+  checks when a run starts.
+
+### Fixed (2026-12-09)
+
+- `METH_SC` and `METH_BULK` ran out of memory on large runs (a single-cell mouse sciMET run,
+  55 GB of hits, failed at 12 and at 48 GB). The region mask was a correlated subquery,
+  which DuckDB runs by first collecting every distinct (contig, position) of the input,
+  with or without a mask. `mask.sql` now gives `mask_lists`, the intervals per contig and
+  1 Mb bin, which `meth_common.sql` and `contacts_selected.sql` join; `masked()` takes the
+  joined intervals. On 30 million calls at distinct positions the query's peak fell from
+  1.3 GB to 0.2 GB, and the single-cell methylation script on 30 million calls, which
+  failed after spilling the 4 GB of disk free, finishes. Same masked positions, on DuckDB
+  1.5.6 and 2.0.
+- With the mask fixed, the same run's CH bedGraph still ran out of memory at 48 GB. Each
+  methylation output counted its sites and then sorted or summed them in one query, which
+  DuckDB could not spill. Fixed in alnbase-agg 0.9.0, now required: each format counts its
+  sites once into a table, and `alnbase-agg run` keeps its database in a file in the task's
+  DuckDB temp folder, deleted at the end, so the table can spill. The bedGraph also counts the
+  run as one block, since it sums over cells. On 200 million synthetic single-cell calls
+  (2.2 GB of hits), the CH bedGraph, the Amethyst H5 and the cellInfo failed at 2 GB and now
+  finish. The bedGraph and the Amethyst H5 hold the same values as before.
+- The same run (10.8 billion calls) then ran out of memory at 48 GB in the Amethyst CH file.
+  DuckDB splits a count that does not fit in memory into at most 256 parts and must hold a
+  whole part in memory to finish it; with about one site per call, several parts at once
+  filled the limit. alnbase-agg 0.9.1, now required, counts the sites one contig at a time,
+  and the reads that fail the conversion filter are stored once in a table
+  (`sql/meth_common.sql`). On the 200 million synthetic calls, the Amethyst CH file and the
+  cellInfo failed at 1000 MB with 8 threads (the cluster run's memory per call) and now
+  finish, as do the Amethyst CG file and the CH bedGraph. At 400 MB the cellInfo finishes
+  and the Amethyst CH file fails in its sort.
+- The cellInfo's `all_calls` counted each CH call twice: it summed the relations' calls, and
+  a CH call is in both mCH and mCHG or mCHH. alnbase-agg 0.9.0 counts the calls themselves,
+  once each, however the relations overlap.
+
+### Changed (2026-12-09)
+
+- A DuckDB step that stops at its memory limit (exit 1, `Out of Memory Error`) runs again with
+  more memory, as a task killed for its memory does. It used to stop the run: a single-cell
+  mouse methylation run's `METH_SC` stopped at 12 GB.
+- `tests/run.py` writes under the folder `HICH_TEST_WORK` names, when set, in place of
+  `tests/work/`.
+
 ### Changed (2026-12-08)
 
+- Runs no longer warn `Type checking found 11 error(s)`: Nextflow's checker rejected
+  `task.memory` passed to `aggRun` as a `MemoryUnit`; it now takes megabytes.
+- The docs and `examples/configs/slurm-launch.sh` run hich with `hich run`, not
+  `nextflow run hich`, which Nextflow reads as the GitHub pipeline `bskubi/hich` and runs
+  from a downloaded copy, possibly an old one, instead of the installed pipeline.
 - Hooks: a hook file can define just `barcode(read)`, which returns a read's barcode
   (`read.name`, `read.tag(...)`, `read.file`, `read.row`, `read.records`) or `None` to
   drop it. hich sets `<library>:<barcode>` on every record of the read. The built-in

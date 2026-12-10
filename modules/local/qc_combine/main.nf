@@ -22,7 +22,7 @@ process QC_COMBINE {
     record(tables: files('*.tsv'), cells: file('cells.tsv'))
 
     script:
-    def agg = aggRun(task.cpus, task.memory)
+    def agg = aggRun(task.cpus, task.memory.toMega())
     """
     # One table per name: <partition>.<table>.parquet.
     for table in \$(ls *.parquet | awk -F. '{print \$(NF-1)}' | grep -v '^filtered_' | sort -u); do

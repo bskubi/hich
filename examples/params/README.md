@@ -12,4 +12,4 @@ protocol's name, so these are suggestions, not presets. The [settings reference]
 | `bulk-taps.yaml` | bulk TAPS |
 | `snm3c-seq.yaml` | single-cell Hi-C and methylation, one FASTQ pair per cell (plate-based) |
 
-Run with `nextflow run hich -params-file <file> -resume`; add `-profile small` on a laptop.
+Run with `hich run -params-file <file> -resume`; add `-profile small` on a laptop.

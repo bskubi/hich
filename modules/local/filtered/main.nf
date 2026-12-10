@@ -34,7 +34,7 @@ process FILTERED {
     files("${part.id}.filtered_*.parquet")
 
     script:
-    def agg = aggRun(task.cpus, task.memory)
+    def agg = aggRun(task.cpus, task.memory.toMega())
     def contacts = !settings.hic ? '' : """
     ${agg} -I contacts_filter sql/filtered_pairs.sql -s pairs=${part.pairs} -s fai=${fai} -s mask=${mask} \\
       -s fragments=${fragments} ${settings.contact_args} -s out=${part.id}.filtered_contacts.parquet"""

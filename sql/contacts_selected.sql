@@ -73,10 +73,12 @@ SELECT p.*,
                                              = fragment(b2.starts, b2.before, pos2 - 1), false))
        AND chrom_selected(chrom1) AND chrom_selected(chrom2)
        -- Pair positions are 1-based; the mask is a BED.
-       AND NOT masked(chrom1, pos1 - 1) AND NOT masked(chrom2, pos2 - 1) AS kept
+       AND NOT masked(m1.intervals, pos1 - 1) AND NOT masked(m2.intervals, pos2 - 1) AS kept
 FROM read_parquet(getvariable('pairs')) p
 LEFT JOIN fragment_bins b1 ON b1.chrom = p.chrom1 AND b1.bin = (p.pos1 - 1) // 1000
-LEFT JOIN fragment_bins b2 ON b2.chrom = p.chrom2 AND b2.bin = (p.pos2 - 1) // 1000;
+LEFT JOIN fragment_bins b2 ON b2.chrom = p.chrom2 AND b2.bin = (p.pos2 - 1) // 1000
+LEFT JOIN mask_lists m1 ON m1.chrom = p.chrom1 AND m1.bin = (p.pos1 - 1) // 1000000
+LEFT JOIN mask_lists m2 ON m2.chrom = p.chrom2 AND m2.bin = (p.pos2 - 1) // 1000000;
 
 CREATE OR REPLACE VIEW pairs_judged AS SELECT * FROM pairs_judged_hich;
 .read contacts_filter.sql

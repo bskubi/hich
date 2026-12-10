@@ -24,7 +24,7 @@ process METH_SC {
     record(h5: file('run.h5'), cellinfo: file('run.cellInfo.txt'))
 
     script:
-    def agg = aggRun(task.cpus, task.memory)
+    def agg = aggRun(task.cpus, task.memory.toMega())
     // Each run replaces only its own context's group, so the contexts are written into the
     // same file one after another.
     def runs = contexts.collect { ctx ->

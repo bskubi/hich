@@ -79,10 +79,11 @@ SELECT h.*, ref_name AS contig, CB AS block,
                 ELSE read_5p >= coalesce(getvariable('trim_r2_5p'), 0)
                      AND read_3p >= coalesce(getvariable('trim_r2_3p'), 0) END
        AND chrom_selected(ref_name)
-       AND NOT masked(ref_name, refr_pos)
+       AND NOT masked(mk.intervals, refr_pos)
        AND NOT filled_in(b.cuts, refr_pos) AS kept
 FROM read_parquet(getvariable('hits')) h
 LEFT JOIN fragment_bins b ON b.chrom = h.ref_name AND b.bin = h.refr_pos // 1000
+LEFT JOIN mask_lists mk ON mk.chrom = h.ref_name AND mk.bin = h.refr_pos // 1000000
 WHERE name IN ('CpG_methylated', 'CpG_unmethylated', 'CHG_methylated',
                'CHG_unmethylated', 'CHH_methylated', 'CHH_unmethylated');
 
@@ -112,7 +113,10 @@ SELECT CASE WHEN getvariable('written') IS NULL
             THEN error('meth_common.sql: set `relation`, or `cg_relation` and `ch_relation`')
        END;
 
-CREATE OR REPLACE VIEW failed_reads AS
+-- A table, not a view. alnbase-agg counts the sites one contig at a time (0.9.1), and a view
+-- here would be counted again for every contig. Stored, it is also counted in a query of its
+-- own, so it does not share the memory limit with the site count.
+CREATE OR REPLACE TABLE failed_reads AS
 SELECT read FROM read_relation
 WHERE relation = 'mCH'
   AND den >= coalesce(getvariable('min_ch_calls'), 3)

@@ -29,7 +29,7 @@ process QC {
     files("${part.id}.*.parquet")
 
     script:
-    def agg = aggRun(task.cpus, task.memory)
+    def agg = aggRun(task.cpus, task.memory.toMega())
     def contacts = settings.hic ? "${agg} sql/qc_pairs.sql -s pairs=${part.pairs} -s out=${part.id}" : ''
     """
     ${agg} sql/qc_hits.sql -s hits=${part.hits} -s endedness=${settings.endedness} \\

@@ -11,10 +11,13 @@ defaults. The QC tables then show where a default does not suit your data. Value
 ## Command line
 
 ```
-nextflow run hich -params-file run.yaml [-profile small] [--force] [--stop_after_qc] [-output-dir DIR] [-resume]
+hich run -params-file run.yaml [-profile small] [--force] [--stop_after_qc] [-output-dir DIR] [-resume]
 ```
 
-`hich run` takes the same options and runs the pipeline installed with hich.
+`hich run` runs the pipeline installed with hich, so the pipeline and the `hich` command are
+the same version. It takes every `nextflow run` option. Do not use `nextflow run hich`:
+Nextflow reads a bare name as a pipeline on GitHub, and runs a downloaded copy of
+`bskubi/hich`, possibly an old one, instead of the one you installed.
 
 | Option | Meaning |
 |---|---|

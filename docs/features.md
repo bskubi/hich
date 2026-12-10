@@ -30,7 +30,7 @@ Conversion check (methylation inputs, before alignment):
 Alignment ([decision 0001](decisions/0001-alignment-and-bam-prep.md), aligner from [decision 0007](decisions/0007-minibwa.md)):
 
 - [ ] [test] Single-end, paired-end and interleaved inputs; FASTQ, BAM and CRAM
-- [ ] [test] minibwa's speed and memory on a full-size library and the hg38 methylation index (`--meth`, with and without `-l`) on a cluster node
+- [ ] [test] minibwa's speed and memory on a full-size library and the hg38 methylation index (`--meth`, with and without `-l`) on a cluster node. Measured on nissa (56 CPUs), 1M single-end sciMET reads, GRCm38 methylation index, alignment only: 9.7k reads/s at 4 threads, 18.9k at 8, 36.8k at 16, 68.7k at 32 (88% efficiency), no gain at 48; 14.2 GB peak. bsbolt on the same reads was 3.4–4.9 times slower and stopped scaling past 16 threads. Still to explain the flat 32 to 48 (physical cores, or input reading)
 - [ ] [test] Whether `minibwa map --mmap` lets concurrent alignment tasks on one node share the index
 - [ ] [test] Run `tests/scaling.py` on a cluster node and an Adey lab node with a few million read pairs; then group processes into resource classes sized from one CPU/memory budget
 
@@ -112,8 +112,11 @@ Per input file, as written (no parser needed):
 - [ ] [nf] Installation: one container image per release, profiles, a tool check at startup, hich on PyPI, bioconda recipes ([decision 0008](decisions/0008-installation.md), proposed). Done: conda packages for hich and every tool it needs on the `bskubi` channel (`mamba create -n hich -c bskubi -c conda-forge -c bioconda hich`)
 - [ ] [test] `-stub-run` for every module in CI
 
-- [ ] [nf] Every run warns `Type checking found 11 error(s)`: Nextflow 26.10.2's checker rejects `task.memory` passed to `aggRun(cpus, memory: MemoryUnit)` in `modules/local/common.nf` ("MemoryUnit is not compatible with MemoryUnit", in `.nextflow.log`). Harmless, and `nextflow lint` passes, but a new user sees it on the first run
 - [ ] [docs] Publish the documentation site on hich's existing Read the Docs project, replacing the old version's docs: push, check the project builds `main` from `.readthedocs.yaml` (MkDocs), hide the old versions, then link the site from the README and the conda package's `doc_url`
+
+- [ ] [nf] Explained, Nextflow's behaviour (26.10.7): `-resume` reran a finished `PREP_FILE` after an old work directory was deleted. The task was interrupted in the old directory (hash 1), so the next run finished it under hash 2 in the new one; once the old folder was gone, `-resume` looked up hash 1, found no folder and ran it again without checking hash 2. Documented in `docs/resources.md`. Possibly report upstream; hich could warn when a cached task's folder is missing, but cannot see Nextflow's lookup
+
+- [ ] [perf] `PREP_FILE`'s single-threaded stages may cap alignment on large machines. Measured on 1M records of 150 bp bisulfite pairs (dev machine): `alnbase overlap` 145k records/s, `hich edit` with the `read_name` hook 225k, `samtools fixmate` 330k; minibwa `--meth` at 8 threads about 143k. Paired-end runs given many more than 8 CPUs are likely held at `alnbase overlap`'s rate; measure on a real large run (records in `hook.tsv` over `realtime`), and thread or split it if so
 
 ## 11. Planned analyses
 

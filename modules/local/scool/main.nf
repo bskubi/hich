@@ -27,7 +27,7 @@ process SCOOL {
     tuple(resolution, file("${pairs.baseName}.${resolution}.scool"))
 
     script:
-    def agg = aggRun(task.cpus, task.memory)
+    def agg = aggRun(task.cpus, task.memory.toMega())
     """
     ${agg} -I contacts_filter sql/contacts_scool.sql \\
       -s pairs=${pairs} -s fai=${fai} -s mask=${mask} -s fragments=${fragments} -s cells=${cells} \\

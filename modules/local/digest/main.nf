@@ -31,7 +31,7 @@ process DIGEST {
     set -o pipefail
     cut -f 1,2 ${fai} > chrom.sizes
     ( ${digests.join(' && ')} ) > fragments.bed
-    ${aggRun(task.cpus, task.memory)} \\
+    ${aggRun(task.cpus, task.memory.toMega())} \\
       ${bins_sql} -s fragments=fragments.bed -s out=${out}
     """
 }

@@ -93,6 +93,10 @@ failure or a change, and reuse what finished.
 The run first prints what it will do: the assay, the inputs, the conversion, the reference
 files it builds, and the cell threshold. Read it before the run gets far.
 
+A few seconds later it prints how fast the work directory is, how much space it has, and the
+node's CPUs and memory. It warns if any of these look too small for the run. See [What hich
+checks when a run starts](resources.md#what-hich-checks-when-a-run-starts).
+
 The first run on a genome builds minibwa's index. At hich's default memory for that step,
 minibwa uses its low-memory algorithm. For a human genome that takes about 46 minutes and
 8.4 GB, and roughly twice that for the methylation index. Later runs find the index in the
@@ -119,4 +123,6 @@ The results are in `results/`.
   the `methylation_trim_*` settings, chosen from `qc/mbias.tsv`.
 - Choosing whether alt, random or unplaced contigs are in the reference is up to you.
 - One run handles one condition. Run hich once per condition.
-- `nextflow run hich` works in place of `hich run`, with the same options.
+- Use `hich run`, not `nextflow run hich`. Nextflow reads a bare name as a pipeline on
+  GitHub, so `nextflow run hich` runs a downloaded copy, possibly an old one, instead of the
+  one you installed. If it already has, `nextflow drop bskubi/hich` removes that copy.

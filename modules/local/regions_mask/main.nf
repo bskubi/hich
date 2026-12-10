@@ -20,7 +20,7 @@ process REGIONS_MASK {
 
     script:
     """
-    ${aggRun(task.cpus, task.memory)} sql/regions_mask.sql \\
+    ${aggRun(task.cpus, task.memory.toMega())} sql/regions_mask.sql \\
       -s mask=${mask} -s regions=${regions} -s fai=${fai} -s out=regions_mask.bed
     """
 }

@@ -79,7 +79,8 @@ Three things happened automatically:
 
 - **hich built the reference files.** The params file gives only the FASTA. hich built the
   FASTA index, the alnbase index and minibwa's methylation index, and kept them in the
-  reference cache at `~/.hich/resources`. A later run on the same FASTA finds them there.
+  reference cache, `reference-cache/` as the params file sets it. A later run on the same
+  FASTA finds them there.
 - **hich detected the conversion.** The params file does not say which read is C→T
   converted (standard directional vs. PBAT-like). hich measured it from the reads and printed `the reads show conversion_r1 = GA`.
 - **hich chose the cells.** It kept the barcodes with at least 10,000 non-duplicate read

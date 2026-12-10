@@ -4,13 +4,14 @@
     python tests/run.py --quick           the quick tier (datasets marked quick: true)
 
 Run it from the development environment (docs/development.md), which has every tool on the
-PATH. Everything it writes goes under tests/work/:
+PATH. Everything it writes goes under tests/work/, or the folder HICH_TEST_WORK names:
 
   reference/   the simulated reference and every index, built once
   data/NAME/   simulated reads and truth tables, built once per dataset
   runs/NAME/   the sample sheet, params file, pipeline run and its results
 """
 
+import os
 import shutil
 import subprocess
 import sys
@@ -20,7 +21,7 @@ import yaml
 
 TESTS = Path(__file__).resolve().parent
 REPO = TESTS.parent
-WORK = TESTS / "work"
+WORK = Path(os.environ.get("HICH_TEST_WORK") or TESTS / "work").resolve()
 REF = WORK / "reference"
 
 

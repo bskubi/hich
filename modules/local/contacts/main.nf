@@ -20,7 +20,7 @@ process CONTACTS {
     file("${hits.baseName.replaceFirst('hits', 'pairs')}.parquet")
 
     script:
-    def agg = aggRun(task.cpus, task.memory)
+    def agg = aggRun(task.cpus, task.memory.toMega())
     """
     ${agg} sql/contacts.sql \\
       -s hits=${hits} -s fai=${fai} -s endedness=${endedness} \\

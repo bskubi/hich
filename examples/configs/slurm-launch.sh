@@ -23,4 +23,4 @@ params=${1:?usage: sbatch slurm-launch.sh run.yaml}
 # The head job's own memory: Nextflow's JVM.
 export NXF_OPTS='-Xms1g -Xmx3g'
 
-nextflow run hich -params-file "$params" -c slurm.config -resume -ansi-log false
+hich run -params-file "$params" -c slurm.config -resume -ansi-log false

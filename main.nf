@@ -34,6 +34,7 @@ include { FILTERED ; FilteredSettings                } from './modules/local/fil
 include { QC_COMBINE                                 } from './modules/local/qc_combine'
 include { RUN_SETTINGS                               } from './modules/local/run_settings'
 include { REGIONS_MASK                               } from './modules/local/regions_mask'
+include { NODE_CHECK                                 } from './modules/local/node_check'
 
 params {
     // ---- the run ------------------------------------------------------------------------
@@ -268,6 +269,15 @@ workflow {
     def ref = locateReference(fasta, params.reference_cache, aligning, ctot, enzymes,
         params.reference_minibwa_index)
     def built: Channel<Path> = channel.empty()
+
+    // ---- the node and the work directory, measured alongside the first tasks ----------
+    def input_bytes = samples.sum { s -> s.reads.sum { r -> r.size() } } as Long
+    NODE_CHECK().subscribe { measured ->
+        def lines = NodeCheck.report(measured, "${workflow.workDir}", samples.size(), input_bytes,
+            fasta.size(), aligning, chemistry)
+        log.info lines[0]
+        lines.subList(1, lines.size()).each { line -> log.warn line }
+    }
 
     def fai = channel.value(ref.fai ?: fasta)
     if (!ref.fai) {

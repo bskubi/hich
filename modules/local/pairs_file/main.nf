@@ -24,7 +24,7 @@ process PAIRS_FILE {
     file('run.pairs')
 
     script:
-    def agg = aggRun(task.cpus, task.memory)
+    def agg = aggRun(task.cpus, task.memory.toMega())
     """
     ${agg} -I contacts_filter sql/contacts_pairs.sql \\
       -s pairs='pairs_*.parquet' -s fai=${fai} -s mask=${mask} -s fragments=${fragments} -s cells=${cells} ${contact_args} \\

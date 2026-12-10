@@ -9,7 +9,9 @@
 
 .read meth_common.sql
 
+-- One block for the whole run: a bedGraph sums over the cells, so counting sites per cell
+-- first only made more of them.
 CREATE OR REPLACE VIEW resolved AS
-SELECT * FROM resolved_all
+SELECT * REPLACE ('run' AS block) FROM resolved_all
 WHERE block IN (SELECT barcode FROM read_csv(getvariable('cells'), delim = '\t', header = true));
 .read formats/bedgraph.sql
