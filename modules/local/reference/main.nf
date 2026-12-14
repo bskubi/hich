@@ -69,7 +69,11 @@ process AREF {
 /**
  * Copies the reference files a run built into the reference cache (see lib/ReferenceCache.groovy),
  * where later runs on the same FASTA find them. Each file is copied under a temporary name
- * and renamed, so a run reading the cache never sees half a file. Runs on the machine that
+ * and renamed, so a run reading the cache never sees half a file. A file already in the cache
+ * is left as it is: when two runs build the same reference at once, the first to finish fills
+ * the cache, and the other does not change the files (or their modification times, which
+ * -resume of the first run depends on). The temporary name is the task's own, so two such
+ * copies never write to one file. Runs on the machine that
  * launched the run, which sees the cache, and never from Nextflow's task cache, so a deleted
  * cache folder is filled again. When it is done, the run's later tasks read the cached copies
  * (main.nf), as the next run will, so -resume reuses those tasks.
@@ -92,8 +96,12 @@ process CACHE_REFERENCE {
     set -euo pipefail
     mkdir -p '${folder}'
     for f in ${names.join(' ')}; do
-        cp -L "\$f" '${folder}'/".\$f.partial"
-        mv '${folder}'/".\$f.partial" '${folder}'/"\$f"
+        [ -e '${folder}'/"\$f" ] && continue
+        partial='${folder}'/".\$f.\$(hostname).\$\$.partial"
+        cp -L "\$f" "\$partial"
+        # No overwrite: another run may have put the file there while this one was copying.
+        mv --no-clobber "\$partial" '${folder}'/"\$f"
+        rm -f "\$partial"
     done
     echo "${names.size()} files"
     """

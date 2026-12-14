@@ -185,8 +185,10 @@ names the folder, and remembers each FASTA's hash by path, size and
 modification time, so a genome is hashed once. It is looked up only when the
 settings and the FASTA's folder leave something missing. `CACHE_REFERENCE`
 copies what a run built into it, on the launching machine (local executor,
-never from Nextflow's task cache), each file under a temporary name then
-renamed. With `reference_cache: none` the built files are published to
+never from Nextflow's task cache), each file under a temporary name of the
+task's own, then renamed. It leaves a file that is already there, so when two
+runs build the same reference at once the first to finish fills the cache.
+With `reference_cache: none` the built files are published to
 `reference/` in the output directory instead.
 
 ## Stage 1: per input file

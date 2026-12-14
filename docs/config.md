@@ -604,6 +604,9 @@ tables](choose-thresholds.md) walks through it.
   something is missing from the settings and the FASTA's folder, and only once per FASTA:
   `fingerprints.tsv` in the cache remembers it by path, size and modification time. The copy
   into the cache runs on the machine that launched the run.
+- **Two runs building the same reference at once** each build it, since nothing in the cache
+  says a build is under way. The first to finish fills the cache. The other leaves those
+  files as they are, so `-resume` of the first run still reuses its tasks.
 - **Building minibwa's index.** hich builds it with minibwa's fast algorithm when the task's
   memory holds about 20 bytes per base (40 for the methylation index). Otherwise it uses the
   low-memory algorithm: for a human genome about 46 minutes and 8.4 GB, roughly twice that

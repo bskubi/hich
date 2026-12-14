@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed (2026-12-14)
+
+- `CACHE_REFERENCE` leaves a file that is already in the reference cache, and copies under a
+  temporary name of the task's own. Two runs that built the same reference at once shared
+  one temporary name, which could fail the second run and leave a half-written file in the
+  cache for a while. The second copy also gave the files new modification times, so
+  `-resume` of the first run aligned again.
+
 ### Added (2026-11-30)
 
 - `packaging/conda/hictk/`: a conda recipe for hich's hictk, bioconda's hictk 2.2.0 recipe
