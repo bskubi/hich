@@ -7,7 +7,7 @@ package:
   version: {{ version }}
 
 build:
-  number: 0
+  number: 1
   string: hich_h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}
   run_exports:
     - {{ pin_subpackage('hictk', max_pin='x') }}
@@ -48,7 +48,7 @@ requirements:
   host:
     - hdf5
     - libarchive
-    - libdeflate
+    - libdeflate 1.25.*  # bioconda's htslib 1.25 (samtools, bwa-mem3 0.19) is built to 1.25; conda-forge's pinning is at 1.26 (hich)
     - zstd
 
   run:

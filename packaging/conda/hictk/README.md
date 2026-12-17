@@ -5,6 +5,10 @@ Bioconda's hictk 2.2.0 recipe (`bioconda-recipes/recipes/hictk`), unchanged exce
 - HDF5 is held below 2.0 (`hdf5 >=1.14,<2` in the build env, `hdf5 <2` at run time):
   HighFive 3's CMake files look for an `HDF5::HDF5` target that HDF5 2.x does not define.
 - The host libraries are unversioned, so conda-forge's pinning file sets their versions.
+  libdeflate is the exception, held at 1.25: bioconda's htslib 1.25, which samtools and
+  bwa-mem3 0.19 need, is built against 1.25, and conda-forge's pinning has moved to 1.26.
+  Build 0 was built against 1.26 and cannot be installed with bwa-mem3. Drop the pin when
+  bioconda's htslib is rebuilt.
 
 - `hictk-hic-io-perf.patch`: removes two quadratic costs in `.hic` I/O. The writer rewrote
   every matrix's metadata and the master index after each matrix; the reader scanned the
