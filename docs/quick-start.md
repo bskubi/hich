@@ -12,7 +12,7 @@ You need:
 - mamba, the conda package manager. If you do not have it, install
   [Miniforge](https://github.com/conda-forge/miniforge), which provides it.
 
-hich installs everything else it calls, including Nextflow, minibwa, samtools and hictk.
+hich installs everything else it calls, including Nextflow, bwa-mem3, samtools and hictk.
 
 ## 1. Install hich
 
@@ -67,7 +67,7 @@ hich: hic_methylation, single_cell, paired-end (from the sample sheet)
   inputs:      1 file in 1 library; duplicates are marked within each library
   conversion:  CtoT, which read is CT detected from the reads
   reference:   ref/ref.fa
-  building:    the FASTA index, the alnbase index, minibwa's methylation index
+  building:    the FASTA index, the alnbase index, bwa-mem3's methylation index
                (not found beside the FASTA or in the reference cache; kept in
                my-first-run/reference-cache/ref.fa-793e4196db3ae810 for later runs)
   barcodes:    hook read_name
@@ -78,7 +78,7 @@ hich: hic_methylation, single_cell, paired-end (from the sample sheet)
 Three things happened automatically:
 
 - **hich built the reference files.** The params file gives only the FASTA. hich built the
-  FASTA index, the alnbase index and minibwa's methylation index, and kept them in the
+  FASTA index, the alnbase index and bwa-mem3's methylation index, and kept them in the
   reference cache, `reference-cache/` as the params file sets it. A later run on the same
   FASTA finds them there.
 - **hich detected the conversion.** The params file does not say which read is C→T

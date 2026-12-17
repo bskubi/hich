@@ -15,7 +15,7 @@ include { opposite                                   } from './workflows/inputs'
 include { byName                                     } from './modules/local/common'
 include { locateReference ; indexFiles               } from './workflows/reference'
 include { fragmentsSuffix                            } from './workflows/reference'
-include { FAIDX ; MINIBWA_INDEX ; AREF               } from './modules/local/reference'
+include { FAIDX ; BWAMEM3_INDEX ; MINIBWA_INDEX ; AREF } from './modules/local/reference'
 include { CACHE_REFERENCE                            } from './modules/local/reference'
 include { CONVERSION_CHECK ; ConversionCheckSettings } from './modules/local/conversion_check'
 include { PREP_FILE ; PrepFileSettings               } from './modules/local/prep_file'
@@ -55,9 +55,9 @@ params {
 
     /**
      * The reference FASTA. Every other reference file is taken from beside it (`<fasta>.fai`,
-     * `<fasta>.aref`, minibwa's index `<fasta>.l2b` and `<fasta>.mbw`, or `<fasta>.meth.mbw` for
-     * CtoT, and the restriction fragments), else from the reference cache, else built and kept
-     * in the cache. See workflows/reference.nf and docs/config.md (Reference).
+     * `<fasta>.aref`, the aligner's index and the restriction fragments), else from the
+     * reference cache, else built and kept in the cache. See workflows/reference.nf and
+     * docs/config.md (Reference).
      */
     reference_fasta: Path
 
@@ -69,10 +69,24 @@ params {
     reference_cache: String?
 
     /**
-     * The minibwa index prefix (`minibwa index`): `<prefix>.l2b` and `<prefix>.mbw`, or for CtoT
-     * `<prefix>.meth.mbw` (`minibwa index --meth`). Unset: the FASTA's own, found or built.
+     * The bwa-mem3 index prefix (`bwa-mem3 index`), read with `aligner: bwa-mem3`: `<prefix>.amb`, `.ann`, `.pac` and
+     * `.bwt.2bit.64`, or for CtoT `.amb`, `.ann`, `.pac` and the `<prefix>.meth.*` files
+     * (`bwa-mem3 index --meth`). Unset: the FASTA's own, found or built.
+     */
+    reference_bwamem3_index: String?
+
+    /**
+     * The minibwa index prefix (`minibwa index`), read with `aligner: minibwa`: `<prefix>.l2b`
+     * and `<prefix>.mbw`, or for CtoT `<prefix>.meth.mbw` (`minibwa index --meth`). Unset: the
+     * FASTA's own, found or built.
      */
     reference_minibwa_index: String?
+
+    /**
+     * The aligner for FASTQ input: `bwa-mem3`, or `minibwa`, which is slower but builds a
+     * human genome's index in about 8 GB (docs/decisions/0009-bwa-mem3.md).
+     */
+    aligner: String = 'bwa-mem3'
 
     // ---- conversion: methylation assays only ---------------------------------------------
 
@@ -265,16 +279,17 @@ workflow {
         error "hich: reference_fasta ${fasta} is compressed; decompress it first (gunzip ${fasta.name})"
     def aligning = samples.any { s -> s.kind == 'fastq' }
     def ctot = chemistry == 'CtoT'
+    def aligner = oneOf('aligner', params.aligner, ['bwa-mem3', 'minibwa'])
     def enzymes: List<String> = hic ? params.contacts_enzymes.toSorted() : []
-    def ref = locateReference(fasta, params.reference_cache, aligning, ctot, enzymes,
-        params.reference_minibwa_index)
+    def ref = locateReference(fasta, params.reference_cache, aligning, ctot, enzymes, aligner,
+        aligner == 'minibwa' ? params.reference_minibwa_index : params.reference_bwamem3_index)
     def built: Channel<Path> = channel.empty()
 
     // ---- the node and the work directory, measured alongside the first tasks ----------
     def input_bytes = samples.sum { s -> s.reads.sum { r -> r.size() } } as Long
     NODE_CHECK().subscribe { measured ->
         def lines = NodeCheck.report(measured, "${workflow.workDir}", samples.size(), input_bytes,
-            fasta.size(), aligning, chemistry)
+            fasta.size(), aligning, chemistry, aligner)
         log.info lines[0]
         lines.subList(1, lines.size()).each { line -> log.warn line }
     }
@@ -293,10 +308,10 @@ workflow {
     def index_files = channel.value(no_files)
     def index_name = ''
     if (aligning && ref.index_prefix) {
-        index_files = channel.value(indexFiles(ref.index_prefix, ctot))
+        index_files = channel.value(indexFiles(ref.index_prefix, ctot, aligner))
         index_name = file(ref.index_prefix).name
     } else if (aligning) {
-        def index = MINIBWA_INDEX(fasta, fai, ctot)
+        def index = aligner == 'minibwa' ? MINIBWA_INDEX(fasta, fai, ctot) : BWAMEM3_INDEX(fasta, ctot)
         index_files = index.map { fs -> byName(fs) }
         index_name = fasta.name
         built = built.mix(index.flatMap { fs -> fs })
@@ -318,7 +333,7 @@ workflow {
         if (!ref.aref)
             aref = cached.map { _c -> file("${prefix}.aref") }
         if (aligning && !ref.index_prefix)
-            index_files = cached.map { _c -> indexFiles(prefix, ctot) }
+            index_files = cached.map { _c -> indexFiles(prefix, ctot, aligner) }
         if (enzymes && !ref.fragments)
             fragments = cached.map { _c -> file("${prefix}${fragmentsSuffix(enzymes)}") }
     }
@@ -375,7 +390,7 @@ workflow {
     qc_files = qc_files.mix(settings_file)
 
     def prepped = PREP_FILE(sample_ch, fasta, fai, index_files, hook, r1.map { found -> record(
-        hic: hic, chemistry: chemistry, r1: found, endedness: endedness, index: index_name) as PrepFileSettings })
+        hic: hic, chemistry: chemistry, r1: found, endedness: endedness, aligner: aligner, index: index_name) as PrepFileSettings })
     qc_files = qc_files.mix(prepped.flatMap { p -> [p.hook_stats, p.overlap_stats].findAll { f -> f != null } })
 
     // ---- stage 2: per run ------------------------------------------------------------
@@ -386,8 +401,8 @@ workflow {
     def query_files: List<Path> = []
     if (meth) query_files = query_files + [file("${projectDir}/assets/query/${chemistry.toLowerCase()}.toml")]
     if (hic)  query_files = query_files + [file("${projectDir}/assets/query/alnbase/pairs.toml")]
-    // minibwa writes no strand tag; for directional libraries alnbase takes the strand from
-    // the mate and the alignment's orientation.
+    // bwa-mem3's strand tags (--meth: XR, XG) are not read, and minibwa writes none; for
+    // directional libraries alnbase takes the strand from the mate and the alignment's orientation.
     def strand = chemistry == 'none' ? 'unconverted' : 'directional'
     def query = ALNBASE_QUERY(markdup.map { m -> m.bam }, markdup.map { m -> m.index }, aref, query_files,
         file("${projectDir}/assets/query/alnbase/${strand}.toml"), single_cell,

@@ -63,7 +63,7 @@ flowchart TD
 
     subgraph S1["Stage 1 · one task per input file"]
         FQ[(FASTQ)] ==> CC["conversion check<br/>(methylation; detects, or stops on mismatch)"]
-        CC --> AL["minibwa map<br/>(--hic, --meth by modality)"]
+        CC --> AL["bwa-mem3 mem<br/>(--hic, --meth by modality)"]
         BC[(BAM / CRAM)] ==> RG["samtools addreplacerg"]
         AL --> SV["samtools view -u"]
         SV --> ED["hich edit (user hook)<br/>or hich tag (no hook)<br/>checks grouping"]:::hich
@@ -140,8 +140,8 @@ alnbase-agg filters and aggregates in one DuckDB run.
 ## Tags
 
 hich's tags are uppercase. Names are chosen to avoid aligners' own tags:
-bwa's and minibwa's `XA` and `XS`, bwameth's `YC` and `YD`, and Bismark's `XM`,
-`XR` and `XG`, which pre-aligned input may carry.
+bwa's and bwa-mem3's `XA` and `XS`, bwameth's `YC` and `YD`, and Bismark's `XM`,
+`XR` and `XG`, which bwa-mem3 `--meth` writes and pre-aligned input may carry.
 
 | Tag | Written by | Meaning |
 |---|---|---|
@@ -162,17 +162,18 @@ original names and nothing downstream can mistake two files' reads for one.
 
 Barcodes must be in the read name, an existing tag, or the input file's name
 or sample-sheet row. They cannot be in a FASTQ comment, because the aligner
-does not copy comments into its output (minibwa's `-y` would, but hich does not
+does not copy comments into its output (bwa-mem3's `-C` would, but hich does not
 use it).
 
 ## Reference files
 
 The params file needs only the FASTA. Every other reference file (the FASTA
-index, minibwa's index, the alnbase `.aref`, the binned restriction fragments)
+index, bwa-mem3's index, the alnbase `.aref`, the binned restriction fragments)
 is taken from beside the FASTA under a fixed name (`<fasta>.fai`,
-`<fasta>.aref`, `<fasta>.l2b` with `<fasta>.mbw`, or with `<fasta>.meth.mbw`
-for CtoT, and `<fasta>.<enzymes>.digest.parquet`; `reference_minibwa_index`
-can name another minibwa index), else from the reference cache,
+`<fasta>.aref`, `<fasta>.amb`, `.ann` and `.pac` with `<fasta>.bwt.2bit.64`, or
+with the `<fasta>.meth.*` files for CtoT, and
+`<fasta>.<enzymes>.digest.parquet`; `reference_bwamem3_index` can name another
+bwa-mem3 index), else from the reference cache,
 else built by `modules/local/reference` before the first step that needs it.
 `workflows/reference.nf` decides where each comes from. Contig sizes, which
 hictk and `cooler digest` need, are cut from the FASTA index where they are used.
@@ -197,7 +198,7 @@ One task per input file, one pipe, ending in a coordinate-sorted
 `prepped_i.bam` ([decision 0001](decisions/0001-alignment-and-bam-prep.md)):
 
 ```
-minibwa map ... | samtools view -u -            # FASTQ
+bwa-mem3 mem ... | samtools view -u -           # FASTQ
   # or: samtools addreplacerg ... | samtools collate -O -u -   (BAM/CRAM input)
   | hich edit --hook hook.py, or hich tag without a hook
   | alnbase overlap --contained flag --split-secondary --keep r1 --stats overlap_i.tsv - -   # paired-end only
@@ -210,62 +211,68 @@ on one file at a time, in parallel across files.
 
 ### Alignment
 
-minibwa is the only aligner ([decision 0007](decisions/0007-minibwa.md)). One
-command, `minibwa map -t T -R <read group> <index> <reads>`, with options by
+bwa-mem3 is the default aligner ([decision 0009](decisions/0009-bwa-mem3.md)).
+`aligner: minibwa` runs minibwa in its place, with the options in
+[decision 0007](decisions/0007-minibwa.md): the same `--meth`, `--hic` and `-5`, and
+`-s 20 -m 20` where bwa-mem3 gets `-T 20`. This section describes bwa-mem3. One
+command, `bwa-mem3 mem -t T -R <read group> <index> <reads>`, with options by
 chemistry and assay:
 
 | Chemistry | Assay | Options |
 |---|---|---|
-| none | Hi-C | `--hic -s 20 -m 20` (single-end: `--hic`) |
+| none | Hi-C | `--hic -T 20` (single-end: `--hic`) |
 | `CtoT` | methylation | `--meth -5` |
-| `CtoT` | Hi-C + methylation | `--meth --hic -s 20 -m 20` (single-end: `--meth --hic`) |
+| `CtoT` | Hi-C + methylation | `--meth --hic -T 20` (single-end: `--meth --hic`) |
 | `mCtoT` | methylation | `-5` |
-| `mCtoT` | Hi-C + methylation | `--hic -s 20 -m 20` (single-end: `--hic`) |
+| `mCtoT` | Hi-C + methylation | `--hic -T 20` (single-end: `--hic`) |
 
-- **`--hic`** is `-5P`: the 5′-most piece of a split read is the primary
+- **`--hic`** is `-5SP`: the 5′-most piece of a split read is the primary
   alignment, and mates are not paired or rescued. Split pieces are
-  supplementary (`0x800`).
+  supplementary (`0x800`), or with `--meth` secondary (`0x100`) and
+  hard-clipped; both carry an `SA` tag.
 - **`-5`** without Hi-C keeps the 5′-most piece primary and keeps pairing.
-- **`-s 20 -m 20` for paired-end Hi-C** align 5′ pieces of 20–30 bp before a ligation
-  junction. With minibwa's defaults (`-s 30 -m 25`) such a piece has one seed
-  scoring under the minimum chain score, so the read is placed by the piece
-  after the junction. Its contact is then that piece paired with itself,
-  which the cis-distance filter removes: about 12% of contacts on real HindIII
-  data. Short pieces are also where wrong placements come from, so contacts
+- **`-T 20` for paired-end Hi-C** reports 5′ pieces of 20–30 bp before a ligation
+  junction, which the default (`-T 30`) drops. The read is then placed by the piece
+  after the junction, and its contact is that piece paired with itself,
+  which the cis-distance filter removes. Short pieces are also where wrong
+  placements come from, so contacts
   have their own filter for them (`contacts_short_piece_length`,
   `contacts_short_piece_min_mapq`; see Filters).
-- **Single-end Hi-C keeps minibwa's defaults** (`--hic` alone). Its contacts
+- **Single-end Hi-C keeps bwa-mem3's default** (`--hic` alone). Its contacts
   come from every consecutive pair of pieces, each judged by the read's
   primary MAPQ (see Contact extraction), so a spurious short piece would give
   two contacts no filter can see, while a dropped one only loses a junction.
 - **`--meth` (CtoT)** aligns against the three-letter genome
-  (`<index>.meth.mbw`), converting read 1 C→T and read 2 G→A. SEQ stays the
+  (the index's `.meth.*` files), converting read 1 C→T and read 2 G→A. SEQ stays the
   read as sequenced, and NM counts only mismatches the conversion does not
-  explain. minibwa writes no strand tag, and needs none for directional
-  libraries: alnbase's `directional.toml` takes the strand from the mate and
-  the alignment's orientation. Non-directional libraries are not supported.
-- **The `CT` read goes first, for every chemistry.** minibwa converts read 1
+  explain. bwa-mem3 writes Bismark's `XR`, `XG` and `XM` tags, which hich does
+  not read: alnbase's `directional.toml` takes the strand from the mate and
+  the alignment's orientation, and alnbase makes the calls. Non-directional
+  libraries are not supported.
+- **The `CT` read goes first, for every chemistry.** bwa-mem3 converts read 1
   C→T, and `directional.toml` takes read 1 as the converted read. So for a
   library with `conversion_r1: GA`, hich passes read 2 first (TAPS included).
   The user declares which read is which; hich never swaps on its own
   judgement. Interleaved FASTQ cannot be reordered this way, so interleaved
   input with `conversion_r1: GA` is refused. Otherwise interleaved FASTQ
-  needs no option: minibwa detects the pairs.
+  is given with `-p`, which makes bwa-mem3 read one file as pairs.
 - **TAPS needs no conversion-aware alignment.** It converts only modified C,
-  so reads are nearly unconverted and minibwa places them as they are.
+  so reads are nearly unconverted and bwa-mem3 places them as they are
+  (its `--meth=taps` mode is not used).
   Converted bases near a read's end can make the aligner soft-clip that end,
   which moves the contact position a few bases inward and leaves the clipped
   cytosines uncalled. pairtools reports the same clipped position.
 - **Single-end `GA` reads** are reverse-complemented first (`seqtk seq -r`),
-  so minibwa sees `CT` reads. That is allowed only for methylation-only runs.
+  so bwa-mem3 sees `CT` reads. That is allowed only for methylation-only runs.
   A Hi-C co-assay with single-end `GA` reads is refused by the input checks,
   because reversing a read reverses the strand and order of its contacts. No
   such data is known to exist: every published methyl Hi-C protocol is
   paired-end.
 - **Read group:** one `@RG` per input file, recording the file name, path and
-  sample-sheet row, set by minibwa's `-R`.
-- **Memory:** minibwa holds its index in memory: about 7 GB for hg38, 13.3 GB
-  for the methylation index.
+  sample-sheet row, set by bwa-mem3's `-R`.
+- **Memory:** bwa-mem3 holds its index in memory. Its files come to about 3.5
+  bytes per base, or 7 for the methylation index (19.1 GB for a mouse genome),
+  so about 11 and 22 GB for a human genome. minibwa's is about 7 and 13.3 GB.
 
 ### BAM and CRAM input
 
@@ -286,13 +293,13 @@ rather than secondary; everything downstream handles both.
 `hich edit`, `alnbase overlap` and `fixmate` need the records grouped by
 read name, nothing more.
 
-- **minibwa's output goes on as it is.** minibwa writes every record of a
-  read pair together, in input order. `samtools collate` used to regroup it,
-  but collate reads all its input before writing anything, so the rest of
-  the pipe waited for alignment to end: about 40% of the step's time once
-  minibwa had made alignment fast (55 s of minibwa, then 8 s of collate and
-  about 20 s each of `hich edit`, overlap and fixmate, per million pairs).
-  Without it they run alongside alignment.
+- **bwa-mem3's output goes on as it is.** bwa-mem3 writes every record of a
+  read pair together, in input order. `samtools collate` used to regroup the
+  aligner's output, but collate reads all its input before writing anything,
+  so the rest of the pipe waited for alignment to end: about 40% of the
+  step's time when measured with minibwa, the aligner then (55 s of
+  alignment, then 8 s of collate and about 20 s each of `hich edit`, overlap
+  and fixmate, per million pairs). Without it they run alongside alignment.
 - **`hich edit` and `hich tag` check the grouping** instead of trusting it: they stop if a
   read name comes back after other reads. It remembers only the last 100,000
   finished names, so its memory does not grow with the run; a broken
@@ -396,7 +403,7 @@ def edit(records, ctx):
   before the first `:`), `tag` (a `CB` tag already on aligned input) and
   `file` (one cell per input file). They are the files in `hooks/`, one
   `barcode` function each, to copy and edit for any other layout.
-- hich sets each input file's read group before the hook runs: minibwa writes
+- hich sets each input file's read group before the hook runs: bwa-mem3 writes
   it for FASTQ, and `samtools addreplacerg` replaces it for BAM and CRAM.
 
 For bulk data the barcode is the library name. The single-cell barcode is
@@ -424,9 +431,8 @@ reads' bases are copies of each other; and clip read 2 from there through its
   The contact view still sees its true 5′ end, while the methylation view
   leaves it out, since its bases are all duplicated by the other mate.
 - `--split-secondary` makes it treat a secondary record that carries an `SA`
-  tag as the supplementary it really is: a piece of a split read, which bwa's
-  `-M` labels secondary in pre-aligned input (minibwa labels them
-  supplementary). Without it, an overlap between mates that crosses a
+  tag as the supplementary it really is: a piece of a split read, which
+  bwa-mem3 `--meth` labels secondary, as bwa's `-M` does in pre-aligned input. Without it, an overlap between mates that crosses a
   ligation junction is not resolved and its bases are called from both
   mates. The pieces keep their secondary label in the output.
 - It runs before `fixmate`, because it rewrites mate fields that
@@ -450,17 +456,17 @@ samtools merge -u - prepped_*.bam
   reading the tag `hich edit` or `hich tag` wrote. `fixmate` has no barcode option and needs none: it fixes mate fields
   and adds the mate score within one read pair.
 - **`-S`** marks the supplementary records of a duplicate, which is how
-  minibwa labels split pieces; see below for pre-aligned input that labels
-  them secondary.
+  bwa-mem3 labels split pieces without `--meth`; see below for the ones
+  labelled secondary.
 
 ### Split alignments and duplicates
 
-minibwa flags the split pieces of a read supplementary (`0x800`), as the SAM
-specification has them. Pre-aligned input made with bwa's `-M` flags them
-secondary (`0x100`) instead. So:
+bwa-mem3 flags the split pieces of a read supplementary (`0x800`), as the SAM
+specification has them. With `--meth` (CtoT runs), and in pre-aligned input
+made with bwa's `-M`, they are secondary (`0x100`) instead. So:
 
-- **The published `run.bam` keeps the aligner's labels.** For pre-aligned
-  bwa `-M` input, tools that skip secondary records by default (for example
+- **The published `run.bam` keeps the aligner's labels.** For CtoT runs and
+  pre-aligned bwa `-M` input, tools that skip secondary records by default (for example
   `samtools mpileup`, or IGV with its secondary filter on) leave split-piece
   bases out when they read it directly.
 - **A record is primary** if it is neither secondary nor supplementary.
@@ -849,7 +855,7 @@ Everything else is an existing tool:
 
 | Job | Tool |
 |---|---|
-| Alignment | minibwa |
+| Alignment | bwa-mem3, or minibwa with `aligner: minibwa` |
 | Grouping, merging, sorting, duplicate marking | samtools |
 | Mate overlap, methylation calling, alignment ends for contacts | alnbase |
 | Methylation aggregation and its filter library; contacts, `.pairs` and `.scool` | alnbase-agg |

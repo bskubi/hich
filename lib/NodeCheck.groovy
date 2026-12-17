@@ -18,9 +18,15 @@ class NodeCheck {
     static final int DISK_PER_INPUT = 8
     /** Inputs under this run quickly on any CPUs, so their CPUs are not checked. */
     static final long SMALL_INPUT_BYTES = 1_000_000_000L
-    /** minibwa's index in memory, bytes per base: about 7 GB for hg38, 13.3 GB with --meth. */
-    static final double INDEX_BYTES_PER_BASE = 2.3
-    static final double METH_INDEX_BYTES_PER_BASE = 4.3
+    /**
+     * bwa-mem3's index in memory, bytes per base, taken from its index files' sizes: 19.1 GB
+     * for a mouse genome's methylation index (2.73 Gb); the plain one is taken as half.
+     */
+    static final double INDEX_BYTES_PER_BASE = 3.5
+    static final double METH_INDEX_BYTES_PER_BASE = 7.0
+    /** minibwa's: about 7 GB for hg38, 13.3 GB with --meth. */
+    static final double MINIBWA_INDEX_BYTES_PER_BASE = 2.3
+    static final double MINIBWA_METH_INDEX_BYTES_PER_BASE = 4.3
 
     /**
      * `measured`: NODE_CHECK's line, "<filesystem> <MB/s> <ms per file> <free GB> <CPUs> <memory GB>".
@@ -29,7 +35,7 @@ class NodeCheck {
      * Returns [info line, warnings...].
      */
     static List<String> report(String measured, String workDir, int files, long inputBytes,
-                               long genomeBytes, boolean aligning, String chemistry) {
+                               long genomeBytes, boolean aligning, String chemistry, String aligner) {
         def f = measured.trim().tokenize('\t')
         def fs = f[0]
         def mbS = f[1] as int
@@ -37,7 +43,7 @@ class NodeCheck {
         def freeGb = f[3] as double
         def nodeCpus = f[4] as int
         def nodeGb = f[5] as double
-        def request = request('PREP_FILE', chemistry)
+        def request = request('PREP_FILE', chemistry, aligner)
         def executor = "${Global.session?.config?.process?.executor ?: 'local'}"
         def node = executor == 'local' ? 'this machine' : "the ${executor} node NODE_CHECK ran on"
 
@@ -66,7 +72,9 @@ class NodeCheck {
 
         if (request.memory_gb != null) {
             def memory = request.memory_gb as double
-            def perBase = chemistry == 'CtoT' ? METH_INDEX_BYTES_PER_BASE : INDEX_BYTES_PER_BASE
+            def perBase = aligner == 'minibwa'
+                ? (chemistry == 'CtoT' ? MINIBWA_METH_INDEX_BYTES_PER_BASE : MINIBWA_INDEX_BYTES_PER_BASE)
+                : (chemistry == 'CtoT' ? METH_INDEX_BYTES_PER_BASE : INDEX_BYTES_PER_BASE)
             def need = (aligning ? genomeBytes * perBase / 1e9 : 0) + 3 + 0.25 * Math.max(1, cpus.intdiv(2))
             if (memory < need)
                 lines << "hich: PREP_FILE asks for ${gb(memory)}, and ${aligning ? 'aligning to this genome with ' : ''}" +
@@ -85,10 +93,10 @@ class NodeCheck {
     /**
      * The CPUs and memory (GB) a process asks for on its first attempt, as the run's config
      * sets them. Approximate: the generic `process` settings and `withName` selectors (later
-     * ones win), a closure evaluated with task.attempt = 1 and the run's chemistry, capped at
+     * ones win), a closure evaluated with task.attempt = 1 and the run's chemistry and aligner, capped at
      * resourceLimits. withLabel and the process's own directives are not read.
      */
-    static Map request(String process, String chemistry) {
+    static Map request(String process, String chemistry, String aligner) {
         def config = (Global.session?.config?.process ?: [:]) as Map
         def cpus = config.cpus
         def memory = config.memory
@@ -100,7 +108,7 @@ class NodeCheck {
                 if (value.memory != null) memory = value.memory
             }
         }
-        def context = [task: [attempt: 1], settings: [chemistry: chemistry]]
+        def context = [task: [attempt: 1], settings: [chemistry: chemistry, aligner: aligner]]
         def n = (evaluate(cpus, context) ?: 1) as int
         def memoryValue = evaluate(memory, context)
         def gb = memoryValue == null ? null : new MemoryUnit("${memoryValue}").toMega() / 1024.0

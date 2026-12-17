@@ -3,8 +3,9 @@
 ## Environment
 
 One micromamba environment holds everything a run calls. hictk, minibwa, alnbase and
-alnbase-agg come from the `bskubi` channel. minibwa there is r429, v0.7 and the fixes after
-it (`minibwa version` prints `0.7-r429-dirty`; recipe in `packaging/conda/minibwa/`). hictk is
+alnbase-agg come from the `bskubi` channel, and bwa-mem3 (0.19) from bioconda. minibwa there
+is r429, v0.7 and the fixes after it (`minibwa version` prints `0.7-r429-dirty`; recipe in
+`packaging/conda/minibwa/`). hictk is
 2.2.0 with hich's `.hic` I/O patch and without telemetry (`hictk --version` prints
 `hictk-v2.2.0-hich`; recipe in `packaging/conda/hictk/`). Stock hictk works, but its
 `convert` is about 17x slower. The alnbase recipes are in the alnbase repository
@@ -14,7 +15,7 @@ it (`minibwa version` prints `0.7-r429-dirty`; recipe in `packaging/conda/minibw
 micromamba create -n hich-dev -c bskubi -c conda-forge -c bioconda python=3.12 \
     pysam python-duckdb h5py numpy pyarrow click pyfaidx seqtk nextflow cooler biopython pytest \
     "samtools>=1.21" "bskubi::hictk=2.2.0=*hich*" bskubi::alnbase \
-    bskubi::alnbase-agg "bskubi::minibwa=0.7=*r429*" tqdm parse
+    bskubi::alnbase-agg "bioconda::bwa-mem3=0.19.*" "bskubi::minibwa=0.7=*r429*" tqdm parse
 micromamba run -n hich-dev pip install -e .                   # hich
 ```
 
@@ -51,8 +52,8 @@ micromamba run -n hich-dev nextflow run . -params-file run.yaml
 | `examples/params/` | starting params files for common library types |
 | `examples/configs/` | `slurm.config` and `slurm-launch.sh`: running on a SLURM cluster |
 | `packaging/conda/hictk/` | the conda recipe of hich's hictk build (bioconda's, plus the `.hic` I/O patch, without telemetry), published to the `bskubi` channel |
-| `packaging/conda/hich/` | hich's conda package: the `hich` command, the pipeline in `share/hich` (run by `hich run`) and every tool as a dependency |
 | `packaging/conda/minibwa/` | the conda recipe of minibwa r429 (bioconda's, at the commit hich uses), published to the `bskubi` channel |
+| `packaging/conda/hich/` | hich's conda package: the `hich` command, the pipeline in `share/hich` (run by `hich run`) and every tool as a dependency |
 | `tests/` | `run.py` (the test datasets, `--quick` for the quick tier), `check.py` (results against the simulation's truth), `scaling.py` (per-step scaling with CPUs), unit tests |
 
 The first implementation (the TileDB engine, its CLI, old modules, test configurations and

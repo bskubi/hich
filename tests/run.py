@@ -39,7 +39,10 @@ def build_reference():
         run_steps([f"python {TESTS}/sim/simulate.py reference {REF}",
                    f"samtools faidx {fasta}",
                    f"alnbase index {fasta} {REF}/ref.fa.aref"])
-    # minibwa's index with the methylation index (--meth also writes the plain one).
+    # bwa-mem3's index with the methylation index (--meth also writes the plain one).
+    if not (REF / "ref.fa.meth.bwt.2bit.64").exists():
+        run_steps([f"bwa-mem3 index --meth {fasta}"])
+    # minibwa's, for the aligner: minibwa datasets.
     if not (REF / "ref.fa.meth.mbw").exists():
         run_steps([f"minibwa index --meth {fasta}"])
 

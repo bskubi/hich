@@ -4,8 +4,11 @@ If you use hich, please also cite the tools it runs.
 
 - **Nextflow**: Di Tommaso P, et al. Nextflow enables reproducible computational workflows.
   *Nature Biotechnology* 35, 316–319 (2017).
-- **minibwa** (alignment): Li H, Homer N. Fast genomic read alignment with minibwa.
-  arXiv:2606.15357 (2026). https://github.com/lh3/minibwa
+- **bwa-mem3** (alignment): Fulcrum Genomics. https://github.com/fg-labs/bwa-mem3. It is
+  derived from bwa-mem2: Vasimuddin M, Misra S, Li H, Aluru S. Efficient architecture-aware
+  acceleration of BWA-MEM for multicore systems. *IEEE IPDPS* (2019).
+- **minibwa** (alignment with `aligner: minibwa`): Li H, Homer N. Fast genomic read alignment
+  with minibwa. arXiv:2606.15357 (2026). https://github.com/lh3/minibwa
 - **SAMtools / HTSlib** (grouping, sorting, duplicate marking): Danecek P, et al. Twelve years
   of SAMtools and BCFtools. *GigaScience* 10, giab008 (2021).
 - **alnbase and alnbase-agg** (methylation calling, mate overlap, alignment ends, contacts,

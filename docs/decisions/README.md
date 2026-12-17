@@ -46,8 +46,9 @@ Claims the decision rests on that have not been tested yet.
 | [0004](0004-query-engine-and-hit-layout.md) | Query engine and hit table layout | Accepted |
 | [0005](0005-qc-tables-cells-and-mask.md) | QC tables, cell calling and the region mask | Accepted |
 | [0006](0006-chunked-alignment-input.md) | Aligning large FASTQ inputs in chunks | Proposed |
-| [0007](0007-minibwa.md) | minibwa as the only aligner | Accepted |
+| [0007](0007-minibwa.md) | minibwa as the only aligner | Accepted; amended by [0009](0009-bwa-mem3.md) |
 | [0008](0008-installation.md) | Installation and distribution | Proposed |
+| [0009](0009-bwa-mem3.md) | bwa-mem3 as the default aligner, minibwa as the alternative | Accepted |
 
 ## Decisions made before this log
 
@@ -69,7 +70,7 @@ in the linked section. A future record may revisit any of them.
 | No mixing of single-end and paired-end libraries in one run | [config: Required](../config.md#required) |
 | Single-end `GA` reads refused for Hi-C co-assays | [architecture: Stage 1](../architecture.md#stage-1-per-input-file) |
 | Conversion stated by the user as mechanism (`CtoT`/`mCtoT`, `r1`/`r2`), checked before alignment, `--force` to override | [architecture: Conversion check](../architecture.md#conversion-check) |
-| TAPS aligned with bwa or bwa-mem2 (minibwa since [0007](0007-minibwa.md)) and called with alnbase; asTair and rastair not used | [architecture: Stage 1](../architecture.md#stage-1-per-input-file) |
+| TAPS aligned with bwa or bwa-mem2 (minibwa since [0007](0007-minibwa.md), bwa-mem3 by default since [0009](0009-bwa-mem3.md)) and called with alnbase; asTair and rastair not used | [architecture: Stage 1](../architecture.md#stage-1-per-input-file) |
 | No SNP masking at CpGs for now | [architecture: Not hich's responsibility](../architecture.md#not-hichs-responsibility) |
 | All filters per-modality, as SQL over stored tables; fixed defaults | [architecture: Filters](../architecture.md#filters) |
 | Positions hich writes are 1-based | [architecture: Coordinates](../architecture.md#coordinates) |

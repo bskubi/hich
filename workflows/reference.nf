@@ -5,7 +5,11 @@
 //
 //   <fasta>.fai                              the FASTA index
 //   <fasta>.aref                             the alnbase index
-//   <fasta>.l2b + .mbw (CtoT: + .meth.mbw)   minibwa's index (reference_minibwa_index names another prefix)
+//   <fasta>.amb + .ann + .pac + .bwt.2bit.64 bwa-mem3's index (reference_bwamem3_index names another prefix);
+//                                            CtoT: <fasta>.meth.amb, .meth.ann, .meth.pac and
+//                                            .meth.bwt.2bit.64 in place of .bwt.2bit.64
+//   <fasta>.l2b + .mbw (CtoT: + .meth.mbw)   minibwa's index, with aligner: minibwa
+//                                            (reference_minibwa_index names another prefix)
 //   <fasta>.<enzymes>.digest.parquet         the binned restriction fragments (Hi-C with contacts_enzymes)
 
 nextflow.enable.types = true
@@ -18,12 +22,13 @@ include { ReferencePlan } from '../modules/local/types'
  * looked up only when something is not beside the FASTA, since naming it hashes the FASTA.
  */
 def locateReference(fasta: Path, cache: String?, aligning: Boolean, ctot: Boolean,
-                    enzymes: List<String>, minibwa_index: String?) -> ReferencePlan {
-    // minibwa's index: a prefix the setting gives must be complete; the FASTA's own may not be.
-    def prefix = minibwa_index ?: "${fasta}"
-    def missing = indexFiles(prefix, ctot).findAll { f -> !f.exists() }.collect { f -> f.name }
-    if (aligning && missing && minibwa_index)
-        error "hich: the minibwa index ${prefix} is incomplete; missing ${missing.toList()}. Build it (minibwa index${ctot ? ' --meth' : ''}), or leave reference_minibwa_index out to have hich find or build one (see docs/config.md, Reference)."
+                    enzymes: List<String>, aligner: String, index: String?) -> ReferencePlan {
+    // The aligner's index: a prefix the setting gives must be complete; the FASTA's own may not be.
+    def setting = aligner == 'minibwa' ? 'reference_minibwa_index' : 'reference_bwamem3_index'
+    def prefix = index ?: "${fasta}"
+    def missing = indexFiles(prefix, ctot, aligner).findAll { f -> !f.exists() }.collect { f -> f.name }
+    if (aligning && missing && index)
+        error "hich: the ${aligner} index ${prefix} is incomplete; missing ${missing.toList()}. Build it (${aligner} index${ctot ? ' --meth' : ''}), or leave ${setting} out to have hich find or build one (see docs/config.md, Reference)."
 
     // Beside the FASTA.
     def fragments_suffix = fragmentsSuffix(enzymes)
@@ -41,7 +46,7 @@ def locateReference(fasta: Path, cache: String?, aligning: Boolean, ctot: Boolea
     def index_prefix: String? = null
     if (aligning && index_beside)
         index_prefix = prefix
-    else if (aligning && cache_dir && indexFiles("${cache_dir}/${fasta.name}", ctot).every { f -> f.exists() })
+    else if (aligning && cache_dir && indexFiles("${cache_dir}/${fasta.name}", ctot, aligner).every { f -> f.exists() })
         index_prefix = "${cache_dir}/${fasta.name}"
 
     // What each came from, for the startup summary and qc/run_settings.json.
@@ -53,8 +58,8 @@ def locateReference(fasta: Path, cache: String?, aligning: Boolean, ctot: Boolea
     if (!aref) building = building + ['the alnbase index']
     else if (!aref_beside) from_cache = from_cache + ['the alnbase index']
     if (aligning) {
-        def label = ctot ? "minibwa's methylation index" : 'the minibwa index'
-        sources = sources + [minibwa_index: index_prefix ?: 'built']
+        def label = ctot ? "${aligner}'s methylation index" : "the ${aligner} index"
+        sources = sources + [(aligner == 'minibwa' ? 'minibwa_index' : 'bwamem3_index'): index_prefix ?: 'built']
         if (!index_prefix) building = building + [label]
         else if (!index_beside) from_cache = from_cache + [label]
     }
@@ -75,11 +80,18 @@ def fragmentsSuffix(enzymes: List<String>) -> String {
 }
 
 /**
- * The files of minibwa's index with this prefix: the 2-bit genome and the FM-index, or for
- * CtoT (`ctot`) the three-letter genome's FM-index (`minibwa index --meth`).
+ * The files of bwa-mem3's index with this prefix: the packed genome, its contig tables and
+ * the FM-index, or for CtoT (`ctot`) those of the converted genome beside the packed original
+ * (`bwa-mem3 index --meth`; `--meth-only` leaves out the original's FM-index, which a CtoT
+ * run never reads). For minibwa: the 2-bit genome and the FM-index, or for CtoT the
+ * three-letter genome's FM-index (`minibwa index --meth`).
  */
-def indexFiles(prefix: String, ctot: Boolean) -> List<Path> {
-    return [file("${prefix}.l2b"), file("${prefix}${ctot ? '.meth.mbw' : '.mbw'}")]
+def indexFiles(prefix: String, ctot: Boolean, aligner: String) -> List<Path> {
+    if (aligner == 'minibwa')
+        return [file("${prefix}.l2b"), file("${prefix}${ctot ? '.meth.mbw' : '.mbw'}")]
+    def plain = ['.amb', '.ann', '.pac']
+    def suffixes = ctot ? plain + ['.meth.amb', '.meth.ann', '.meth.pac', '.meth.bwt.2bit.64'] : plain + ['.bwt.2bit.64']
+    return suffixes.collect { s -> file("${prefix}${s}") }.toList()
 }
 
 /** `<fasta><suffix>`, a reference file kept beside the FASTA, if it exists. */

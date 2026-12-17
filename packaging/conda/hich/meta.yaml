@@ -1,4 +1,4 @@
-{% set version = "0.2.0.dev8" %}  # keep equal to src/hich/__init__.py
+{% set version = "0.2.0.dev9" %}  # keep equal to src/hich/__init__.py
 
 package:
   name: hich
@@ -32,7 +32,8 @@ requirements:
     - cooler
     - biopython                 # cooler digest needs it; bioconda's cooler does not install it
     - hictk 2.2.0 hich_*
-    - minibwa 0.7 r429_*
+    - bwa-mem3 0.19.*
+    - minibwa 0.7 r429_*          # aligner: minibwa
     - alnbase 0.1.35
     - alnbase-agg 0.9.2
     - python-duckdb >=1.5.6,<2.1     # tested on 1.5.6 and 2.0.0; alnbase-agg itself allows any >=1.1

@@ -1,6 +1,6 @@
 # 0001. Alignment and BAM preparation
 
-Status: Accepted. The aligner (bwa, bwa-mem2, bwameth) is superseded by [0007](0007-minibwa.md); the BAM preparation stands.
+Status: Accepted. The aligner (bwa, bwa-mem2, bwameth) is superseded by [0007](0007-minibwa.md) and [0009](0009-bwa-mem3.md); the BAM preparation stands.
 Date: 2026-10-20
 
 ## Context

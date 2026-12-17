@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Changed (2026-12-16)
+
+- **bwa-mem3 0.19 is hich's default aligner, and minibwa the alternative**
+  ([decision 0009](docs/decisions/0009-bwa-mem3.md)). The new `aligner` setting takes
+  `bwa-mem3` (the default) or `minibwa`, which runs as before. bwa-mem3 serves every assay: `--meth` for CtoT,
+  `--hic` for Hi-C (`--hic -T 20` for paired-end reads), `-5` otherwise. On 8 million
+  single-end bisulfite reads and a mouse genome it aligned about three times as fast.
+  - `reference_bwamem3_index` names a bwa-mem3 index, as `reference_minibwa_index` names
+    minibwa's. hich finds, builds (`BWAMEM3_INDEX`) and caches bwa-mem3's index as it does
+    minibwa's. A run reads only its own aligner's index, so the first run on each genome
+    with the new default builds one.
+  - Building bwa-mem3's index needs much more memory than minibwa's: about 24 bytes per
+    base, or 48 for the methylation index (about 70 and 140 GB for a human genome). bwa-mem3
+    has no smaller-memory build. `BWAMEM3_INDEX` asks for that much. On a machine without
+    it, set `aligner: minibwa` or use an index built elsewhere.
+  - With bwa-mem3 `PREP_FILE` asks for 16 GB, or 32 GB for CtoT (12 and 20 GB with
+    minibwa): the index is larger.
+  - In CtoT runs with bwa-mem3 the split pieces of a read are flagged secondary (`0x100`) and hard-clipped
+    in `run.bam`, where minibwa flagged them supplementary. Records also carry bwa-mem3's
+    `XR`, `XG` and `XM` tags, which hich does not read.
+  - The conda package depends on bwa-mem3 (bioconda) as well as `bskubi::minibwa`.
+
 ### Fixed (2026-12-14)
 
 - `CACHE_REFERENCE` leaves a file that is already in the reference cache, and copies under a

@@ -56,15 +56,28 @@
           "type": "string",
           "format": "file-path",
           "exists": true,
-          "description": "The reference FASTA. Every other reference file is taken from beside it (<fasta>.fai, <fasta>.aref, minibwa's index <fasta>.l2b and <fasta>.mbw, or <fasta>.meth.mbw for CtoT, and the restriction fragments), else from the reference cache, else built and kept in the cache. See workflows/reference.nf and docs/config.md (Reference)."
+          "description": "The reference FASTA. Every other reference file is taken from beside it (<fasta>.fai, <fasta>.aref, the aligner's index and the restriction fragments), else from the reference cache, else built and kept in the cache. See workflows/reference.nf and docs/config.md (Reference)."
         },
         "reference_cache": {
           "type": "string",
           "description": "Where hich keeps the reference files it builds, one folder per FASTA (named after its content), and finds them in later runs. Unset: ~/.hich/references. none: keep nothing, and publish what is built under reference/ in the output directory instead."
         },
+        "reference_bwamem3_index": {
+          "type": "string",
+          "description": "The bwa-mem3 index prefix (bwa-mem3 index), read with aligner: bwa-mem3: <prefix>.amb, .ann, .pac and .bwt.2bit.64, or for CtoT .amb, .ann, .pac and the <prefix>.meth.* files (bwa-mem3 index --meth). Unset: the FASTA's own, found or built."
+        },
         "reference_minibwa_index": {
           "type": "string",
-          "description": "The minibwa index prefix (minibwa index): <prefix>.l2b and <prefix>.mbw, or for CtoT <prefix>.meth.mbw (minibwa index --meth). Unset: the FASTA's own, found or built."
+          "description": "The minibwa index prefix (minibwa index), read with aligner: minibwa: <prefix>.l2b and <prefix>.mbw, or for CtoT <prefix>.meth.mbw (minibwa index --meth). Unset: the FASTA's own, found or built."
+        },
+        "aligner": {
+          "type": "string",
+          "description": "The aligner for FASTQ input: bwa-mem3, or minibwa, which is slower but builds a human genome's index in about 8 GB (docs/decisions/0009-bwa-mem3.md).",
+          "default": "bwa-mem3",
+          "enum": [
+            "bwa-mem3",
+            "minibwa"
+          ]
         }
       },
       "required": [

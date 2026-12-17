@@ -36,6 +36,7 @@ nav:
           - decisions/0006-chunked-alignment-input.md
           - decisions/0007-minibwa.md
           - decisions/0008-installation.md
+          - decisions/0009-bwa-mem3.md
   - Development: development.md
   - Changelog: https://github.com/bskubi/hich/blob/main/CHANGELOG.md
 

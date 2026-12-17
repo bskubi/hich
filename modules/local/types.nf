@@ -33,7 +33,7 @@ record ReferencePlan {
     cache_dir: String           // the FASTA's reference-cache folder, or '' when not looked up
     fai: Path?
     aref: Path?
-    index_prefix: String?       // minibwa's index prefix, when found; null when built (or not aligning)
+    index_prefix: String?       // the aligner's index prefix, when found; null when built (or not aligning)
     fragments: Path?            // the binned restriction fragments, when found
     sources: Map<String,String> // file -> where it came from ('built' if built), for run_settings.json
     from_cache: List<String>    // labels, for the startup summary

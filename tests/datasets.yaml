@@ -189,14 +189,14 @@ datasets:
     data: bulk_pe_none_hic
     reference: fasta
     params: {assay: hic, mode: bulk, endedness: paired}
-    expect_output: "building:    the FASTA index, the alnbase index, the minibwa index"
+    expect_output: "building:    the FASTA index, the alnbase index, the bwa-mem3 index"
   bulk_pe_none_hic_cached:
     # The FASTA copied to another folder: the cache is found by its content, not its path.
     data: bulk_pe_none_hic
     reference: fasta
     cache_from: bulk_pe_none_hic_fasta
     params: {assay: hic, mode: bulk, endedness: paired}
-    expect_output: "from cache:  the FASTA index, the alnbase index, the minibwa index"
+    expect_output: "from cache:  the FASTA index, the alnbase index, the bwa-mem3 index"
   bulk_pe_none_hic_nocache:
     data: bulk_pe_none_hic
     reference: fasta
@@ -207,17 +207,49 @@ datasets:
     reference: fasta
     cache_from: sc_pe_ctot_co_pbat_auto
     params: {assay: hic_methylation, mode: single_cell, conversion_chemistry: CtoT}
-    expect_output: "from cache:  the FASTA index, the alnbase index, minibwa's methylation index"
+    expect_output: "from cache:  the FASTA index, the alnbase index, bwa-mem3's methylation index"
   sc_pe_ctot_co_default_cells:
     data: sc_pe_ctot_co
     params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA,
              cells_min_reads: null}
-    expect_output: "no barcode passed the cell thresholds (cells_min_reads = 10000), so no per-cell file is written"
+    expect_output: "no barcode passed the cell thresholds (cells_min_reads = 10000), so no per-cell file or pseudobulk is written"
   bulk_pe_ctot_meth_r1_only:
     data: bulk_pe_ctot_meth
     params: {assay: methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT}
 
+
+  # ---- aligner: minibwa (bwa-mem3 aligns every other dataset) ----------------------------
+  bulk_pe_none_hic_minibwa:
+    quick: true
+    data: bulk_pe_none_hic
+    params: {assay: hic, mode: bulk, endedness: paired, aligner: minibwa}
+  bulk_se_none_hic_minibwa:
+    data: bulk_se_none_hic
+    params: {assay: hic, mode: bulk, endedness: single, aligner: minibwa}
+  bulk_pe_ctot_meth_minibwa:
+    data: bulk_pe_ctot_meth
+    params: {assay: methylation, mode: bulk, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA, aligner: minibwa}
+  bulk_se_ctot_meth_ga_minibwa:
+    data: bulk_se_ctot_meth_ga
+    params: {assay: methylation, mode: bulk, endedness: single, conversion_chemistry: CtoT, conversion_r1: GA, aligner: minibwa}
+  sc_pe_ctot_co_minibwa:
+    quick: true
+    data: sc_pe_ctot_co
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA, aligner: minibwa}
+  sc_pe_ctot_co_interleaved_minibwa:
+    data: sc_pe_ctot_co
+    interleaved: true
+    params: {assay: hic_methylation, mode: single_cell, endedness: paired, conversion_chemistry: CtoT, conversion_r1: CT, conversion_r2: GA, aligner: minibwa}
+  bulk_pe_none_hic_fasta_minibwa:
+    data: bulk_pe_none_hic
+    reference: fasta
+    params: {assay: hic, mode: bulk, endedness: paired, aligner: minibwa}
+    expect_output: "building:    the FASTA index, the alnbase index, the minibwa index"
   # ---- runs that must stop ---------------------------------------------------------------
+  neg_aligner:
+    data: bulk_pe_none_hic
+    params: {assay: hic, mode: bulk, endedness: paired, aligner: bwa}
+    expect_failure: "aligner"
   neg_wrong_declaration:
     quick: true
     data: sc_pe_ctot_co

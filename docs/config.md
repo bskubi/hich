@@ -247,7 +247,9 @@ conversion_chemistry: CtoT             # CtoT | mCtoT  (see Conversion, below)
 ### Reference
 
 ```yaml
-reference_minibwa_index:               # another minibwa index prefix, e.g. a lab's shared one
+reference_bwamem3_index:               # another bwa-mem3 index prefix, e.g. a lab's shared one
+aligner: bwa-mem3                      # bwa-mem3 | minibwa
+reference_minibwa_index:               # with aligner: minibwa, another minibwa index prefix
 reference_cache:                       # unset: ~/.hich/references; none: no cache
 ```
 
@@ -259,18 +261,32 @@ the reference cache for later runs (`workflows/reference.nf`).
 |---|---|---|
 | the FASTA index | `<fasta>.fai` | always |
 | the alnbase index | `<fasta>.aref` | always |
-| minibwa's index | `<fasta>.l2b` and `<fasta>.mbw` (CtoT: `<fasta>.meth.mbw`, from `minibwa index --meth`) | when a sample-sheet row gives FASTQ |
+| bwa-mem3's index | `<fasta>.amb`, `.ann`, `.pac` and `.bwt.2bit.64` (CtoT: `.meth.amb`, `.meth.ann`, `.meth.pac` and `.meth.bwt.2bit.64` in place of `.bwt.2bit.64`, from `bwa-mem3 index --meth`) | when a sample-sheet row gives FASTQ |
 | the restriction fragments, binned | `<fasta>.<enzymes>.digest.parquet` (`contacts_enzymes` sorted, joined by `_`, e.g. `hg38.fa.DpnII_HinfI.digest.parquet`) | Hi-C with `contacts_enzymes` |
 
 hich builds each file only when the run needs it:
 
 - contig sizes for Hi-C assays only;
-- minibwa's index only when a sample-sheet row gives FASTQ.
+- bwa-mem3's index only when a sample-sheet row gives FASTQ.
 
-minibwa is hich's only aligner ([decision 0007](decisions/0007-minibwa.md)). A CtoT run
-needs its methylation index (`minibwa index --meth`, which also writes the plain one). Every
-other run needs the plain one. A `reference_minibwa_index` that is set but incomplete stops
-the run rather than being rebuilt.
+[bwa-mem3](https://bwa-mem3.readthedocs.io) is hich's default aligner
+([decision 0009](decisions/0009-bwa-mem3.md)). A CtoT run needs its methylation index
+(`bwa-mem3 index --meth`, which also writes the plain one). Every other run needs the plain
+one. A `reference_bwamem3_index` that is set but incomplete stops the run rather than being
+rebuilt.
+
+Building the index takes a lot of memory: about 70 GB for a human genome, and about 140 GB
+for its methylation index. On a machine with less, build it elsewhere and name it with
+`reference_bwamem3_index`, or put its files beside the FASTA. See
+[Set CPUs and memory](resources.md).
+
+**`aligner: minibwa`** aligns with [minibwa](https://github.com/lh3/minibwa) instead. It
+builds a human genome's index in about 8 GB, and its alignment tasks ask for less memory (12
+GB, or 20 GB for CtoT). On the one library measured it took about three times as long to
+align. Its index is `<fasta>.l2b` and `<fasta>.mbw`, or `<fasta>.meth.mbw` for CtoT
+(`minibwa index --meth`). hich finds, builds and caches it the same way, and
+`reference_minibwa_index` names another prefix. The two aligners' indexes have different
+file names, so both can sit beside one FASTA or in its cache folder.
 
 The run says what it takes from the cache and what it builds when it starts. Each index is
 built once and found in the cache from then on.
@@ -320,13 +336,13 @@ shift is small and shows mainly at CpG dinucleotides.
 
 What hich does with each chemistry:
 
-| Chemistry | minibwa | Read order given to minibwa | alnbase strand file | alnbase query file |
+| Chemistry | bwa-mem3 | Read order given to bwa-mem3 | alnbase strand file | alnbase query file |
 |---|---|---|---|---|
 | `CtoT` | `--meth` (three-letter index) | the `CT` read first | `directional.toml` | CG/CH, read C = methylated |
 | `mCtoT` | plain | the `CT` read first | `directional.toml` | CG/CH, read T = methylated (from the asTair validation `taps.toml`) |
 | none (Hi-C only) | plain | natural order | `unconverted.toml` | contacts only |
 
-With Hi-C, minibwa also gets `--hic -s 20 -m 20`, or `--hic` alone for single-end reads. See
+With Hi-C, bwa-mem3 also gets `--hic -T 20`, or `--hic` alone for single-end reads. See
 [architecture: Alignment](architecture.md#alignment).
 
 **Pre-aligned input.** hich does not realign BAM or CRAM input, for example Ultima's own
@@ -335,7 +351,7 @@ directional libraries whose FLAG follows the SAM specification. The conversion c
 confirms that.
 
 **Single-end `GA` reads** (`endedness: single`, `conversion_r1: GA`) are reverse-complemented
-before alignment, so minibwa sees `CT` reads. That is allowed for `assay: methylation` only.
+before alignment, so bwa-mem3 sees `CT` reads. That is allowed for `assay: methylation` only.
 A Hi-C co-assay with single-end `GA` reads is refused, because reversing a read reverses its
 contact orientations.
 
@@ -607,10 +623,18 @@ tables](choose-thresholds.md) walks through it.
 - **Two runs building the same reference at once** each build it, since nothing in the cache
   says a build is under way. The first to finish fills the cache. The other leaves those
   files as they are, so `-resume` of the first run still reuses its tasks.
-- **Building minibwa's index.** hich builds it with minibwa's fast algorithm when the task's
-  memory holds about 20 bytes per base (40 for the methylation index). Otherwise it uses the
-  low-memory algorithm: for a human genome about 46 minutes and 8.4 GB, roughly twice that
-  for the methylation index. See [Set CPUs and memory](resources.md).
+- **Building bwa-mem3's index.** bwa-mem3 builds it in memory and has no smaller-memory
+  way. By its own estimate it needs about 24 bytes per base, or 48 for the methylation
+  index: 122 GiB for a mouse methylation index, which took 5 minutes on 32 CPUs. hich asks
+  for that plus a margin. With less, bwa-mem3 stops at once and says how much it needs. A
+  CtoT run builds only what methylation alignment reads (`--meth --meth-only`). See
+  [Set CPUs and memory](resources.md).
+- **Building minibwa's index** (`aligner: minibwa`). hich builds it with minibwa's fast
+  algorithm when the task's memory holds about 20 bytes per base, or 40 for the methylation
+  index. With less it uses the low-memory one (`-l`): about 46 minutes and 8.4 GB for hg38.
+- **Options with `aligner: minibwa`.** `--meth`, `--hic` and `-5` as for bwa-mem3, with
+  `-s 20 -m 20` in place of `-T 20` for paired-end Hi-C
+  ([decision 0007](decisions/0007-minibwa.md)).
 - **Not hich's responsibility.**
     - Choosing whether alt, random or unplaced contigs are in the reference.
     - Adapter or quality trimming. hich does no trimming. Read-end bias in methylation calls

@@ -10,7 +10,9 @@ on bioconda or conda-forge. Five are not, or not in the form hich needs:
 
 - minibwa: bioconda has 0.7; hich needs the fixes after it (tested at r429). Settled
   2026-12-07: bioconda's recipe at commit `18bd00a` (r429), published as
-  `bskubi::minibwa=0.7=*r429*` (`packaging/conda/minibwa/`).
+  `bskubi::minibwa=0.7=*r429*` (`packaging/conda/minibwa/`). Since 2026-12-16 the default
+  aligner is bwa-mem3 0.19 ([0009](0009-bwa-mem3.md)), installed from bioconda as it is;
+  minibwa stays for `aligner: minibwa`.
 - hictk: bioconda has stock 2.2.0; hich uses a build with two `.hic` I/O fixes (stock
   `convert` is about 17-30x slower; `hich_planning/hictk/`). Settled 2026-11-30: built
   from bioconda's recipe plus the patch, without telemetry, and published as

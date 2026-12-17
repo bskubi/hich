@@ -1,5 +1,5 @@
 // Reference files a run needs but did not find (workflows/reference.nf): the FASTA index,
-// minibwa's index and the alnbase index (the restriction fragments are modules/local/digest).
+// the aligner's index and the alnbase index (the restriction fragments are modules/local/digest).
 // What they build is copied into the reference cache (CACHE_REFERENCE), or, with
 // reference_cache: none, published under reference/ in the output directory, named so that
 // a later run finds them when they sit beside the FASTA.
@@ -23,11 +23,35 @@ process FAIDX {
 }
 
 /**
- * minibwa's index, with the FASTA's name as its prefix: `<fasta>.l2b` (the 2-bit genome) and
- * `<fasta>.mbw` (its FM-index), plus `<fasta>.meth.mbw` (the three-letter genome's) with
- * `meth`, for CtoT runs. libsais builds the BWT fast but needs about 20 bytes per base (40
- * with --meth); when the task's memory is short of that, the low-memory algorithm (-l)
- * is used instead: about 46 min and 8.4 GB for hg38 without --meth.
+ * bwa-mem3's index, with the FASTA's name as its prefix: `.amb`, `.ann`,
+ * `.pac` and `.bwt.2bit.64`, or with `meth`, for CtoT runs, the converted genome's
+ * `.meth.*` files beside the packed original (--meth-only: no FM-index of the original,
+ * which a CtoT run never reads). bwa-mem3 builds in memory, about 24 bytes per base (48
+ * with --meth), and stops at once when --max-memory, the task's, is less.
+ */
+process BWAMEM3_INDEX {
+    tag "${meth ? 'meth ' : ''}${fasta.name}"
+
+    input:
+    fasta: Path
+    meth: Boolean
+
+    output:
+    files("${fasta.name}.*")
+
+    script:
+    def memory = task.memory ? "--max-memory ${task.memory.toMega()}M" : ''
+    """
+    bwa-mem3 index ${meth ? '--meth --meth-only' : ''} -t ${task.cpus} ${memory} --tmp-dir . -p ${fasta.name} ${fasta}
+    """
+}
+
+/**
+ * minibwa's index (aligner: minibwa), with the FASTA's name as its prefix: `<fasta>.l2b` (the
+ * 2-bit genome) and `<fasta>.mbw` (its FM-index), plus `<fasta>.meth.mbw` (the three-letter
+ * genome's) with `meth`, for CtoT runs. libsais builds the BWT fast but needs about 20 bytes
+ * per base (40 with --meth); when the task's memory is short of that, the low-memory
+ * algorithm (-l) is used instead: about 46 min and 8.4 GB for hg38 without --meth.
  */
 process MINIBWA_INDEX {
     tag "${meth ? 'meth ' : ''}${fasta.name}"

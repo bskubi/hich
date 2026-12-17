@@ -7,7 +7,7 @@
 # Run it from an environment with hich's tools on the PATH (docs/development.md). It
 # simulates a 950 kb genome and four cells' reads (three real cells and one near-empty
 # barcode), writes a sample sheet and a params file, and runs hich. hich then:
-#   - builds the FASTA index, contig sizes, minibwa's methylation index and the alnbase index, since the
+#   - builds the FASTA index, contig sizes, bwa-mem3's methylation index and the alnbase index, since the
 #     params file gives only the FASTA, and keeps them in the reference cache (here
 #     reference-cache/, normally ~/.hich/references), where later runs find them;
 #   - detects that read 1 is the GA read and read 2 the CT read, since the params file does

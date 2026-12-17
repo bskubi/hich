@@ -12,7 +12,8 @@ record PrepFileSettings {
     chemistry: String           // CtoT, mCtoT or none
     r1: String                  // CT, GA, or '' for Hi-C only
     endedness: String              // paired or single
-    index: String               // the staged minibwa index prefix's file name, or ''
+    aligner: String             // bwa-mem3 or minibwa
+    index: String               // the staged index prefix's file name, or ''
 }
 
 process PREP_FILE {
@@ -24,7 +25,7 @@ process PREP_FILE {
     sample: Sample
     fasta: Path
     fai: Path
-    index_files: List<Path>         // minibwa's index files: .l2b, and .mbw (.meth.mbw for CtoT)
+    index_files: List<Path>         // the aligner's index files (workflows/reference.nf)
     hook: Path?                     // the user hook; null without one (bulk)
     settings: PrepFileSettings
 
@@ -39,9 +40,9 @@ process PREP_FILE {
     script:
     def reads = sample.reads
     def threads = task.cpus
-    // samtools sort: half the task's CPUs, and the task's memory left after minibwa's index
-    // (its files' size, which minibwa holds) and 3 GB for minibwa's read batches (about 1.8 GB
-    // on hg38) and the rest of the pipe, split between the sort threads: 256 MB to 2 GB each.
+    // samtools sort: half the task's CPUs, and the task's memory left after the aligner's index
+    // (its files' size, which the aligner holds) and 3 GB for the aligner's read batches and the
+    // rest of the pipe, split between the sort threads: 256 MB to 2 GB each.
     // samtools sort spills to temporary files past that, so a smaller share is slower, never
     // a failure.
     def sort_threads = threads > 1 ? threads.intdiv(2) : 1
@@ -49,16 +50,17 @@ process PREP_FILE {
     def rg = "@RG\\tID:${sample.id}\\tSM:${sample.library}\\tLB:${sample.library}\\tDS:${sample.path}"
     def first = ''
 
-    // The read declared CT goes first: minibwa --meth converts read 1 C->T and read 2 G->A,
+    // The read declared CT goes first: --meth (either aligner) converts read 1 C->T and read 2 G->A,
     // and alnbase's directional strand file takes read 1 as the converted strand. Single-end
     // GA reads are reverse-complemented into CT reads (methylation-only runs; the workflow
-    // refuses them for Hi-C). Interleaved FASTQ needs no option: minibwa detects the pairs.
+    // refuses them for Hi-C). Interleaved FASTQ: bwa-mem3 reads it as pairs with -p
+    // (without it one file's reads are aligned single-end); minibwa detects the pairs.
     def fastqs = ''
     if (sample.kind == 'fastq') {
         if (settings.endedness == 'single') {
             fastqs = settings.r1 == 'GA' ? "<(seqtk seq -r ${reads[0]})" : "${reads[0]}"
         } else if (sample.interleaved) {
-            fastqs = "${reads[0]}"
+            fastqs = settings.aligner == 'minibwa' ? "${reads[0]}" : "-p ${reads[0]}"
         } else {
             fastqs = settings.r1 == 'GA' ? "${reads[1]} ${reads[0]}" : "${reads[0]} ${reads[1]}"
         }
@@ -70,25 +72,29 @@ process PREP_FILE {
         first = "samtools addreplacerg ${reference} -m overwrite_all -w -r '${rg}' -u -o - ${reads[0]} " +
                 "| samtools collate -O -u - collate_tmp"
     } else {
-        // One command for every modality (docs/decisions/0007-minibwa.md):
+        // One command for every modality (docs/decisions/0009-bwa-mem3.md):
         //   --meth          CtoT: align in three letters, read 1 C->T and read 2 G->A
-        //   --hic           Hi-C: -5P, the 5'-most piece primary, no pairing or mate rescue
+        //   --hic           Hi-C: the 5'-most piece primary, no pairing or mate rescue (bwa-mem3:
+        //                   -5SP; minibwa: -5P)
         //   -5              otherwise: the 5'-most piece primary, pairing kept
-        //   -s 20 -m 20     paired-end Hi-C: align 5' pieces of 20-30 bp before a junction,
-        //                   which the defaults (-s 30 -m 25) drop, leaving the read placed by
-        //                   the piece after the junction. The contact filter on short pieces
+        //   -T 20           paired-end Hi-C (minibwa: -s 20 -m 20, docs/decisions/0007-minibwa.md):
+        //                   report 5' pieces of 20-30 bp before a junction, which the
+        //                   default (-T 30; minibwa -s 30 -m 25) drops, leaving the read placed by the
+        //                   piece after the junction. The contact filter on short pieces
         //                   removes the ones placed with an unwarranted MAPQ. Single-end Hi-C
-        //                   keeps the defaults: its contacts come from every consecutive pair
+        //                   keeps the default: its contacts come from every consecutive pair
         //                   of pieces, and each piece is judged by the read's primary MAPQ, so
         //                   a spurious short piece would give two contacts no filter can see,
         //                   while a dropped one only loses a junction.
         def meth = settings.chemistry == 'CtoT' ? '--meth' : ''
-        def mode = !settings.hic ? '-5' : (settings.endedness == 'paired' ? '--hic -s 20 -m 20' : '--hic')
-        // minibwa writes every record of a read pair together, in input order, so its output
+        def minibwa = settings.aligner == 'minibwa'
+        def short_pieces = minibwa ? '-s 20 -m 20' : '-T 20'
+        def mode = !settings.hic ? '-5' : (settings.endedness == 'paired' ? "--hic ${short_pieces}" : '--hic')
+        // Both aligners write every record of a read pair together, in input order, so the output
         // goes on without samtools collate, whose reading everything before writing anything
         // held the rest of the pipe back until alignment ended. hich edit stops if a read name
         // comes back after other reads. samtools view turns the SAM into BAM in its own process.
-        first = "minibwa map ${meth} ${mode} -t ${threads} -R '${rg}' ${settings.index} ${fastqs} " +
+        first = "${minibwa ? 'minibwa map' : 'bwa-mem3 mem'} ${meth} ${mode} -t ${threads} -R '${rg}' ${settings.index} ${fastqs} " +
                 "| samtools view -u -"
     }
 

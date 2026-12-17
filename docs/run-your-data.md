@@ -97,10 +97,10 @@ A few seconds later it prints how fast the work directory is, how much space it 
 node's CPUs and memory. It warns if any of these look too small for the run. See [What hich
 checks when a run starts](resources.md#what-hich-checks-when-a-run-starts).
 
-The first run on a genome builds minibwa's index. At hich's default memory for that step,
-minibwa uses its low-memory algorithm. For a human genome that takes about 46 minutes and
-8.4 GB, and roughly twice that for the methylation index. Later runs find the index in the
-reference cache.
+The first run on a genome builds bwa-mem3's index. That step needs a lot of memory: about
+70 GB for a human genome, and about 140 GB for the methylation index a bisulfite or EM-seq
+run uses. Later runs find the index in the reference cache. On a machine with less memory,
+[use an index built elsewhere, or set `aligner: minibwa`](config.md#reference).
 
 ## 5. Check the results
 

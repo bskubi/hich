@@ -1,6 +1,6 @@
 # 0007. minibwa as the only aligner
 
-Status: Accepted
+Status: Amended by [0009](0009-bwa-mem3.md) on 2026-12-16: bwa-mem3 is the default aligner, and minibwa runs with `aligner: minibwa`, as described here.
 Date: 2026-11-17
 
 ## Context

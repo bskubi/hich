@@ -41,9 +41,9 @@ This example is for a 64-core, 256 GB server. Nextflow's local executor runs as 
 once as fit in the machine's CPUs and memory, by default all of them. To share the machine
 with others, set what hich may use, as the `executor` line does.
 
-`PREP_FILE`'s memory covers minibwa's index and 3 GB for its read batches and the pipe.
+`PREP_FILE`'s memory covers bwa-mem3's index and 3 GB for its read batches and the pipe.
 samtools sort gets what is left, 256 MB to 2 GB per sort thread. Here, on hg38, each of the 24
-sort threads gets about 1.6 GB: (48 − 7 − 3) / 24. For CtoT, add about 6 GB for the
+sort threads gets about 1.4 GB: (48 − 11 − 3) / 24. For CtoT, add about 11 GB for the
 methylation index to keep the same.
 
 ## On a SLURM cluster
@@ -99,7 +99,7 @@ hich runs a small task, `NODE_CHECK`, at the start of every run, alongside the f
 It prints one line such as:
 
 ```
-hich: the work directory (/mnt/scratch/me/hich-work, zfs) writes 790 MB/s, makes a small file in 0.06 ms and has 7.0 TB free; the slurm node NODE_CHECK ran on has 64 CPUs and 256 GB. Each alignment (PREP_FILE) asks for 8 CPUs and 20 GB.
+hich: the work directory (/mnt/scratch/me/hich-work, zfs) writes 790 MB/s, makes a small file in 0.06 ms and has 7.0 TB free; the slurm node NODE_CHECK ran on has 64 CPUs and 256 GB. Each alignment (PREP_FILE) asks for 8 CPUs and 32 GB.
 ```
 
 It warns, and lets the run go on, when something looks too small or too slow:
@@ -120,13 +120,15 @@ Use this table to decide which processes to give more CPUs and memory.
 
 | Process | Default | Runs | What it does, and how it uses more resources |
 |---|---|---|---|
-| `PREP_FILE` | 8 CPUs; 12 GB, or 20 GB for CtoT | once per input file, in parallel | Alignment, then read editing and sorting. The largest share of a bulk run. minibwa scales well with threads. Memory: minibwa's index (about 7 GB for a human genome, 13.3 GB for the methylation index) and 3 GB for its read batches and the pipe. samtools sort gets the rest, split between its threads (half the CPUs), 256 MB to 2 GB each, and spills to disk past that. |
+| `PREP_FILE` | 8 CPUs; 16 GB, or 32 GB for CtoT (with `aligner: minibwa`, 12 and 20 GB) | once per input file, in parallel | Alignment, then read editing and sorting. The largest share of a bulk run. Memory: bwa-mem3's index (about 11 GB for a human genome, 22 GB for the methylation index, estimated from a mouse index's files) and 3 GB for its read batches and the pipe. samtools sort gets the rest, split between its threads (half the CPUs), 256 MB to 2 GB each, and spills to disk past that. |
 | `MARKDUP` | 4 CPUs, 4 GB | once per run | samtools merge and markdup. |
 | `ALNBASE_QUERY` | 4 CPUs, 4 GB | once per run | Writes CPUs × `alnbase_shards_per_worker` partitions (8 by default). Every later step runs once per partition, so more CPUs here give later steps more to run in parallel. |
 | `CONTACTS`, `FILTERED`, `QC`, `SCOOL` | 4 CPUs, 8 GB | once per partition, in parallel | DuckDB jobs: 1.6× faster on 4 threads than on 2, 2.8× on 4 than on 1. They spill to disk past their memory, which slows them. |
 | `METH_BULK`, `METH_SC`, `PAIRS_FILE` | 8 CPUs, 12 GB | once per run | One DuckDB job over every partition. |
 | `HICTK` | 4 CPUs, 4 GB | once per run (bulk) | `.mcool` and `.hic`. `convert` is fastest at 4 threads and slower at 8. `balance` uses one thread. |
-| `MINIBWA_INDEX`, `AREF` | 8 GB | only when an index is built | minibwa: its fast algorithm with about 20 bytes per base (64 GB for a human genome, 128 GB for the methylation index), else its low-memory one (8.4 GB and 46 min for hg38, about twice for the methylation index). |
+| `BWAMEM3_INDEX` | 8 CPUs; 26 bytes per base of the FASTA, or 52 for the methylation index, and 8 GB at least (about 80 and 160 GB for a human genome) | only when the index is built | bwa-mem3 builds its index in memory and has no smaller-memory way. Its own estimate for a mouse methylation index was 122 GiB, built in 5 minutes on 32 CPUs. Given less than it needs, it stops at once and says how much that is. On a machine without that much, build the index elsewhere and set `reference_bwamem3_index`, or set `aligner: minibwa`. |
+| `MINIBWA_INDEX` | 2 CPUs; 8 GB, doubled on each retry up to 64 GB | only when the index is built, with `aligner: minibwa` | minibwa uses its fast algorithm when the memory holds about 20 bytes per base (40 for the methylation index: 64 and 128 GB for a human genome), else its low-memory one (8.4 GB and 46 min for hg38). |
+| `AREF` | 2 CPUs, 8 GB | only when the index is built | The alnbase index. |
 | everything else | 2 CPUs, 4 GB | | Small jobs. |
 
 Two things follow:
@@ -196,8 +198,8 @@ should not be shared with other work, so on a cluster run it inside a whole-node
   cluster, other nodes can differ from the one it ran on.
 - **How the limits were set.** A co-assay run's work directory came to 8 times its gzipped
   FASTQ: alnbase's hits 3 times, the prepared and the deduplicated BAMs 1.7 times each.
-  `PREP_FILE`'s memory need is minibwa's index (2.3 bytes per base, or 4.3 for the
-  methylation index), 3 GB for read batches, and 256 MB per sort thread. hich reads
+  `PREP_FILE`'s memory need is bwa-mem3's index (3.5 bytes per base, or 7 for the
+  methylation index; minibwa's is 2.3 and 4.3), 3 GB for read batches, and 256 MB per sort thread. hich reads
   `PREP_FILE`'s request from `withName` selectors and generic `process` settings in your
   config, as on a first attempt, and does not read `withLabel`.
 - **Scratch the DuckDB steps use while they run.** A step that counts or sorts more than

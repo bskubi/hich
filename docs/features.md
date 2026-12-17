@@ -27,14 +27,20 @@ Conversion check (methylation inputs, before alignment):
 - [ ] [test] A directional and a PBAT-like library each pass with the right declaration and stop with the wrong one; `--force` overrides
 - [ ] [test] Realign the snm3C test cells with the `CT` read (R2) first; the existing test BAMs were aligned in the wrong orientation
 
-Alignment ([decision 0001](decisions/0001-alignment-and-bam-prep.md), aligner from [decision 0007](decisions/0007-minibwa.md)):
+Alignment ([decision 0001](decisions/0001-alignment-and-bam-prep.md), aligner from [decision 0009](decisions/0009-bwa-mem3.md)):
 
 - [ ] [test] Single-end, paired-end and interleaved inputs; FASTQ, BAM and CRAM
-- [ ] [test] minibwa's speed and memory on a full-size library and the hg38 methylation index (`--meth`, with and without `-l`) on a cluster node. Measured on nissa (56 CPUs), 1M single-end sciMET reads, GRCm38 methylation index, alignment only: 9.7k reads/s at 4 threads, 18.9k at 8, 36.8k at 16, 68.7k at 32 (88% efficiency), no gain at 48; 14.2 GB peak. bsbolt on the same reads was 3.4–4.9 times slower and stopped scaling past 16 threads. Still to explain the flat 32 to 48 (physical cores, or input reading)
-- [ ] [test] Whether `minibwa map --mmap` lets concurrent alignment tasks on one node share the index
+- [x] minibwa, the only aligner until 2026-12-16, on a cluster node: measured on nissa (56 CPUs), 1M single-end sciMET reads, GRCm38 methylation index, alignment only: 9.7k reads/s at 4 threads, 18.9k at 8, 36.8k at 16, 68.7k at 32 (88% efficiency), no gain at 48; 14.2 GB peak. bsbolt on the same reads was 3.4–4.9 times slower and stopped scaling past 16 threads
+- [x] bwa-mem3 0.19 is the default aligner, for every assay, with its index found, built and cached as minibwa's is; `aligner: minibwa` keeps minibwa (2026-12-16)
+- [ ] [test] bwa-mem3 against minibwa on real data: mapping rate, MAPQ, contacts and methylation calls. Only speed is measured so far. On teferi (2 × Xeon Gold 6326, 32 cores), 8M single-end bisulfite reads of a 420M-read sciMET file, GRCm38 methylation index, alignment only, total reads/s: minibwa 18.8k with 1 × 8 threads, 48.2k with 4 × 8, about 46k with 1 × 32, no gain at 64; bwa-mem3 57.1k, 150.6k and 124.8k for the first three. Four 8-thread alignments at once slow each by 1.56 (minibwa) and 1.52 (bwa-mem3); pinning each to a socket made it worse
+- [ ] [test] bwa-mem3's memory in `PREP_FILE` on a human genome: the 16 and 32 GB requests are estimates from a mouse index's file sizes
+- [ ] [test] bwa-mem3's index build on a human genome: its memory (hich asks for 26 bytes per base, 52 for the methylation index, from bwa-mem3's estimate on mouse) and time
+- [x] A way to run on a machine that cannot build bwa-mem3's index, which has no bounded-memory build yet: `aligner: minibwa` (its `-l` built hg38 in 8.4 GB)
+- [ ] [perf] bwa-mem3's options for short 5' pieces in paired-end Hi-C: hich passes `-T 20` where minibwa had `-s 20 -m 20`, untuned; the short-piece contact filter's defaults were set on minibwa's placements
+- [ ] [test] bwa-mem3's `--meth=taps` for mCtoT against plain alignment, as hich runs it
 - [ ] [test] Run `tests/scaling.py` on a cluster node and an Adey lab node with a few million read pairs; then group processes into resource classes sized from one CPU/memory budget
 
-Per-file preparation, one pipe: `minibwa` → `samtools view -u`, or `addreplacerg` → `samtools collate` → `hich edit` (or `hich tag` without a hook) → `alnbase overlap` → `samtools fixmate -m` → `samtools sort` → `prepped_i.bam`:
+Per-file preparation, one pipe: `bwa-mem3` → `samtools view -u`, or `addreplacerg` → `samtools collate` → `hich edit` (or `hich tag` without a hook) → `alnbase overlap` → `samtools fixmate -m` → `samtools sort` → `prepped_i.bam`:
 
 - [ ] [test] `samtools fixmate -m` and `markdup` on single-end input
 

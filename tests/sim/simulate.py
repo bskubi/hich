@@ -337,7 +337,7 @@ def main_reads(args):
                             for i in range(len(frags) - 1)]
                 if args.endedness == "single" and mtype[0] in "UM":
                     # Single-end: every alignment of a read is judged by the MAPQ of its primary,
-                    # the 5'-most piece (minibwa -5), so the first fragment decides for all.
+                    # the 5'-most piece (bwa-mem3 -5), so the first fragment decides for all.
                     mtype = [mtype[0] if t != "N" else "N" for t in mtype]
                     rows = [(w, a, b, mtype[w - 1], mtype[w] if len(frags) > 1 else tb, j)
                             for w, a, b, ta, tb, j in rows]
